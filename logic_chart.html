@@ -173,6 +173,8 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .tsug{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tsug[hidden]{display:none}.tgsug{font-size:13px}.cbtop{display:flex;gap:8px;margin:2px 0 6px}.bulkrow{margin:8px 0}.bulkrow input[type=text],.bulkrow select{height:36px;border-radius:9px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:0 8px;font:inherit;max-width:100%}.dng{border-color:#a55}
 .ovlbox{background:var(--bar);border:1px solid var(--barline);border-radius:12px;max-width:44rem;width:100%;padding:12px 14px;box-sizing:border-box}.ovlhd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .kedit label{display:block;margin:6px 0 2px;font-size:12.5px}.kedit textarea,.kedit input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:13.5px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:5px 8px;margin-top:2px}
+.kcol{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.kcol .kcb{padding:4px 8px;font-size:12px}.kcol .kc-m1{background:var(--m1)}.kcol .kc-m2{background:var(--m2)}.kcol .kc-c{color:var(--cyan)}.kcol .kc-y{color:var(--yellow)}.kbot pre .m1,.kbot pre .m2{border-radius:2px;padding:0 1px}
+#cbAddTop,#cbAddEnd{display:none!important}
 .kbot h3{margin:0 0 6px;font-size:14px}.kbot .kq{border-top:1px solid var(--barline);padding:8px 0;font-size:13px}.kbot .kq b{display:block;margin:4px 0 1px}.kbot pre{white-space:pre-wrap;margin:0;font:inherit;line-height:1.6}
 .qadiv{border-top:2px dashed var(--sub);margin:14px 0 10px;text-align:center;height:0;opacity:.75}.qadiv span{position:relative;top:-.8em;background:var(--board,#14171c);padding:0 .6em;font-size:11px;color:var(--sub)}
 .rdsel{margin-top:2px;font-size:13px}
@@ -2911,7 +2913,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612021500";
+const VER = "版 202612022206";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3475,6 +3477,28 @@ function kSaveEdit(c, e, f){
 function kDel(c, e){ if (!S.kov) S.kov = {}; const m = S.kov[c.id] || (S.kov[c.id] = {}); m[e.ek] = Object.assign({}, m[e.ek], { del: true }); st("kov", c.id); save(); kEd = null; renderKian(); renderTags(true); renderTagFilter(); }
 function kRestore(c, e){ const m = S.kov && S.kov[c.id]; if (m && m[e.ek]){ delete m[e.ek].del; if (!Object.keys(m[e.ek]).length) delete m[e.ek]; if (!Object.keys(m).length) delete S.kov[c.id]; st("kov", c.id); save(); } kEd = null; renderKian(); }
 function kResetEdit(c, e){ const m = S.kov && S.kov[c.id]; if (m){ delete m[e.ek]; if (!Object.keys(m).length) delete S.kov[c.id]; st("kov", c.id); save(); } kEd = null; renderKian(); renderTags(true); renderTagFilter(); }
+/* 補足欄の色（g202612021505 (f)。bro CL41=A）: 補足の文章の中の ⟦色|文字⟧ を色つきで表示する。色=m1 赤マーカー・m2 緑マーカー・c 水色の文字・y 黄色の文字（ブロックの色と同じ）。保存は文字のまま（S.kx・S.kov の既存の形・同期のまま。古い版の画面では ⟦ ⟧ がそのまま見えるだけ）。直す画面で文字を選んで色のボタンを押す */
+const KCOL = [["m1", "赤マーカー"], ["m2", "緑マーカー"], ["c", "水色の文字"], ["y", "黄色の文字"], ["", "色を外す"]];
+function kFmt(t){ const f = document.createDocumentFragment(); t = String(t == null ? "" : t); const re = /⟦(m1|m2|c|y)\|([^⟦⟧]*)⟧/g; let i = 0, m;
+  while ((m = re.exec(t))){ if (m.index > i) f.append(document.createTextNode(t.slice(i, m.index))); const sp = document.createElement("span"); sp.className = m[1]; sp.textContent = m[2]; f.append(sp); i = re.lastIndex; }
+  if (i < t.length) f.append(document.createTextNode(t.slice(i))); return f; }
+function kColApply(ta, k){ if (!ta) return "先に、色を付けたい文字を選んでください。"; const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd; if (a === b) return "先に、色を付けたい文字を選んでください。";
+  /* 文章を『文字だけ P』『1文字ごとの色 C』『元の位置→文字の位置 M』に分け、選んだ範囲の色を付け替えてから、元の形（⟦色|文字⟧）に組み直す。⟦ ⟧ の途中を選んでも壊れない */
+  const re = /⟦(m1|m2|c|y)\|([^⟦⟧]*)⟧/g; let P = "", C = [], M = [], i = 0, m;
+  const plain = (from, to) => { for (let x = from; x < to; x++){ M[x] = P.length; P += v[x]; C.push(""); } };
+  while ((m = re.exec(v))){ plain(i, m.index); const hs = m.index, he = hs + 2 + m[1].length, ce = he + m[2].length;
+    for (let x = hs; x < he; x++) M[x] = P.length; for (let x = he; x < ce; x++){ M[x] = P.length; P += v[x]; C.push(m[1]); } M[ce] = P.length; i = re.lastIndex; }
+  plain(i, v.length); M[v.length] = P.length;
+  const pa = M[a], pb = M[b]; if (pa === pb) return "先に、色を付けたい文字を選んでください。（選んだのが色の印だけでした）";
+  for (let x = pa; x < pb; x++) C[x] = k;
+  let out = "", x = 0, na = 0, nb = 0; while (x < P.length){ let y = x; while (y < P.length && C[y] === C[x]) y++; const seg = P.slice(x, y), r = C[x] ? "⟦" + C[x] + "|" + seg + "⟧" : seg;
+    if (x <= pa && pa < y){ na = out.length + (C[x] ? 2 + C[x].length + (pa - x) : (pa - x)); } out += r; if (x < pb && pb <= y){ nb = out.length - (C[x] ? 1 + (y - pb) : (y - pb)); } x = y; }
+  if (pb >= P.length && !nb) nb = out.length; if (pa >= P.length) na = out.length;
+  ta.value = out; ta.focus(); ta.setSelectionRange(na, Math.max(na, nb)); return ""; }
+function kColBar(w){ const bar = el("div", "kcol"); let last = null; w.addEventListener("focusin", ev => { if (ev.target && ev.target.tagName === "TEXTAREA") last = ev.target; });
+  const lab = el("span", "small"); lab.textContent = "文字を選んで色を付ける："; bar.append(lab);
+  KCOL.forEach(([k, nm]) => { const b = el("button", "grad kcb"); b.type = "button"; b.textContent = nm; if (k) b.classList.add("kc-" + k); b.addEventListener("mousedown", ev => ev.preventDefault()); b.onclick = () => { const m = kColApply(last, k); if (m) toast(m, "ng", 3000); }; bar.append(b); });
+  return bar; }
 function kEditor(c, e){
   const w = el("div", "kedit"), mk = (lab, k, rows, val, ph) => { const l = el("label"); l.append(document.createTextNode(lab)); const t = el("textarea"); t.rows = rows; t.value = val || ""; if (ph) t.placeholder = ph; l.append(t); w.append(l); return t; };
   const f = {}; f.yr = (() => { const l = el("label"); l.append(document.createTextNode("出題（例 予備(2022・R4)）")); const i = el("input"); i.value = e.yr || ""; l.append(i); w.append(l); return i; })();
@@ -3483,7 +3507,7 @@ function kEditor(c, e){
   const row = el("div", "act"); const sv = el("button", "grad"); sv.textContent = "保存"; sv.onclick = () => kSaveEdit(c, e, f);
   const cn = el("button", "grad"); cn.textContent = "やめる"; cn.onclick = () => { kEd = null; renderKian(); };
   const rs = el("button", "grad"); rs.textContent = "CSVの内容に戻す"; rs.onclick = () => { if (confirm("この項目の直しを全部消して、取り込んだCSVの内容に戻します。よろしいですか？")) kResetEdit(c, e); };
-  row.append(sv, cn, rs); w.append(row); const n = el("div", "small"); n.textContent = "直した項目は、CSVを取り込み直しても上書きされません(直していない項目だけ新しいCSVの内容になります)。"; w.append(n); return w;
+  w.insertBefore(kColBar(w), w.firstChild);   row.append(sv, cn, rs); w.append(row); const n = el("div", "small"); n.textContent = "直した項目は、CSVを取り込み直しても上書きされません(直していない項目だけ新しいCSVの内容になります)。"; w.append(n); return w;
 }
 /* 自分で足した補足の項目: S.kx[カードid] = [{ id, n:名前, t:文章 }]。CSVとは関係なく残り、CSVを取り込み直しても消えない。同期あり(kind kx。カード1枚ごとに、新しい方の全体を採用) */
 let kxEd = null;
@@ -3492,6 +3516,7 @@ function kxPut(c, arr){ if (!S.kx) S.kx = {}; if (arr.length) S.kx[c.id] = arr; 
 function kxForm(c, it){
   const w = el("div", "kedit"), l1 = el("label"); l1.append(document.createTextNode("項目の名前（例：論点の注意）")); const ni = el("input"); ni.value = it ? it.n : ""; ni.maxLength = 40; l1.append(ni); w.append(l1);
   const l2 = el("label"); l2.append(document.createTextNode("内容")); const ta = el("textarea"); ta.rows = 4; ta.value = it ? it.t : ""; l2.append(ta); w.append(l2);
+  w.append(kColBar(w));
   const row = el("div", "act"); const sv = el("button", "grad"); sv.textContent = "保存";
   sv.onclick = () => { const n = ni.value.trim(), t = ta.value.trim(); if (!n && !t){ kxEd = null; renderKian(); return; }
     const arr = kxList(c).slice(), o = { id: it ? it.id : "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: n || "補足", t };
@@ -3515,7 +3540,7 @@ function renderKian(){
   const h3 = el("h3"); h3.textContent = "📎 補足（読み上げません）"; bot.append(h3);
   qs.forEach(e => { const d = el("div", "kq");
     if (kEd === e.ek){ d.append(kEditor(c, e)); bot.append(d); return; }
-    const add = (lab, t) => { if (!t) return; const b = el("b"); b.textContent = lab; const pre = el("pre"); pre.textContent = t; d.append(b, pre); };
+    const add = (lab, t) => { if (!t) return; const b = el("b"); b.textContent = lab; const pre = el("pre"); pre.append(kFmt(t)); d.append(b, pre); };
     add("設問", e.r.q); add("出題趣旨が求める要素", e.r.pt); add("起案で拾った事実", e.r.fa); add("拾い漏れの可能性がある事実", e.r.mi);
     const f = el("div", "small"); f.textContent = "（起案より・" + e.src + (e.ed.length ? "・直した項目あり" : "") + "） "; const eb = el("button", "grad"); eb.type = "button"; eb.textContent = "✎ 直す"; eb.onclick = () => { kEd = e.ek; renderKian(); }; f.append(eb);
     const db = el("button", "grad"); db.type = "button"; db.className = "grad kDel"; db.textContent = "この項目を消す"; db.onclick = () => { if (confirm("起案から入ったこの補足を、このカードの補足の欄から消します（ほかの端末にも同期されます。あとで「戻す」で復活できます）。よろしいですか？")) kDel(c, e); }; f.append(" ", db); d.append(f); bot.append(d); });
@@ -3523,7 +3548,7 @@ function renderKian(){
     goneL.forEach(e => { const f = el("div", "small"); f.textContent = (String(e.r.q || e.r.fa || e.r.pt || "（内容なし）").replace(/\s+/g, " ").slice(0, 30)) + "（" + e.src + "） "; const rb = el("button", "grad"); rb.type = "button"; rb.className = "grad kRest"; rb.textContent = "戻す"; rb.onclick = () => kRestore(c, e); f.append(rb); d.append(f); }); bot.append(d); }
   kxList(c).forEach(it => { const d = el("div", "kq");
     if (kxEd === it.id){ d.append(kxForm(c, it)); bot.append(d); return; }
-    const b = el("b"); b.textContent = it.n; const pre = el("pre"); pre.textContent = it.t; d.append(b, pre);
+    const b = el("b"); b.textContent = it.n; const pre = el("pre"); pre.append(kFmt(it.t)); d.append(b, pre);
     const f = el("div", "small"); f.textContent = "（自分で足した項目） "; const eb = el("button", "grad"); eb.type = "button"; eb.textContent = "✎ 直す"; eb.onclick = () => { kxEd = it.id; renderKian(); }; f.append(eb); d.append(f); bot.append(d); });
   if (kxEd === "new"){ const d = el("div", "kq"); d.append(kxForm(c, null)); bot.append(d); }
   else { const d = el("div", "act"); const ab = el("button", "grad"); ab.type = "button"; ab.id = "kxAdd"; ab.textContent = "＋補足の項目を足す"; ab.onclick = () => { kxEd = "new"; renderKian(); }; d.append(ab); bot.append(d); }
