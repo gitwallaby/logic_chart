@@ -128,6 +128,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .row.ladder>.blk::after{content:"";position:absolute;left:-17px;width:2px;top:-4px;bottom:-4px;background:var(--trace)}
 .row.ladder>.blk:first-of-type::after{top:-6px}
 .row.ladder>.blk:last-child::after{bottom:auto;height:24px}
+.blk.nb{background:transparent;border-color:transparent;box-shadow:none}.board.txm .blk.nb{border:1px dashed rgba(180,190,200,.35)}.frm .frl.ctr{left:50%;transform:translateX(-50%)}.blk.hasbd{position:relative}.bdg,.frb{position:absolute;right:10px;top:-11px;z-index:3;font-size:12.5px;font-weight:800;letter-spacing:.03em;padding:0 9px;line-height:21px;border-radius:11px;color:#10151a;pointer-events:none;box-shadow:0 0 0 2px var(--board,#1c2128);white-space:nowrap}.frb{right:14px}
 .blk.hasmk{position:relative;margin-left:34px}.row.one>.blk.hasmk{width:calc(100% - 34px)}.mkg.mkn{left:auto;right:calc(100% + 4px);white-space:nowrap;color:#e8c64a;font-size:17px;font-weight:700}.mkg{position:absolute;left:-31px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;font-weight:700;pointer-events:none}.mkp{color:#7fd0c8}.mkm{color:#f08a6b}.mkt{color:#ffd54a}.wire.wih{visibility:hidden}.blk.pairlit,.blk.pairon{outline:2px solid #ffd54a;outline-offset:2px;box-shadow:0 0 12px 3px rgba(255,213,74,.65);transition:box-shadow .15s}
 .blk[data-pr]{position:relative}
 .board.editing .blk[data-pr] .pt:first-child::after,.board.txm .blk[data-pr] .pt:first-child::after{content:" 🔗";font-size:11px;color:#ffd54a}
@@ -813,6 +814,11 @@ function mergeStudy(st){
 /* ---------- 図を組み立てる ---------- */
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const MKS = { "+": ["⊕", "mkp"], "p": ["⊕", "mkp"], "⊕": ["⊕", "mkp"], "-": ["⊖", "mkm"], "m": ["⊖", "mkm"], "⊖": ["⊖", "mkm"], "▲": ["▲", "mkt"], "t": ["▲", "mkt"] };
+/* g202611302119 (b)(c): 原則・例外バッジ。ブロックは b.bd、枠は cv.fp[枠のid].bd に "R"|"E"|"RE"|"RRE"|"RRRE"。枠の横の図形記号は cv.fp[枠のid].sy に "+"|"-"|"▲"（枠の左上のラベルに、番号と同じ位置で出る）。どちらも図の直し(S.cv)に入るので同期・取り消しに乗る。知らない値は無視 */
+const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"] };
+const SY = { "+": "＋", "-": "－", "▲": "▲" };
+function bdBadge(k, cls){ const b = BD[k]; if (!b) return null; const e = el("span", cls, b[0]); e.title = b[1]; e.style.background = b[2]; e.setAttribute("aria-label", b[1]); return e; }
+function bdSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; if (k) R.b.bd = k; else delete R.b.bd; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = k ? "✔ バッジ（" + BD[k][1] + "）をつけました。" : "✔ バッジを外しました。"; }
 /* g202611281525 (2): 番号（①②③・(i)(ii)(iii)・(ア)(イ)(ウ)・(1)(2)(3)・1. 2. 3.）。ブロックは b.mk = "n:形:番号"（例 n:c:3）、枠は cv.fp[枠のid].n = "形:番号"（例 k:2）。⊕⊖▲と同じ左の空きに出る（枠は左上のラベルに出る） */
 const KATA = "アイウエオカキクケコサシスセソタチツテト".split("");
 function romanOf(n){ const m = [[10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]; let r = ""; m.forEach(([v, t]) => { while (n >= v){ r += t; n -= v; } }); return r; }
@@ -855,6 +861,8 @@ function makeBlock(b){
   if (b.to){ const t = el("span", "to"); t.textContent = "→ " + b.to; d.append(t); }
   { const mg = MKS[b.mk]; if (mg){ d.classList.add("hasmk"); const g = el("span", "mkg " + mg[1], mg[0]); g.setAttribute("aria-hidden", "true"); d.append(g); }
     else { const nl = /^n:/.test(b.mk || "") ? numLabel(b.mk) : ""; if (nl){ d.classList.add("hasmk"); const g = el("span", "mkg mkn", nl); g.style.fontSize = nl.length <= 3 ? "17px" : nl.length === 4 ? "13px" : "11px"; g.setAttribute("aria-hidden", "true"); d.append(g); } } }   /* 左の空きの印（⊕プラス面・⊖マイナス面・▲批判）。b.mk に入る。知らない値は無視 */
+  if (b.nb) d.classList.add("nb");        /* g202611302119 (d): 縁なしブロック（枠線も背景もない。文字だけのブロック）。b.nb=1 */
+  { const bg = bdBadge(b.bd, "bdg"); if (bg){ d.classList.add("hasbd"); d.append(bg); } }
   return d;
 }
 function makeStep(st){
@@ -1089,6 +1097,17 @@ function edAct(a){
     if (refs[u].b.t && !(card().draft && refs[u].b.t === "fact")) np.t = refs[u].b.t; insertBelow(u, np);
     touch(); $("editMsg").textContent = "下に空の新しいブロックを足しました（直列）。足したブロックをタップして、文を入れてください。"; toast("下にブロックを足しました", "ok"); closeEd(); return;
   }
+  if (a === "addnb"){
+    const u = edU; if (!pendingSave(u)) return;
+    const np = {}; setPart(np, []); np.nb = 1;
+    if (refs[u].b.t && !(card().draft && refs[u].b.t === "fact")) np.t = refs[u].b.t; insertBelow(u, np);
+    touch(); $("editMsg").textContent = "下に、縁なしの空のブロックを足しました。足したブロックをタップして、文を入れてください。"; toast("下に縁なしブロックを足しました", "ok"); closeEd(); return;
+  }
+  if (a === "nb"){
+    const u = edU; if (!pendingSave(u)) return;
+    ensureCv(); const R = refs[u]; if (!R) return; const now = !R.b.nb; if (now) R.b.nb = 1; else delete R.b.nb;
+    touch(); $("editMsg").textContent = now ? "このブロックを縁なしにしました。" : "このブロックの縁を戻しました。"; closeEd(); return;
+  }
   if (a === "del"){ delBlock(edU >= 0 ? edU : blkU, false); return; }
   if (a === "copy"){ const u = edU >= 0 ? edU : blkU; if (blkCopy(u)) toast("ブロックをコピーしました（「下に貼り付け」か Ctrl+V で、選んでいるブロックの下に入ります）", "ok", 3500); return; }
   if (a === "cut"){ const u = edU >= 0 ? edU : blkU; if (!blkCopy(u)) return; delBlock(u, true); return; }
@@ -1237,7 +1256,7 @@ function blkDraw(){
     const I = lsInfo(blkU); if (!I){ blkGo("0"); return; }
     ttl.textContent = "関係線 ＞ 線を変える：選んだブロック「" + (sample || "") + (sample.length >= 18 ? "…" : "") + "」の、左の線のつなぎ方を選びます";
     const why = lsWhy(I); H("左の線のつなぎ方");
-    [["down", "① 下のブロックと繋ぐ（逆L字）", !I.canDown], ["up", "② 上のブロックと繋ぐ（L字）", !I.canUp], ["upArrow", "③ 上のブロックと繋いで、線の先端を矢印にして次のブロックを指す", !I.canUpArrow], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !I.canNone], ["mid", "⑤ 上下の両方と繋ぐ（ト字：左の縦線の途中から横にも線が出る）", !I.canMid], ["par", "⑥ 下のブロックと横に並べる（┬の形。左の線は使わない）", !I.canPar]].forEach(([a, t, dis]) => add(t, () => lsOp(a), "", dis).dataset.a = "ls:" + a);
+    [["down", "① 下のブロックと繋ぐ（逆L字）", !I.canDown], ["up", "② 上のブロックと繋ぐ（L字）", !I.canUp], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !I.canNone], ["mid", "⑤ 上下の両方と繋ぐ（ト字：左の縦線の途中から横にも線が出る）", !I.canMid], ["par", "⑥ 下のブロックと横に並べる（┬の形。左の線は使わない）", !I.canPar]].forEach(([a, t, dis]) => add(t, () => lsOp(a), "", dis).dataset.a = "ls:" + a);
     if (I.hasLo){ H("矢印"); } if (I.hasLo) add("線の下から出る矢印だけ消す（左の線は残す）", () => lsOp("loOff")).dataset.a = "ls:loOff";
     const why2 = why.filter(Boolean); if (why2.length){ const n = el("div", "small"); n.textContent = "灰色のボタンの理由： " + why2.join(" ／ "); body.append(n); }
     add("← 戻る", () => blkGo("lside")); return; }
@@ -1629,19 +1648,25 @@ function frRemove(id){
   const cv = ensureCv(); if (cv.fp && cv.fp[id]){ delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; } flatRows(cv.sections).forEach(r => { if (r.fr && r.fr.includes(id)){ r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } } });
   touch(); render(); blkDraw(); $("editMsg").textContent = "枠を外しました。"; toast("枠を外しました。", "ok");
 }
+function frAutoCol(f){
+  for (const r of f.els){ const pts = r.querySelectorAll(".pt"); for (const pt of pts){
+    const k = ["c", "y", "w"].find(x => pt.classList.contains(x)) || ((pt.closest(".blk") || { classList: { contains: () => false } }).classList.contains("t-reason") ? "c" : (pt.closest(".blk") || { classList: { contains: () => false } }).classList.contains("t-norm") ? "y" : "");
+    if (k){ try { const c = getComputedStyle(pt).color; if (c) return c; } catch(e){} } } }
+  return "";
+}
 function drawFrames(){
   board.querySelectorAll(".frm").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih"); });
   const fpAll = (S.cv[card().id] || {}).fp || {};
   const mem = {}; board.querySelectorAll(".row").forEach(e => { if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; }); });
   const L = Object.values(mem); if (!L.length){ board.style.removeProperty("padding-left"); board.style.removeProperty("padding-right"); return; }
-  L.forEach(f => { f.set = new Set(f.els); const o = fpAll[f.id], nl = o && o.n ? numLabel(o.n) : ""; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; });
+  L.forEach(f => { f.set = new Set(f.els); const o = fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && SY[o.sy] ? SY[o.sy] : "", nl = (sy ? sy + (nl0 ? " " : "") : "") + nl0; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!(f.lab || f.bd); });
   const inside = (A, B) => A !== B && [...B.set].every(x => A.set.has(x)) && (A.set.size > B.set.size || A.id > B.id);
   const lv = {}; const level = f => { if (lv[f.id] != null) return lv[f.id]; let m = -1; L.forEach(g => { if (inside(f, g)) m = Math.max(m, level(g)); }); return (lv[f.id] = m + 1); };
   L.forEach(level);
   const maxLv = Math.max(...L.map(f => lv[f.id])), padX = 10 + 8 + 8 * maxLv + 2;
   board.style.paddingLeft = padX + "px"; board.style.paddingRight = padX + "px";
   /* 枠の外から中へ入る矢印は枠の上の縁で止め、枠から出る矢印は枠の下の縁から始める（枠の中は1つのブロックとして扱う） */
-  const padOf = id => { const f = mem[id]; return f ? 8 + 8 * lv[id] + (f.lab ? 4 : 0) : 0; };
+  const padOf = id => { const f = mem[id]; return f ? 8 + 8 * lv[id] + (f.top ? 4 : 0) : 0; };
   board.querySelectorAll(".wire").forEach(w => { const a = w.previousElementSibling, b = w.nextElementSibling; if (!a || !b || !a._row || !b._row) return;
     const fa = a._row.fr || [], fb = b._row.fr || []; const out = fa.filter(id => !fb.includes(id)), inn = fb.filter(id => !fa.includes(id));
     if (fa.some(id => fb.includes(id) && fpAll[id] && fpAll[id].h)) w.classList.add("wih");   /* 枠の中の矢印を消す設定：両側の行が同じ枠に入っている矢印だけ隠す（枠の端から出入りする矢印は残す） */
@@ -1650,11 +1675,14 @@ function drawFrames(){
   L.sort((a, b) => lv[b.id] - lv[a.id]).forEach(f => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; f.els.forEach(e => { const r = e.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
     const pad = 8 + 8 * lv[f.id], d = el("div", "frm l" + Math.min(lv[f.id], 3));
-    d.style.left = (x0 - br.left + board.scrollLeft - pad) + "px"; d.style.top = (y0 - br.top + board.scrollTop - pad - (f.lab ? 4 : 0)) + "px";
-    d.style.width = (x1 - x0 + pad * 2) + "px"; d.style.height = (y1 - y0 + pad * 2 + (f.lab ? 4 : 0)) + "px";
+    d.style.left = (x0 - br.left + board.scrollLeft - pad) + "px"; d.style.top = (y0 - br.top + board.scrollTop - pad - (f.top ? 4 : 0)) + "px";
+    d.style.width = (x1 - x0 + pad * 2) + "px"; d.style.height = (y1 - y0 + pad * 2 + (f.top ? 4 : 0)) + "px";
     d.dataset.f = f.id; if (blkLevel === "fsel" && frSelId === f.id) d.classList.add("sel");
-    const fcol = fpAll[f.id] && FC[fpAll[f.id].c] ? FC[fpAll[f.id].c][1] : ""; if (fcol) d.style.borderColor = fcol;
-    { const tb = el("span", "frl" + (f.lab ? "" : " tab"), f.lab || "枠"); tb.dataset.f = f.id; if (fcol) tb.style.color = fcol; tb.onclick = e => { if (!txMode) return; e.stopPropagation(); if (drgMoved){ drgMoved = false; return; } frSelect(f.id); }; tb.onpointerdown = e => { if (!txMode) return; drgStart(e, flatRows(ecard().sections).filter(r => (r.fr || []).includes(f.id)), tb); }; d.append(tb); } board.append(d); });
+    let fcol = fpAll[f.id] && FC[fpAll[f.id].c] ? FC[fpAll[f.id].c][1] : "";
+    if (!fcol) fcol = frAutoCol(f);             /* g202611302119 (d): 色を選んでいない枠は、中に入っているブロックの文字色に合わせる（色つきの文字が無ければ、これまでの階層の色） */
+    if (fcol) d.style.borderColor = fcol;
+    { const fb = bdBadge(f.bd, "frb"); if (fb) d.append(fb); }
+    { const tb = el("span", "frl" + (f.lab ? "" : " tab"), f.lab || "枠"); tb.dataset.f = f.id; if (fcol) tb.style.color = fcol; if (fpAll[f.id] && fpAll[f.id].ct) tb.classList.add("ctr"); tb.onclick = e => { if (!txMode) return; e.stopPropagation(); if (drgMoved){ drgMoved = false; return; } frSelect(f.id); }; tb.onpointerdown = e => { if (!txMode) return; drgStart(e, flatRows(ecard().sections).filter(r => (r.fr || []).includes(f.id)), tb); }; d.append(tb); } board.append(d); });
 }
 try { new ResizeObserver(() => requestAnimationFrame(drawFrames)).observe(board); } catch(e){}
 window.addEventListener("resize", () => requestAnimationFrame(drawFrames));
@@ -1825,7 +1853,10 @@ function render(){
   /* 表面（問い）と裏面（答え）の境目に横線 */
   { const rows = [...board.querySelectorAll(".row")], tgt = rows.find(r => r._row && +r.dataset.w >= qaIdx);
     if (tgt && qaIdx > 0){ const dv = el("div", "qadiv"); dv.setAttribute("aria-hidden", "true"); const sp = el("span"); sp.textContent = "ここから裏面（答え）"; dv.append(sp);
-      const prev = tgt.previousElementSibling; (prev && prev.classList.contains("wire") ? prev : tgt).before(dv); } }
+      const prev = tgt.previousElementSibling, sc = tgt.parentElement;
+      /* 裏面の最初の行が「区切り（帰結）の最初の行」のとき、見出し「帰結 N」まで裏面に入れる（g202611302119 (h)）。区切りの前に境目を置く。以前は見出しと行の間に置いたため、見出しが表面の最下部に出ていた */
+      if (c.kind !== "yk" && prev && !prev.classList.contains("wire") && !prev.classList.contains("row") && sc && sc.classList.contains("sec")) sc.before(dv);
+      else (prev && prev.classList.contains("wire") ? prev : tgt).before(dv); } }
   if (!S.cv[c.id]) applyEdits(); else countLine();
   renderGrade();
   renderKian(); lrRender();
@@ -2350,11 +2381,11 @@ function ctxCats(u){
   const act = fn => () => { pre(); fn(); };
   const R2 = refs[u], c0 = card(), ri0 = R2 && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1, yk0 = !!c0 && c0.kind === "yk";
   const act2 = a => () => { blkMenu(u); if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(u); $("editMsg").textContent = m0 || ""; } };   /* 文を打つ画面を開いて、同じ操作（edAct）を実行する。できなかったときは打つ画面を閉じて、選ばれている状態に戻す */
-  const blkItems = [["前のブロックとつなげる", act2("merge"), "", "blk:merge"], ["下にブロックを追加", act2("add"), "", "blk:add"], ["このブロックを削除", act2("del"), "dng", "blk:del"]];
+  const blkItems = [["前のブロックとつなげる", act2("merge"), "", "blk:merge"], ["下にブロックを追加", act2("add"), "", "blk:add"], ["下に縁なしブロックを追加", act2("addnb"), "", "blk:addnb"], [R.b.nb ? "このブロックの縁を戻す" : "このブロックを縁なしにする", act2("nb"), "", "blk:nb"], ["このブロックを削除", act2("del"), "dng", "blk:del"]];
   if (ri0 >= 1) (yk0 ? [["hr", "この行の前に横線を入れる"]] : [["hr", "この行から新しい帰結"], ["hr1", "この行の前に横線だけ"]]).forEach(([a, t]) => blkItems.push([t, act2(a), "", "blk:" + a]));
   const LI = lsInfo(u), why = LI ? lsWhy(LI) : [], relItems = [];
   if (LI){
-    [["down", "① 下のブロックと繋ぐ（逆L字）", !LI.canDown, "①"], ["up", "② 上のブロックと繋ぐ（L字）", !LI.canUp, "②"], ["upArrow", "③ 上のブロックと繋いで、線の先端を矢印にして次のブロックを指す", !LI.canUpArrow, "③"], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !LI.canNone, "④"], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !LI.canMid, "⑤"], ["par", "⑥ 下のブロックと横に並べる（┬の形）", !LI.canPar, "⑥"]].forEach(([a, t, dis, cn]) => {
+    [["down", "① 下のブロックと繋ぐ（逆L字）", !LI.canDown, "①"], ["up", "② 上のブロックと繋ぐ（L字）", !LI.canUp, "②"], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !LI.canNone, "④"], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !LI.canMid, "⑤"], ["par", "⑥ 下のブロックと横に並べる（┬の形）", !LI.canPar, "⑥"]].forEach(([a, t, dis, cn]) => {
       const w = dis ? (why.find(x => x.charAt(0) === cn) || "").replace(/^.は、/, "") : "";
       relItems.push([t + (dis ? "　（いまはできません：" + w + "）" : ""), act(() => lsOp(a, "0")), "", "ls:" + a, dis]); });
     if (LI.hasLo) relItems.push(["線の下から出る矢印だけ消す（左の線は残す）", act(() => lsOp("loOff", "0")), "", "ls:loOff"]);
@@ -2368,18 +2399,18 @@ function ctxCats(u){
   if (!lnFields.length) relItems.push(["線の横の文字は、上に矢印のあるブロックか、左の線でつながったブロックに付けられます（先に線をつないでください）", () => {}, "", "ls:wordno", true]);
   const cats = [
     { k: "blk", t: "ブロック・行（つなげる・追加・削除・横線）", items: blkItems },
-    { k: "str", t: "構造（関係線・枠・対応づけ）", items: [
-      ["関係線（左の線のつなぎ方・線の横の文字）  ›", act(() => {}), "", "cat:rel", false, "rel"],
+    { k: "str", t: "構造（枠・対応づけ）", items: [
       ["枠でまとめる（始まりと終わりの行を選ぶ）", act(() => blkGo("frame")), ""],
       ["対応づけ（一緒に光らせる）", act(() => blkGo("pair")), ""] ] },
     { k: "mk", t: "左の印・番号・まとめ（⊕⊖▲・①②③）", items: [] },
-    { k: "aud", t: "音声", items: [["音声の有無の切替", act(() => blkGo("aud")), ""]] },
-    { k: "all", t: "カード全体", items: [["編集モードを終わる（打ちかけの文は自動で保存）", () => $("blkEnd").click(), "go", "all:end"], ["このカードの直しを全部もとに戻す（Ctrl+Z で戻せます）", act(() => { if (window.confirm("このカードの、同期していない直しを全部取り消します。\nよろしいですか？（そのあと Ctrl+Z で元に戻せます）")) cardReset(); }), "dng"]] },
+    /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線（線の形・線の横の文字）", items: relItems, fields: lnFields }
   ];
   const mk = cats.find(c => c.k === "mk").items;
   [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].forEach(([k, t]) => mk.push([(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]));
   if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
+  mk.push([(R.b.bd ? "✔ " : "") + "原則・例外のバッジ（R・E・RE・RRE・RRRE）  ›", () => {}, "", "cat:bd", false, "bd"]);
+  cats.push({ k: "bd", hid: true, up: "mk", t: "左の印・番号 ＞ 原則・例外のバッジ", items: Object.keys(BD).map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]).concat(R.b.bd ? [["バッジを外す", act(() => bdSet(u, "")), "dng", "bd:rm"]] : []) });
   mk.push(["⊕⊖でまとめる（プラス面・マイナス面・次の規範を選んで、1回で）", () => { pre(); sgStart(); }, "", "sg:start"]);
   if (R.row && R.row.sg) mk.push(["このまとまりの左の線と矢印を消す（枠と印は残ります）", act(() => sgRemove(u)), "dng", "sg:rm"]);
   /* 番号（g202611281525 (2)）: ブロックの左の印の位置、または枠のラベル */
@@ -2390,10 +2421,16 @@ function ctxCats(u){
   stKeys.forEach(st => cats.push({ k: "numS:" + st, hid: true, up: "num", t: "番号の形 " + NUM_ST[st][0] + " ＞ 何番目か", items: numItems(st, curN, n => mkSet(u, "n:" + st + ":" + n)) }));
   const fpC = (S.cv[card().id] || {}).fp || {};
   ((R.row && R.row.fr) || []).forEach(id => { const I = frInfo(id), cur = numParse(fpC[id] && fpC[id].n), nm = "枠「" + (I.label || "名前なし") + "」（" + I.idx.length + "行）";
-    mk.push([nm + (cur ? "の番号：" + numLabel(fpC[id].n) : "に番号を付ける") + "  ›", () => {}, "", "cat:fnum:" + id, false, "fnum:" + id]);
+    mk.push([nm + "の番号・記号・バッジ" + (cur ? "（番号：" + numLabel(fpC[id].n) + "）" : "") + "  ›", () => {}, "", "cat:fnum:" + id, false, "fnum:" + id]);
     const items = stKeys.map(st => [NUM_ST[st][0] + "  ›", () => {}, "", "cat:fnumS:" + id + ":" + st, false, "fnumS:" + id + ":" + st]);
     if (cur) items.push(["この枠の番号を外す", act(() => frProp(id, o => { delete o.n; })), "dng", "fnum:rm"]);
-    cats.push({ k: "fnum:" + id, hid: true, up: "mk", t: nm + " ＞ 番号の形", items });
+    const fo = fpC[id] || {};
+    Object.keys(SY).forEach(k => items.push([(fo.sy === k ? "✔ " : "") + "枠の横に「" + SY[k] + "」の記号を付ける", act(() => frProp(id, o => { o.sy = k; })), "", "fsy:" + k]));
+    items.push([fo.ct ? "枠の名前を、左寄せに戻す" : "枠の名前を、中央揃えにする（見出し用ブロックの節約）", act(() => frProp(id, o => { if (o.ct) delete o.ct; else o.ct = 1; })), "", "fct"]);
+    if (fo.sy) items.push(["この枠の記号を外す", act(() => frProp(id, o => { delete o.sy; })), "dng", "fsy:rm"]);
+    Object.keys(BD).forEach(k => items.push([(fo.bd === k ? "✔ " : "") + "枠にバッジ「" + BD[k][0] + "」（" + BD[k][1] + "）を付ける", act(() => frProp(id, o => { o.bd = k; })), "", "fbd:" + k]));
+    if (fo.bd) items.push(["この枠のバッジを外す", act(() => frProp(id, o => { delete o.bd; })), "dng", "fbd:rm"]);
+    cats.push({ k: "fnum:" + id, hid: true, up: "mk", t: nm + " ＞ 番号・記号・バッジ", items });
     stKeys.forEach(st => cats.push({ k: "fnumS:" + id + ":" + st, hid: true, up: "fnum:" + id, t: nm + " ＞ " + NUM_ST[st][0] + " ＞ 何番目か", items: numItems(st, cur, n => frProp(id, o => { o.n = st + ":" + n; })) })); });
   return cats;
 }
@@ -2874,7 +2911,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202611281603";
+const VER = "版 202612021500";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
