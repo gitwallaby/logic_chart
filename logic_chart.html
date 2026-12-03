@@ -56,6 +56,8 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .dh{display:none}.board.txm .row>.dh{display:flex;position:absolute;top:2px;height:30px;align-items:center;justify-content:center;font-size:18px;color:#7fd0c8;touch-action:none;z-index:3;user-select:none;-webkit-user-select:none;background:rgba(20,22,26,.6);border-radius:6px}
 .board.txm .row>.dh{right:-8px;width:24px;cursor:grab}
 .board.txm .frm .frl{touch-action:none}.row.dropb{box-shadow:0 -4px 0 0 #ffd54a}.row.dropa{box-shadow:0 4px 0 0 #ffd54a}.row.drgsrc{opacity:.45}
+.kbpad{display:inline-flex;flex-wrap:wrap;gap:4px}.kbpad button{padding:4px 8px;font-size:12.5px}
+.frm.auto{border-style:dashed;border-width:1.5px;opacity:.9}
 .frm.l1{border-color:#e8c64a}.frm.l2{border-color:#c58ae8}.frm.l3{border-color:#f08a6b}
 .frm .frl{position:absolute;left:12px;top:-11px;background:var(--board);color:#7fd0c8;font-size:11.5px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis}
 .frm.l1 .frl{color:#e8c64a}.frm.l2 .frl{color:#c58ae8}.frm.l3 .frl{color:#f08a6b}
@@ -564,7 +566,6 @@ body{padding-bottom:215px}
       <div id="editBox" hidden>
         <p class="small">文の中をタップすると、そこで改行します（近くの「。」「、」「※」などに寄せます）。↵ をタップすると取り消します。灰色の点線で囲まれた事実のブロックは直せません。</p>
         <div class="act">
-          <button id="editUndo">このカードの改行の直しを取り消す</button>
         </div>
       </div>
     </div>
@@ -579,7 +580,7 @@ body{padding-bottom:215px}
       <div class="bt" id="blkTitle"></div>
       <div class="tbar" id="blkBody"></div>
       <p class="small" id="editMsg"></p>
-      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="編集モードを終わります。打ちかけの文があれば、自動で保存してから終わります">編集モードを終わる</button></div>
+      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="編集モードを終わります。打ちかけの文があれば、自動で保存してから終わります">終了</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
     </div>
     <section class="tsheet" id="treeBox" hidden data-sz="1" aria-label="ツリーのプレビュー">
       <div class="th"><b id="treeSum">ツリー</b><span class="sp"></span><button id="treeDb" title="このカードのツリーを、DB（判断ロジックツリー）の画面で開きます">🌳 DBで開く ↗</button><button id="treeSize">たたむ</button><button id="treeClose">✕ 閉じる</button></div>
@@ -1278,7 +1279,6 @@ function blkDraw(){
     const why2 = why.filter(Boolean); if (why2.length){ const n = el("div", "small"); n.textContent = "灰色のボタンの理由： " + why2.join(" ／ "); body.append(n); }
     add("← 戻る", () => blkGo("lside")); return; }
   if (blkLevel === "multi"){ msDraw(body, ttl, add); return; }
-  if (blkLevel === "sgw"){ sgDraw(body, ttl, add); return; }
   if (blkLevel === "pair"){
     const r = refs[prU]; if (!r){ blkGo("0"); return; }
     const mem = r.b.pr ? [...board.querySelectorAll(".blk[data-pr]")].filter(x => x.dataset.pr === r.b.pr).length : 0;
@@ -1414,73 +1414,6 @@ function msGo(a){
   if (a === "del"){ if (!window.confirm(reps.length + " 個のブロックを消します。よいですか？\n（Ctrl+Z で、元に戻せます）")) return;
     ensureCv(); for (let k = allUs.length - 1; k >= 0; k--){ if (refs[allUs[k]]) delBlock(allUs[k], true); }
     msel = []; msAnchor = null; blkU = null; blkLevel = msMode ? "multi" : ""; msPaint(); blkDraw(); return; }
-}
-/* ---- ⊕⊖でまとめる（折衷型・g202611271603）：プラス面・マイナス面・次の規範を順に選んで1回でまとめる。①それぞれを枠で囲う(row.fr/fl、色は cv.fp) ②ブロックに ⊕/⊖ の印(b.mk) ③まとまりの左の線と、線の下から次の規範への矢印を、まとまりの行(row.sg=まとまりid、row.sk='+'|'-'、最後の行の row.sa=1)に持たせて drawSplits が描く。S.cv に入るので同期・取り消しに乗る ---- */
-function sgStart(){
-  if (edEl && !commit()) return; if (!txMode) setTx(true);
-  sg = { step: 1, plus: [], minus: [], norm: null }; msMode = true; msel = []; msAnchor = null; msCard = card().id; blkU = null;
-  $("blkMs").setAttribute("aria-pressed", "true"); board.classList.add("msm"); try { getSelection().removeAllRanges(); } catch(e){}
-  $("editMsg").textContent = ""; msAfter();
-}
-function sgNext(){
-  if (!sg) return; const cur = msel.slice();
-  if (sg.step === 1){ sg.plus = cur; msel = []; msAnchor = null; sg.step = 2; }
-  else if (sg.step === 2){ sg.minus = cur; msel = []; msAnchor = null; sg.step = 3; }
-  $("editMsg").textContent = ""; msAfter();
-}
-function sgBack(){
-  if (!sg) return; if (sg.step === 2){ msel = sg.plus.slice(); sg.plus = []; sg.step = 1; } else if (sg.step === 3){ msel = sg.minus.slice(); sg.minus = []; sg.step = 2; }
-  msAnchor = null; $("editMsg").textContent = ""; msAfter();
-}
-const sgLab = a => a.map(u => { const pt = board.querySelector('.pt[data-u="' + u + '"],.pt[data-vu="' + u + '"]'); return pt ? pt.textContent.replace(/\s+/g, "").slice(0, 8) + "…" : "?"; }).join("、");
-function sgDraw(body, ttl, add){
-  const n = msel.length, st = sg.step;
-  ttl.textContent = st === 1 ? "⊕⊖でまとめる ①/③ プラス面（理由づけ①②など）のブロックを、タップして選びます（もう一度タップで外れます）。続いた行で、1行に1つのブロックだけ。いま " + n + " 個"
-    : st === 2 ? "⊕⊖でまとめる ②/③ マイナス面のブロックを、タップして選びます。プラス面のすぐ上か下の、続いた行です。いま " + n + " 個（プラス面 " + sg.plus.length + " 個は緑の枠）"
-    : "⊕⊖でまとめる ③/③ 次の規範のブロックを1つ、タップして選びます（マイナス面・プラス面のすぐ下の行）。なければ『次の規範なし』で。いま " + n + " 個";
-  { const l = el("span", "lab"); l.textContent = "進める・戻る"; body.append(l); }
-  if (st === 1) add("次へ（マイナス面を選ぶ）", () => sgNext(), "go", !n).dataset.a = "sg:next";
-  if (st === 2){ add("次へ（次の規範を選ぶ）", () => sgNext(), "go", !n).dataset.a = "sg:next"; add("← 戻る（プラス面を選び直す）", () => sgBack()).dataset.a = "sg:back"; }
-  if (st === 3){ add("まとめる（次の規範へ矢印を伸ばす）", () => sgGo(true), "go", n !== 1).dataset.a = "sg:go"; add("まとめる（次の規範なし。線だけ）", () => sgGo(false), "", false).dataset.a = "sg:go0"; add("← 戻る（マイナス面を選び直す）", () => sgBack()).dataset.a = "sg:back"; }
-  { const l = el("span", "lab"); l.textContent = "選択"; body.append(l); }
-  if (n) add("選びなおす（この段階の選択だけやめる）", () => { msel = []; msAnchor = null; msAfter(); }).dataset.a = "sg:clear";
-  add("やめる", () => msStop()).dataset.a = "sg:off";
-}
-function sgPlan(P, M, N){
-  const all = flatRows(ecard().sections), rowOf = u => refs[u] && refs[u].row;
-  if (!P.length) return { err: "プラス面のブロックを1つ以上選んでください。" }; if (!M.length) return { err: "マイナス面のブロックを1つ以上選んでください。" };
-  const pr = P.map(rowOf), mr = M.map(rowOf); if (pr.concat(mr).some(r => !r)) return { err: "選んだブロックが見つかりません。もう一度選び直してください。" };
-  if (pr.concat(mr).some(r => r.b.length !== 1 || rowKind(r) !== "one")) return { err: "横に並んだブロックや、左の線でつながったブロックは使えません（1行に1つだけのブロックを選んでください）。" };
-  const idx = rs => [...new Set(rs.map(r => all.indexOf(r)))].sort((a, b) => a - b), pI = idx(pr), mI = idx(mr);
-  if (pI.some(i => i < 0) || mI.some(i => i < 0)) return { err: "選んだブロックが見つかりません。もう一度選び直してください。" };
-  if (pI.some(i => mI.includes(i))) return { err: "同じブロックを、プラス面とマイナス面の両方には入れられません。" };
-  const cont = a => a.every((v, i) => !i || v === a[i - 1] + 1);
-  if (!cont(pI)) return { err: "プラス面のブロックは、続いた行でなければいけません（間に別のブロックがあります）。" };
-  if (!cont(mI)) return { err: "マイナス面のブロックは、続いた行でなければいけません（間に別のブロックがあります）。" };
-  const run = pI.concat(mI).sort((a, b) => a - b); if (!cont(run)) return { err: "プラス面とマイナス面は、すき間なく続いた行でなければいけません。" };
-  const secs = new Set(pr.concat(mr).map(r => ecard().sections.find(sc => sc.rows.includes(r)))); if (secs.size !== 1) return { err: "表面・裏面など、区切りをまたいでいます。同じ区切りの中のブロックを選んでください。" };
-  if (run.some(i => all[i].sg)) return { err: "すでに⊕⊖のまとまりに入っているブロックがあります。先に、そのまとまりの線を消してください。" };
-  const reuse = { p: null, m: null };
-  for (const f of Object.values(frSets(all))){ const inter = run.filter(i => f.idx.has(i)).length; if (!inter) continue; const same = a => f.idx.size === a.length && a.every(i => f.idx.has(i));
-    if (same(pI)){ reuse.p = f.id; continue; } if (same(mI)){ reuse.m = f.id; continue; } if (inter === run.length) continue;
-    return { err: "すでにある枠と、半分だけ重なっています。枠は、ぴったり中か、ぴったり外になるように選んでください。" }; }
-  let nrow = null;
-  if (N != null){ nrow = rowOf(N); const ni = nrow ? all.indexOf(nrow) : -1; if (ni < 0) return { err: "次の規範のブロックが見つかりません。" };
-    if (ni !== run[run.length - 1] + 1) return { err: "次の規範は、プラス面・マイナス面のすぐ下の行のブロックを選んでください。" };
-    if (secs.values().next().value.rows.indexOf(nrow) < 0) return { err: "次の規範が、別の区切りにあります。" }; }
-  return { pI, mI, run, nrow, reuse };
-}
-function sgGo(withNorm){
-  if (!sg) return; const N = withNorm ? (msel.length === 1 ? msel[0] : null) : null; if (withNorm && N == null){ $("editMsg").textContent = "次の規範のブロックを1つ選んでください。"; return; }
-  const pl = sgPlan(sg.plus, sg.minus, N); if (pl.err){ $("editMsg").textContent = pl.err; toast(pl.err, "ng", 6000); return; }
-  const cv = ensureCv(), rows = flatRows(cv.sections), stamp = Date.now().toString(36), sid = "s" + stamp;
-  const grp = (I, k, label, col, reuse) => { I.forEach(i => { rows[i].sk = k; rows[i].b[0].mk = k; });
-    if (reuse) return; const id = "f" + stamp + (k === "+" ? "p" : "m"); I.forEach(i => { rows[i].fr = (rows[i].fr || []).concat(id); }); rows[I[0]].fl = Object.assign({}, rows[I[0]].fl, { [id]: label }); cv.fp = cv.fp || {}; cv.fp[id] = { c: col }; };
-  grp(pl.pI, "+", "⊕ プラス面", "g", pl.reuse.p); grp(pl.mI, "-", "⊖ マイナス面", "y", pl.reuse.m);
-  pl.run.forEach(i => { rows[i].sg = sid; }); if (pl.nrow) rows[pl.run[pl.run.length - 1]].sa = 1;
-  const nP = pl.pI.length, nM = pl.mI.length; touch(); msStop(); render(); blkDraw(); drawFrames();
-  const msg = "⊕プラス面(" + nP + "行)と⊖マイナス面(" + nM + "行)を枠で囲い、左の線でつなぎました" + (pl.nrow ? "。線の下から、次の規範へ矢印を伸ばしました" : "") + "。（Ctrl+Z か「未同期の直しを全部取消し」で戻せます）";
-  $("editMsg").textContent = "✔ " + msg; toast("✔ ⊕⊖でまとめました", "ok", 3000);
 }
 function sgRemove(u){
   const R = refs[u]; if (!R || !R.row || !R.row.sg) return; ensureCv(); const id = R.row.sg; flatRows(ecard().sections).forEach(r => { if (r.sg === id){ delete r.sg; delete r.sk; delete r.sa; } });
@@ -1671,12 +1604,16 @@ function frAutoCol(f){
     if (k){ try { const c = getComputedStyle(pt).color; if (c) return c; } catch(e){} } } }
   return "";
 }
+let AUTO_N = 0;
 function drawFrames(){
+  if (!card()) return;
   board.querySelectorAll(".frm").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih"); });
   const fpAll = (S.cv[card().id] || {}).fp || {};
-  const mem = {}; board.querySelectorAll(".row").forEach(e => { if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; }); });
+  const mem = {}; board.querySelectorAll(".row").forEach(e => { e._afr = ""; if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; });
+    /* g202612031832 (3): 関係線で『並列』につないだ行(row.k==="par"で2つ以上のブロック)は、表示のときだけ自動で枠で囲う。データには何も書かない（線を消す・つなぎ替えると枠も消える・変わる） */
+    if (e._row && e._row.k === "par" && e._row.b && e._row.b.length > 1){ const id = "~a" + (e._ai = (e._ai || ++AUTO_N)); e._afr = id; mem[id] = { id, els: [e], label: "", auto: true }; } });
   const L = Object.values(mem); if (!L.length){ board.style.removeProperty("padding-left"); board.style.removeProperty("padding-right"); return; }
-  L.forEach(f => { f.set = new Set(f.els); const o = fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && SY[o.sy] ? SY[o.sy] : "", nl = (sy ? sy + (nl0 ? " " : "") : "") + nl0; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!(f.lab || f.bd); });
+  L.forEach(f => { f.set = new Set(f.els); const o = f.auto ? null : fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && SY[o.sy] ? SY[o.sy] : "", nl = (sy ? sy + (nl0 ? " " : "") : "") + nl0; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!(f.lab || f.bd); });
   const inside = (A, B) => A !== B && [...B.set].every(x => A.set.has(x)) && (A.set.size > B.set.size || A.id > B.id);
   const lv = {}; const level = f => { if (lv[f.id] != null) return lv[f.id]; let m = -1; L.forEach(g => { if (inside(f, g)) m = Math.max(m, level(g)); }); return (lv[f.id] = m + 1); };
   L.forEach(level);
@@ -1685,7 +1622,7 @@ function drawFrames(){
   /* 枠の外から中へ入る矢印は枠の上の縁で止め、枠から出る矢印は枠の下の縁から始める（枠の中は1つのブロックとして扱う） */
   const padOf = id => { const f = mem[id]; return f ? 8 + 8 * lv[id] + (f.top ? 4 : 0) : 0; };
   board.querySelectorAll(".wire").forEach(w => { const a = w.previousElementSibling, b = w.nextElementSibling; if (!a || !b || !a._row || !b._row) return;
-    const fa = a._row.fr || [], fb = b._row.fr || []; const out = fa.filter(id => !fb.includes(id)), inn = fb.filter(id => !fa.includes(id));
+    const fa = (a._row.fr || []).concat(a._afr ? [a._afr] : []), fb = (b._row.fr || []).concat(b._afr ? [b._afr] : []); const out = fa.filter(id => !fb.includes(id)), inn = fb.filter(id => !fa.includes(id));
     if (fa.some(id => fb.includes(id) && fpAll[id] && fpAll[id].h)) w.classList.add("wih");   /* 枠の中の矢印を消す設定：両側の行が同じ枠に入っている矢印だけ隠す（枠の端から出入りする矢印は残す） */
     if (out.length) w.style.marginTop = Math.max(...out.map(padOf)) + "px"; if (inn.length) w.style.marginBottom = Math.max(...inn.map(padOf)) + "px"; });
   const br = board.getBoundingClientRect();
@@ -1694,7 +1631,7 @@ function drawFrames(){
     const pad = 8 + 8 * lv[f.id], d = el("div", "frm l" + Math.min(lv[f.id], 3));
     d.style.left = (x0 - br.left + board.scrollLeft - pad) + "px"; d.style.top = (y0 - br.top + board.scrollTop - pad - (f.top ? 4 : 0)) + "px";
     d.style.width = (x1 - x0 + pad * 2) + "px"; d.style.height = (y1 - y0 + pad * 2 + (f.top ? 4 : 0)) + "px";
-    d.dataset.f = f.id; if (blkLevel === "fsel" && frSelId === f.id) d.classList.add("sel");
+    d.dataset.f = f.id; if (f.auto){ d.classList.add("auto"); d.dataset.auto = "1"; board.append(d); return; } if (blkLevel === "fsel" && frSelId === f.id) d.classList.add("sel");
     let fcol = fpAll[f.id] && FC[fpAll[f.id].c] ? FC[fpAll[f.id].c][1] : "";
     if (!fcol) fcol = frAutoCol(f);             /* g202611302119 (d): 色を選んでいない枠は、中に入っているブロックの文字色に合わせる（色つきの文字が無ければ、これまでの階層の色） */
     if (fcol) d.style.borderColor = fcol;
@@ -1801,7 +1738,6 @@ function addEdit(pt, o, del){
 function setEditing(v){ if (v && dbMode) dbMode = false; editing = v; $("edit").setAttribute("aria-pressed", v ? "true" : "false"); $("edit").textContent = v ? "改行を直す：オン（タップで終了）" : "改行を直す";
   $("editBox").hidden = !v; if (v && txMode) setTx(false); if (v && playing) stop(); render(); }
 $("edit").onclick = () => setEditing(!editing);
-$("editUndo").onclick = () => { const id = card().id; S.edits = S.edits.filter(e => e.id !== id); save(); render(); };
 $("editOut").onclick = async () => {
   if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
   const d = new Date(), z = n => String(n).padStart(2, "0");
@@ -2419,11 +2355,11 @@ function ctxCats(u){
     save: v => { pre(); lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。", "0"); } });
   if (!lnFields.length) relItems.push(["線の横の文字は、上に矢印のあるブロックか、左の線でつながったブロックに付けられます（先に線をつないでください）", () => {}, "", "ls:wordno", true]);
   const cats = [
-    { k: "blk", t: "ブロック・行（つなげる・追加・削除・横線）", items: blkItems },
-    { k: "str", t: "構造（枠・対応づけ）", items: [
+    { k: "blk", t: "ブロック（つなげる・追加・削除・横線）", items: blkItems },
+    { k: "str", t: "構造（枠・対応づけ・関係線）", items: [
       ["枠でまとめる（始まりと終わりの行を選ぶ）", act(() => blkGo("frame")), ""],
       ["対応づけ（一緒に光らせる）", act(() => blkGo("pair")), ""] ] },
-    { k: "mk", t: "左の印・番号・まとめ（⊕⊖▲・①②③）", items: [] },
+    { k: "mk", t: "バッジ（左の印⊕⊖▲・番号①②③・原則/例外）", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線（線の形・線の横の文字）", items: relItems, fields: lnFields }
   ];
@@ -2432,7 +2368,6 @@ function ctxCats(u){
   if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
   mk.push([(R.b.bd ? "✔ " : "") + "原則・例外のバッジ（R・E・RE・RRE・RRRE）  ›", () => {}, "", "cat:bd", false, "bd"]);
   cats.push({ k: "bd", hid: true, up: "mk", t: "左の印・番号 ＞ 原則・例外のバッジ", items: Object.keys(BD).map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]).concat(R.b.bd ? [["バッジを外す", act(() => bdSet(u, "")), "dng", "bd:rm"]] : []) });
-  mk.push(["⊕⊖でまとめる（プラス面・マイナス面・次の規範を選んで、1回で）", () => { pre(); sgStart(); }, "", "sg:start"]);
   if (R.row && R.row.sg) mk.push(["このまとまりの左の線と矢印を消す（枠と印は残ります）", act(() => sgRemove(u)), "dng", "sg:rm"]);
   /* 番号（g202611281525 (2)）: ブロックの左の印の位置、または枠のラベル */
   const numItems = (st, cur, fn) => { const o = [["次の番号（自動：" + NUM_ST[st][1](numNext(st)) + "）", act(() => fn(numNext(st))), "", "num:" + st + ":auto"]]; for (let n = 1; n <= 12; n++){ const nn = n; o.push([(cur && cur.s === st && cur.n === n ? "✔ " : "") + NUM_ST[st][1](n) + "（" + n + "番目）", act(() => fn(nn)), "", "num:" + st + ":" + n]); } return o; };
@@ -2516,7 +2451,10 @@ function revealSoon(d){ clearTimeout(revT); revT = setTimeout(revealSel, d == nu
 document.addEventListener("focusin", e => { if (txMode && e.target && e.target.closest && board.contains(e.target)) { revealSoon(80); revealSoon2(); } });
 function revealSoon2(){ setTimeout(revealSel, 350); }      /* スマホのキーボードが出きってから、もう一度合わせる */
 if (window.visualViewport){ visualViewport.addEventListener("resize", () => { if (txMode) revealSoon(120); }); }
-function lpAct(t){ if (t.classList.contains("sec-hd")){ if (!txMode) setTx(true); } else ctxOpen(+(t.dataset.u != null ? t.dataset.u : t.dataset.vu), lpx, lpy); }
+function lpAct(t){ if (t.classList.contains("sec-hd")){ if (!txMode) setTx(true); return; } const u = +(t.dataset.u != null ? t.dataset.u : t.dataset.vu);
+  /* g202612031832 (5): 再生モードで右クリック／長押し＝編集モードに移り、その図形に文字カーソルが出る（最初は文字編集モード）。編集モードの中では、これまでどおり分類メニュー */
+  if (!txMode){ edPt = { x: lpx, y: lpy, t: Date.now() }; blkMenu(u); return; }
+  ctxOpen(u, lpx, lpy); }
 /* ブロックの左端（はしごの行は、左の線のあたりまで）を押したか。押したら、そのブロックを返す */
 function leftBlk(e){
   const t = e.target; if (!t || !t.closest || !board.contains(t)) return null; const row = t.closest(".row"); if (!row) return null;
@@ -2932,7 +2870,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612031020";
+const VER = "版 202612031841";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3375,13 +3313,56 @@ document.addEventListener("keydown", e => {
   const k = e.key; if (k !== "ArrowUp" && k !== "ArrowDown" && k !== "Enter" && k !== "Escape" && k !== "Delete") return;
   e.preventDefault();
   if (k === "Delete"){ const R = refs[blkU]; if (!R) return; const empty = !plainOf(R.p.h || "").trim(); const u0 = blkU; blkU = null; blkLevel = ""; delBlock(u0, empty); blkDraw(); return; }   /* ④-2(f): 選択中のブロックを Delete で消す。中身が空なら確認なし、文があれば確認 */
-  if (k === "Escape"){ board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); board.querySelectorAll(".edtag.sel").forEach(x => x.remove()); blkU = null; blkLevel = ""; blkDraw(); renderTree(); return; }
+  if (k === "Escape"){ board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); board.querySelectorAll(".edtag.sel").forEach(x => x.remove()); blkU = null; blkLevel = ""; blkDraw(); renderTree(); setTx(false); return; }   /* g202612031832 (5): 図解編集モードの Esc＝再生モードに戻る */
   if (k === "Enter"){ blkMenu(blkU); return; }
   const pts = kbBlocks(), idx = pts.findIndex(p => +(p.dataset.u != null ? p.dataset.u : p.dataset.vu) === blkU), nx = pts[idx + (k === "ArrowDown" ? 1 : -1)];
   if (idx < 0 || !nx) return;                                      /* 一番上・一番下で止まる */
   moreMenu(+(nx.dataset.u != null ? nx.dataset.u : nx.dataset.vu));
   const now = board.querySelector(".pt.pick"); if (now && now.scrollIntoView) now.scrollIntoView({ block: "nearest" });
 });
+/* ---- g202612031832 (5) モードの整理。再生モード／編集モード（文字編集モード・図解編集モード）。
+   文字編集：Esc・Enter＝確定して、その図形を選んだ図解編集モードへ（openEd 内）。図解編集：Enter＝選んだブロックの文字編集／↑↓＝前後のブロック／←→＝その図の近くの枠・関係線を順に選ぶ／Esc＝再生モードへ／
+   Tab（編集モードのどちらでも）＝選んだブロックについて『ブロック』『構造』『バッジ』の3つのボタンを出す ---- */
+let navI = 0, navU = null;
+function navList(u){
+  const R = refs[u]; if (!R || !R.row) return [{ k: "blk" }];
+  const pt = board.querySelector('.pt[data-u="' + u + '"],.pt[data-vu="' + u + '"]'), rowEl = pt && pt.closest(".row"), L = [{ k: "blk" }];
+  const wUp = rowEl && rowEl.previousElementSibling, wDn = rowEl && rowEl.nextElementSibling;
+  if (wUp && wUp.classList.contains("wire") && wUp.previousElementSibling && wUp.previousElementSibling._row) L.push({ k: "wire", el: wUp, u });
+  (R.row.fr || []).forEach(id => L.push({ k: "frame", id }));
+  if (wDn && wDn.classList.contains("wire") && wDn.nextElementSibling && wDn.nextElementSibling.classList.contains("row")){ const b = wDn.nextElementSibling.querySelector(".blk"), nu = b ? uOfBlk(b) : null; if (nu != null) L.push({ k: "wire", el: wDn, u: nu }); }
+  return L;
+}
+function navStep(d){
+  if (navU == null || !refs[navU]) navU = blkU; if (navU == null || !refs[navU]) return;
+  const L = navList(navU); navI = ((navI + d) % L.length + L.length) % L.length; const t = L[navI]; ctxClose();
+  if (t.k === "blk"){ moreMenu(navU); return; }
+  if (t.k === "frame"){ frSelect(t.id); return; }
+  const r = t.el.getBoundingClientRect(); lpx = r.left + r.width / 2; lpy = r.top + r.height / 2; ctxOpen(t.u, lpx, lpy, "rel");
+  const f = ctxEl && ctxEl.querySelector("input"); if (f){ try { f.focus(); } catch(e){} }
+}
+function kbDiagram(){ return txMode && !edEl && !dbMode && !msMode && !msel.length && !sg && (blkLevel === "0" || blkLevel === "fsel" || (ctxEl && !ctxEl.hidden)); }
+function kbTab(){
+  const u = edEl ? edU : blkU != null && refs[blkU] ? blkU : navU; if (!txMode || u == null || !refs[u]) return false;
+  let x = null, y = null;
+  try { const b = (edEl || board.querySelector(".pt.pick")).getBoundingClientRect(); x = b.left + 12; y = b.bottom + 6; } catch(e){}
+  ctxOpen(u, x, y, ""); return true;
+}
+document.addEventListener("keydown", e => {
+  if (!txMode || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === "Tab" && !e.shiftKey){ const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (dbMode || blkLevel === "tree" || blkLevel === "frame" || blkLevel === "pair" || msMode || msel.length) return; if (kbTab()){ e.preventDefault(); e.stopPropagation(); } return; }
+  if (e.shiftKey || inField()) return;
+  if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && kbDiagram()){ e.preventDefault(); e.stopPropagation(); navStep(e.key === "ArrowRight" ? 1 : -1); return; }
+  if (e.key === "Escape" && !edEl && !dbMode && !msMode && !msel.length && !sg && !(ctxEl && !ctxEl.hidden) && (blkLevel === "" || blkLevel === "fsel")){ e.preventDefault(); setTx(false); }
+}, true);
+document.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter") navI = 0; }, true);
+/* スマホ用：Tab・矢印・Enter・Esc の代わりの小さなボタン（押せる場所は「終了」の右）。押したときの動きはキーと同じ */
+{ const pad = $("kbPad"); if (pad){ try { if (matchMedia("(pointer:coarse)").matches) pad.hidden = false; } catch(e){}
+  $("kbTab").onclick = () => { kbTab(); };
+  pad.querySelectorAll("button[data-kb]").forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.kb;
+    if (edEl){ if (k === "Enter" || k === "Escape"){ const u0 = edU; if (commit()) moreMenu(u0); } return; }
+    if (k === "ArrowLeft" || k === "ArrowRight"){ if (kbDiagram()) navStep(k === "ArrowRight" ? 1 : -1); return; }
+    const ev = new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }); document.dispatchEvent(ev); }); } }
 document.addEventListener("copy", e => { if (!blkKeysOn() || inField() || !selCollapsed()) return; if (!blkCopy(edU >= 0 ? edU : blkU)) return; e.preventDefault(); e.clipboardData.setData("text/plain", blkClip.plain); toast("ブロックをコピーしました（Ctrl+V か「下に貼り付け」で、選んでいるブロックの下に入ります）", "ok", 3500); });
 document.addEventListener("cut", e => { if (!blkKeysOn() || inField() || !selCollapsed()) return; const u = edU >= 0 ? edU : blkU; if (!blkCopy(u)) return; e.preventDefault(); e.clipboardData.setData("text/plain", blkClip.plain); delBlock(u, true); });
 document.addEventListener("paste", e => { if (!blkKeysOn() || inField() || !blkClip || !selCollapsed()) return; const t = (e.clipboardData.getData("text/plain") || "").trim(); if (t !== blkClip.plain) return; e.preventDefault(); blkPaste(); });
