@@ -724,6 +724,7 @@ unsPaintSoon();
 /* ---------- 確認の状態：S.cs[カードid] = { v:"u|c|m|d" }。記録が無いカードは「未確認」。同期あり(kind cs。カード1枚ごとに、新しい方を採用) ---------- */
 const CSORD = ["u", "c", "m", "d"], CSL = { u: "未確認", c: "確認中", m: "修正必須", d: "完成" };
 function csOf(c){ const r = S.cs && S.cs[c.id]; return r && CSL[r.v] ? r.v : "u"; }
+function csAuto(c){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v: "c", a: 1 }; if (!S.ts["cs:" + c.id]) S.ts["cs:" + c.id] = 1; save(); }
 function csSet(c, v){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v }; st("cs", c.id); save(); try { renderRec(); } catch(e){} }
 function csOk(c){ return !S.csSel.length || S.csSel.includes(csOf(c)); }
 /* ---------- 進捗：S.pg[カードid] = { v:"n|x|d|o|g" }（未習・苦手×・うろ覚え△・覚えかけ○・自信あり◎）。同期あり(kind pg)。
@@ -911,7 +912,7 @@ let secEd = -1;
 let vk = 0, lpFired = false, dbMode = false, dbLastSel = null, blkLevel = "", blkU = null, treeSel = 0, treeOpen = false, treeSz = 1, treeFlash = 0;
 let msMode = false, msel = [], msAnchor = null, msCard = null, sg = null;
 /* 枠の色（要件の枠・ブロックをまとめる枠で共通）。色を増やすときは、ここに1行足すだけ：[名前, 色] */
-const FC = { g: ["緑水色", "#7fd0c8"], l: ["薄い水色", "#c4ecf7"], y: ["黄色", "#ffd54a"] };
+const FC = { g: ["緑水色", "#7fd0c8"], l: ["薄い水色", "#c4ecf7"], y: ["黄色", "#ffd54a"], o: ["山吹色", "#f0a020"], p: ["薄い黄色", "#fff3a8"], s: ["空色", "#6fb8ff"], a: ["藍色", "#8a97ff"] };   /* o p s a は g202611281630 (C) で追加 */
 (function(){ const sty = document.createElement("style"); sty.textContent = ".rq{border:1.5px solid #7fd0c8;border-radius:4px;padding:0 2px;margin:0 1px}" + Object.keys(FC).map(k => ".rq-" + k + "{border-color:" + FC[k][1] + "}").join(""); document.head.append(sty); })();
 let txMode = false, edEl = null, edU = -1, lastSel = null, refs = [], curRow = null, curSec = null;
 function edited(c){ return !!S.cv[c.id]; }
@@ -2913,7 +2914,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612030956";
+const VER = "版 202612031001";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3427,10 +3428,17 @@ function kImport(text, fname){
   const src = String(fname || "起案チェック").replace(/\.[A-Za-z0-9]+$/, "");
   if (!S.kian) S.kian = {}; S.kian[src] = { yr: kYear(src), at: Date.now(), rows: out }; st("kian", src); save(); kBuild();
   const miss = [], near = []; let hit = 0; out.forEach(o => o.ro.forEach(nm => { const f = kFindHow(nm, src); if (f){ hit++; if (f.how === "near") near.push({ nm, t: f.c.title, v: f.score }); } else miss.push(nm); }));
-  let auto = 0; out.forEach(o => o.ro.forEach(nm => { const c = kFind(nm, src); if (c){ if (!(S.cs && S.cs[c.id])){ csSet(c, "c"); auto++; } } }));
+  /* (B) g202611281630: カードが見つからない論証名は、題名だけの新しいカードを作る（同じ題名の新しいカードがあれば作らない。『(新規)』は外す。かっこで始まる注記は作らない） */
+  const made = []; [...new Set(miss)].forEach(nm0 => { const nm = String(nm0).replace(/^[(（]\s*新規\s*[)）]\s*/, "").trim(); if (!nm || /^[(（［\[]/.test(nm) || nm.length > 80) return;
+    if (kFind(nm, src)) return; const k = kn(nm); if (Object.values(S.newCards || {}).some(n => n && !n.pend && kn(n.title || "") === k)) return;
+    const id = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); S.newCards[id] = { id, title: nm, deck: (kSubj(src) || [""])[0], imp: 2, front: "", back: "", tags: [], ts: Date.now(), auto: 1 }; st("new", id); made.push(nm); });
+  if (made.length){ CARDS = liveCards(); kBuild(); }
+  /* (A) g202611281630: 取り込みが自動で付ける『確認中』は、手で付けた状態に必ず負けるよう、時刻を 1（いちばん古い）にして印 a:1 を付ける（同期は時刻の新しい方が勝つため） */
+  let auto = 0, keep = 0; const seenC = new Set(); out.forEach(o => o.ro.forEach(nm => { const c = kFind(nm, src); if (c && !seenC.has(c.id)){ seenC.add(c.id); if (!(S.cs && S.cs[c.id])){ csAuto(c); auto++; } else keep++; } }));
   let kept = 0; Object.keys(KMAP.per).forEach(id => (KMAP.per[id] || []).forEach(e => { if (S.kov && S.kov[id] && S.kov[id][e.ek]) kept++; }));
   const nearU = []; near.forEach(x => { if (!nearU.some(y => y.nm === x.nm)) nearU.push(x); });
-  return { auto, kept, src, n: out.length, hit, near: nearU, missNear: [...new Set(miss)].map(nm => ({ nm, cand: kNear(nm, src) })), miss: [...new Set(miss)], yr: S.kian[src].yr, urlCols: hu.some(i => i >= 0), pathCols: hp.some(i => i >= 0) };
+  const missU = [...new Set(miss)].filter(nm => !kFind(nm, src));
+  return { auto, keep, made, kept, src, n: out.length, hit, near: nearU, missNear: missU.map(nm => ({ nm, cand: kNear(nm, src) })), miss: missU, yr: S.kian[src].yr, urlCols: hu.some(i => i >= 0), pathCols: hp.some(i => i >= 0) };
 }
 /* 取り込み結果の一覧：見つからない論証名（近い題名の候補つき）と、近い題名で結びつけたもの。「一覧をコピー」で、そのまま司令塔に貼れる */
 function kResultList(out, r){
@@ -3557,7 +3565,7 @@ function renderKian(){
 $("kIn").onclick = () => $("kFile").click();
 $("kFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const out = $("kMsg"); out.textContent = "読み込み中…";
   try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
-    const r = kImport(text, f.name); out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。確認中にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ）" + (r.miss.length ? "。カードが見つからない論証名：" + r.miss.length + " 件（下の一覧）" : "") + (r.yr ? "。出題年度（ファイル名から）：" + r.yr : "。出題年度はファイル名から分かりませんでした（列『出題年度』を足すと出ます）") + (r.kept ? "。直した項目のある " + r.kept + " 件は、直した内容をそのまま残しました" : "") + (r.pathCols ? "" : "。判例のパス列（判例パス1〜3）が無いので、判例は名前だけ出て、押してもコピーできません") + "。";
+    const r = kImport(text, f.name); out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認中にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "") + (r.miss.length ? "。カードが見つからない論証名：" + r.miss.length + " 件（下の一覧）" : "") + (r.yr ? "。出題年度（ファイル名から）：" + r.yr : "。出題年度はファイル名から分かりませんでした（列『出題年度』を足すと出ます）") + (r.kept ? "。直した項目のある " + r.kept + " 件は、直した内容をそのまま残しました" : "") + (r.pathCols ? "" : "。判例のパス列（判例パス1〜3）が無いので、判例は名前だけ出て、押してもコピーできません") + "。";
     kResultList(out, r);
     toast("起案チェックを取り込みました", "ok"); renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter();
   } catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
