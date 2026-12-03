@@ -95,7 +95,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .wire.via{height:30px}
 .wire .lbl{position:absolute;left:10px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:12px;color:var(--gray)}
 .wire.lit{background:var(--current)} .wire.lit::after{border-top-color:var(--current)}
-.yk .wire{margin-left:9px}
+.yk .wire{margin-left:auto;margin-right:auto}
 .wire.lofd{background:transparent}.wire.lofd::after{display:none}
 .wire .lop{position:absolute;overflow:visible;pointer-events:none;z-index:1}.wire .lop path{fill:none;stroke:var(--trace);stroke-width:2}.wire .lop polygon{fill:var(--trace)}.wire.lit .lop path{stroke:var(--current)}.wire.lit .lop polygon{fill:var(--current)}
 
@@ -2913,7 +2913,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612022206";
+const VER = "版 202612030956";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
