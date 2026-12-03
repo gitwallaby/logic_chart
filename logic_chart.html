@@ -496,7 +496,7 @@ body{padding-bottom:215px}
       <p class="small" id="csvMsg2"></p>
       <h3>起案チェック（CSV）</h3>
       <p class="small">起案スプシの『起案チェック』タブを「ファイル→ダウンロード→CSV」で保存して選ぶと、関連論証のカードの上に出題年度と関連判例（名前を押すと、PDFのパスがコピーされます）、下に補足（拾った事実・拾い漏れ）が出ます。同じ名前のファイルを選び直すと、置き換わります。</p>
-      <div class="act"><button class="grad" id="kIn">起案チェックのCSVを選ぶ</button> <button class="grad" id="kClr">起案チェックのデータを全部消す</button><input type="file" id="kFile" accept=".csv,.tsv,.txt,text/csv" hidden></div>
+      <div class="act"><button class="grad" id="kIn">起案チェックのCSVを選ぶ</button> <button class="grad" id="kClr">起案チェックのデータを全部消す</button><input type="file" id="kFile" accept=".csv,.tsv,.txt,text/csv" multiple hidden></div>
       <p class="small" id="kMsg"></p>
       <p class="small">別の端末で直した内容（文字・図・タグ・重要度・科目・学習の記録・ツリー）は、「☁ Googleドライブと同期」で自動で入ります。</p>
     </details>
@@ -2932,7 +2932,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612031005";
+const VER = "版 202612031020";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3582,12 +3582,22 @@ function renderKian(){
   bot.hidden = false;
 }
 $("kIn").onclick = () => $("kFile").click();
-$("kFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const out = $("kMsg"); out.textContent = "読み込み中…";
-  try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
-    const r = kImport(text, f.name); out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認中にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "") + (r.miss.length ? "。カードが見つからない論証名：" + r.miss.length + " 件（下の一覧）" : "") + (r.yr ? "。出題年度（ファイル名から）：" + r.yr : "。出題年度はファイル名から分かりませんでした（列『出題年度』を足すと出ます）") + (r.kept ? "。直した項目のある " + r.kept + " 件は、直した内容をそのまま残しました" : "") + (r.pathCols ? "" : "。判例のパス列（判例パス1〜3）が無いので、判例は名前だけ出て、押してもコピーできません") + "。";
-    kResultList(out, r);
-    toast("起案チェックを取り込みました", "ok"); renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter();
-  } catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
+$("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; const out = $("kMsg"); out.textContent = "読み込み中…";
+  /* g202612030927 ⑦: 複数のCSVを一度に選べる(Apps Script が1つのフォルダに出した起案チェックのCSVをまとめて取り込むため) */
+  const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, ng = [], rs = [];
+  for (const f of fs){
+    try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
+      const r = kImport(text, f.name); tot.f++; tot.n += r.n; tot.hit += r.hit; tot.auto += r.auto; tot.keep += r.keep; tot.made.push(...r.made); rs.push(r);
+    } catch(err){ ng.push(f.name + "（" + (err && err.message || err) + "）"); }
+  }
+  if (fs.length === 1 && rs.length === 1){ const r = rs[0];
+    out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認中にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "");
+  } else {
+    out.textContent = "✔ " + fs.length + " 個のファイルのうち " + tot.f + " 個から、合わせて " + tot.n + " 行を取り込みました。論証をカードに結びつけた数：" + tot.hit + "。新しく確認中にしたカード：" + tot.auto + " 枚。変えなかったカード：" + tot.keep + " 枚" + (tot.made.length ? "。新しく作った題名だけのカード：" + tot.made.length + " 枚（" + tot.made.join("／") + "）" : "") + (ng.length ? "。取り込めなかったファイル：" + ng.length + " 個（" + ng.join("／") + "）" : "");
+  }
+  rs.forEach(r => { if (rs.length > 1){ const h = el("div"); h.innerHTML = "<b>― " + String(r.src).replace(/[<>&]/g, "") + " ―</b>"; out.append(h); } kResultList(out, r); });
+  if (rs.length){ toast("起案チェックを取り込みました", "ok"); renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter(); }
+  else { out.textContent = "取り込めませんでした：" + ng.join("／"); toast("取り込めませんでした", "ng"); } };
 $("kClr").onclick = () => { if (!S.kian || !Object.keys(S.kian).length){ $("kMsg").textContent = "起案チェックのデータは、ありません。"; return; } if (!confirm("取り込んだ起案チェックのデータを、全部消します（同期すると、ほかの端末からも消えます）。よろしいですか？")) return; Object.keys(S.kian).forEach(k => st("kian", k)); S.kian = {}; save(); kBuild(); renderKian(); renderTags(true); renderTagFilter(); refilter(); $("kMsg").textContent = "消しました。"; };
 
 /* ---------- 「ブラウザ」タブ（第1段）：一覧表。見出しで並び替え。題名を押すと「プレイヤー」タブでそのカードを開く。インポートは小窓 ---------- */
