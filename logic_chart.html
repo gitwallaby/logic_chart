@@ -1651,7 +1651,7 @@ function drawFrames(){
   const inside = (A, B) => A !== B && [...B.set].every(x => A.set.has(x)) && (A.set.size > B.set.size || A.id > B.id);
   const lv = {}; const level = f => { if (lv[f.id] != null) return lv[f.id]; let m = -1; L.forEach(g => { if (inside(f, g)) m = Math.max(m, level(g)); }); return (lv[f.id] = m + 1); };
   L.forEach(level);
-  const maxLv = Math.max(...L.map(f => lv[f.id])), padX = 10 + 8 + 8 * maxLv + 2 + (L.some(f => f.auto && f.els.some(e => e.querySelector(".blk .mkg,.blk .bdg"))) ? 44 : 0) + 30 * L.filter(f => f.sy).length;
+  const maxLv = Math.max(...L.map(f => lv[f.id])), padX = 10 + 8 + 8 * maxLv + 2 + (L.some(f => f.auto && f.els.some(e => e.querySelector(".blk .mkg,.blk .bdg"))) ? 44 : 0) + 36 * L.filter(f => f.sy).length;
   board.style.paddingLeft = padX + "px"; board.style.paddingRight = padX + "px";
   /* 枠の外から中へ入る矢印は枠の上の縁で止め、枠から出る矢印は枠の下の縁から始める（枠の中は1つのブロックとして扱う） */
   const padOf = id => { const f = mem[id]; return f ? 8 + 8 * lv[id] + (f.top ? 4 : 0) : 0; };
@@ -1659,13 +1659,16 @@ function drawFrames(){
     const fa = (a._row.fr || []).concat(a._afr ? [a._afr] : []), fb = (b._row.fr || []).concat(b._afr ? [b._afr] : []); const out = fa.filter(id => !fb.includes(id)), inn = fb.filter(id => !fa.includes(id));
     if (fa.some(id => fb.includes(id) && fpAll[id] && fpAll[id].h)) w.classList.add("wih");   /* 枠の中の矢印を消す設定：両側の行が同じ枠に入っている矢印だけ隠す（枠の端から出入りする矢印は残す） */
     if (out.length) w.style.marginTop = Math.max(...out.map(padOf)) + "px"; if (inn.length) w.style.marginBottom = Math.max(...inn.map(padOf)) + "px"; });
+  /* g202612042241: 記号バッジは「1つ外側の枠の線の内側・自分の枠の線の外側」に置く。そのため、記号のついた枠を中に持つ枠は、左の内側の余白を 36px ずつ広げる */
+  const exM = {}, extOf = f => { if (exM[f.id] != null) return exM[f.id]; let m = 0; L.forEach(c => { if (c !== f && !c.auto && inside(f, c)) m = Math.max(m, extOf(c) + (c.sy ? 36 : 0)); }); return (exM[f.id] = m); };
+  L.forEach(extOf);
   const br = board.getBoundingClientRect();
   const labs = [];
   L.sort((a, b) => lv[b.id] - lv[a.id]).forEach(f => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; f.els.forEach(e => { const r = e.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
     const pad = 8 + 8 * lv[f.id], d = el("div", "frm l" + Math.min(lv[f.id], 3));
-    d.style.left = (x0 - br.left + board.scrollLeft - pad) + "px"; d.style.top = (y0 - br.top + board.scrollTop - pad - (f.top ? 4 : 0)) + "px";
-    d.style.width = (x1 - x0 + pad * 2) + "px"; d.style.height = (y1 - y0 + pad * 2 + (f.top ? 4 : 0)) + "px";
+    const ex = exM[f.id] || 0; d.style.left = (x0 - br.left + board.scrollLeft - pad - ex) + "px"; d.style.top = (y0 - br.top + board.scrollTop - pad - (f.top ? 4 : 0)) + "px";
+    d.style.width = (x1 - x0 + pad * 2 + ex) + "px"; d.style.height = (y1 - y0 + pad * 2 + (f.top ? 4 : 0)) + "px";
     d.dataset.f = f.id; if (f.auto){ d.classList.add("auto"); d.dataset.auto = "1"; board.append(d); return; } if (blkLevel === "fsel" && frSelId === f.id) d.classList.add("sel");
     let fcol = fpAll[f.id] && FC[fpAll[f.id].c] ? FC[fpAll[f.id].c][1] : "";
     if (!fcol) fcol = frAutoCol(f);             /* g202611302119 (d): 色を選んでいない枠は、中に入っているブロックの文字色に合わせる（色つきの文字が無ければ、これまでの階層の色） */
@@ -2928,6 +2931,20 @@ function mergeSnap(o){
   Object.keys(lg).forEach(d => { const a = S.log[d] || (S.log[d] = { h:0, o:0, d:0, x:0, g:0 }); ["h", "o", "d", "x", "g"].forEach(f => { if ((lg[d][f] || 0) > (a[f] || 0)){ a[f] = lg[d][f]; n++; } }); });
   return n;
 }
+/* g202612042246: ボタン1回で、同期のあとに『編集データ_控え_YYYYMMDDhhmm.json』を作る（前回の控えから24時間以上たっているときだけ。3個まで残し、古いものはこのページが作ったものだけ消す）。失敗しても本体の保存は成功のまま */
+const G_BAK_RE = /^編集データ_控え_(\d{12})\.json$/;
+async function gBackup(fo, body){
+  const j = await (await gApi("https://www.googleapis.com/drive/v3/files?spaces=drive&pageSize=100&fields=files(id,name)&q=" + Q("name contains '編集データ_控え_' and '" + fo.id + "' in parents and trashed=false"))).json();
+  const L = (j.files || []).filter(f => G_BAK_RE.test(f.name)).sort((a, b) => a.name < b.name ? 1 : -1);
+  if (L.length){ const t = L[0].name.match(G_BAK_RE)[1], d = new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), +t.slice(8, 10), +t.slice(10, 12)); if (Date.now() - d.getTime() < 86400000) return { made: false }; }
+  const z = n => String(n).padStart(2, "0"), n = new Date(), name = "編集データ_控え_" + n.getFullYear() + z(n.getMonth() + 1) + z(n.getDate()) + z(n.getHours()) + z(n.getMinutes()) + ".json";
+  const bd = "ronshoBoundary" + Date.now() + "b", meta = JSON.stringify({ name, parents: [fo.id], mimeType: "application/json" });
+  await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
+    body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + body + "\r\n--" + bd + "--" });
+  let failed = 0; const all = L.concat([{ name }]).sort((a, b) => a.name < b.name ? 1 : -1);
+  for (const f of all.slice(3)){ if (!f.id) continue; try { await gApi("https://www.googleapis.com/drive/v3/files/" + f.id, { method: "DELETE" }); } catch(e){ failed++; } }
+  return { made: true, failed };
+}
 let gQuiet = false;
 function gMsg(t){ $("gMsg").textContent = t; if (!gQuiet) toast(t, /できません|失敗|エラー/.test(t) ? "ng" : "", 7000); }
 function gStatus(){ gQuiet = true; try { gStatus0(); } finally { gQuiet = false; } }
@@ -2988,13 +3005,14 @@ async function gSync(){
       await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
         body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + body + "\r\n--" + bd + "--" }); }
     const dirtyDuring = unsMax() > mxSnap;
+    let bak = { made: false }; try { bak = await gBackup(fo, body); } catch(e){}
     if (n){ migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); buildList(list.length ? card().id : null); renderTagFilter(); load(false, true); } catch(e){} }
     S.gLast = dirtyDuring ? mxSnap : Date.now(); save(); unsPaint();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
     gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。");
     gQuiet = true; try { gMsg(doneTxt); } finally { gQuiet = false; }
     if (dirtyDuring){ again = true; toast("同期の最中に直した分があります。もう一度同期します…", "", 3500); }
-    else toast("ドライブに保存しました（背景が元の色に戻ります）", "ok", 3500);
+    else toast(bak.made ? "ドライブに保存しました（控えも作成）" + (bak.failed ? "　古い控えは消せませんでした" : "") : "ドライブに保存しました（背景が元の色に戻ります）", "ok", 3500);
   } catch(e){ gMsg("同期できませんでした：" + (e && e.message || e) + (isUnsaved() ? "　（直した分はまだドライブに入っていません。画面が緑のままのうちは、このページを閉じないでください）" : "")); }
   finally { gBusy = false; $("gBtn").disabled = false; unsPaint(); }
   if (again) setTimeout(gSync, 300);      /* 送っている間に直した分は、もう一度だけ自動で送る（成功しなければ緑のまま） */
@@ -3014,7 +3032,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612042238";
+const VER = "版 202612042252";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
