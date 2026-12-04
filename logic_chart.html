@@ -1640,18 +1640,18 @@ function frAutoCol(f){
 let AUTO_N = 0;
 function drawFrames(){
   if (!card()) return;
-  board.querySelectorAll(".frm").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih"); });
+  board.querySelectorAll(".frm,.mkf").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih"); });
   board.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { x.style.left = ""; x.style.right = ""; x.style.top = ""; x.style.transform = ""; });
   const fpAll = (S.cv[card().id] || {}).fp || {};
   const mem = {}; board.querySelectorAll(".row").forEach(e => { e._afr = ""; if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; });
     /* g202612031832 (3): 関係線で『並列』につないだ行(row.k==="par"で2つ以上のブロック)は、表示のときだけ自動で枠で囲う。データには何も書かない（線を消す・つなぎ替えると枠も消える・変わる） */
     if (e._row && e._row.k === "par" && e._row.b && e._row.b.length > 1){ const id = "~a" + (e._ai = (e._ai || ++AUTO_N)); e._afr = id; mem[id] = { id, els: [e], label: "", auto: true }; } });
   const L = Object.values(mem); if (!L.length){ board.style.removeProperty("padding-left"); board.style.removeProperty("padding-right"); return; }
-  L.forEach(f => { f.set = new Set(f.els); const o = f.auto ? null : fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && SY[o.sy] ? SY[o.sy] : "", nl = (sy ? sy + (nl0 ? " " : "") : "") + nl0; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!(f.lab || f.bd); });
+  L.forEach(f => { f.set = new Set(f.els); const o = f.auto ? null : fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && MKS[o.sy] ? MKS[o.sy] : null, nl = nl0; f.sy = sy; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!(f.lab || f.bd); });
   const inside = (A, B) => A !== B && [...B.set].every(x => A.set.has(x)) && (A.set.size > B.set.size || A.id > B.id);
   const lv = {}; const level = f => { if (lv[f.id] != null) return lv[f.id]; let m = -1; L.forEach(g => { if (inside(f, g)) m = Math.max(m, level(g)); }); return (lv[f.id] = m + 1); };
   L.forEach(level);
-  const maxLv = Math.max(...L.map(f => lv[f.id])), padX = 10 + 8 + 8 * maxLv + 2 + (L.some(f => f.auto && f.els.some(e => e.querySelector(".blk .mkg,.blk .bdg"))) ? 44 : 0);
+  const maxLv = Math.max(...L.map(f => lv[f.id])), padX = 10 + 8 + 8 * maxLv + 2 + (L.some(f => f.auto && f.els.some(e => e.querySelector(".blk .mkg,.blk .bdg"))) ? 44 : 0) + 30 * L.filter(f => f.sy).length;
   board.style.paddingLeft = padX + "px"; board.style.paddingRight = padX + "px";
   /* 枠の外から中へ入る矢印は枠の上の縁で止め、枠から出る矢印は枠の下の縁から始める（枠の中は1つのブロックとして扱う） */
   const padOf = id => { const f = mem[id]; return f ? 8 + 8 * lv[id] + (f.top ? 4 : 0) : 0; };
@@ -1690,6 +1690,14 @@ function drawFrames(){
   /* g202612042208 (2): 並列の自動枠の中のブロックに左の印・バッジがあるときは、枠の外の左側に出す */
   try { L.filter(f => f.auto).forEach(f => { const d = board.querySelector('.frm[data-f="' + f.id + '"]'); if (!d) return; const fr = d.getBoundingClientRect(); let y = fr.top;
     f.els.forEach(e => e.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { const bk = x.closest(".blk").getBoundingClientRect(); x.style.right = "auto"; x.style.transform = "none"; const w = x.getBoundingClientRect().width; x.style.left = (fr.left - 6 - w - bk.left) + "px"; x.style.top = (y - bk.top) + "px"; y += x.getBoundingClientRect().height + 4; })); }); } catch(e){}
+  /* g202612042235: 枠の記号(＋－▲)は、枠の左の外側にバッジ(ブロックの左の印と同じ見た目)で付ける。枠1つにつき1つ。重なるときは左へずらす */
+  try { const fb = []; L.filter(f => f.sy && !f.auto).sort((a, b) => lv[a.id] - lv[b.id]).forEach(f => { const d = board.querySelector('.frm[data-f="' + f.id + '"]'); if (!d) return;
+      const g = el("span", "mkg mkf " + f.sy[1], f.sy[0]); g.dataset.f = f.id; g.setAttribute("aria-hidden", "true"); g.style.transform = "none"; g.style.zIndex = 4; board.append(g);
+      const fr = d.getBoundingClientRect(), w = g.getBoundingClientRect().width, h = g.getBoundingClientRect().height;
+      let left = fr.left - 6 - w; const top = fr.top + (fr.height - h) / 2;
+      const others = () => [...board.querySelectorAll(".mkg,.bdg")].filter(x => x !== g && !x.classList.contains("frb")).map(x => x.getBoundingClientRect());
+      for (let k = 0; k < 20; k++){ const hit = others().find(r => left < r.right + 3 && left + w > r.left - 3 && top < r.bottom + 2 && top + h > r.top - 2); if (!hit) break; left = hit.left - 4 - w; }
+      g.style.left = (left - br.left + board.scrollLeft) + "px"; g.style.top = (top - br.top + board.scrollTop) + "px"; fb.push(g); }); } catch(e){}
   fpLit();
 }
 try { new ResizeObserver(() => requestAnimationFrame(drawFrames)).observe(board); } catch(e){}
@@ -2601,6 +2609,7 @@ function lineHit(e){
 board.addEventListener("click", e => { const u = lineHit(e); if (u == null || !refs[u]) return; e.preventDefault(); e.stopPropagation(); ctxOpen(u, e.clientX, e.clientY, "rel"); }, true);
 /* g202612042208 (3): バッジ・左の印をクリックして直す。枠のバッジは枠の編集画面へ */
 board.addEventListener("click", e => { if (!txMode || dbMode || msMode || msel.length || editing || ["tree", "frame", "pair", "fpair", "sgw", "multi"].includes(blkLevel)) return; const t = e.target; if (!t || !t.closest || !board.contains(t)) return;
+  const mf = t.closest(".mkf"); if (mf && mf.dataset.f){ e.preventDefault(); e.stopPropagation(); frSelect(mf.dataset.f); return; }
   const fb = t.closest(".frb"); if (fb){ const d = fb.closest(".frm"); if (d && d.dataset.f && !d.dataset.auto){ e.preventDefault(); e.stopPropagation(); frSelect(d.dataset.f); } return; }
   const bg = t.closest(".bdg,.mkg"); if (!bg) return; const b = bg.closest(".blk"), u = b ? uOfBlk(b) : null; if (u == null || !refs[u]) return; e.preventDefault(); e.stopPropagation(); ctxOpen(u, e.clientX, e.clientY, bg.classList.contains("bdg") ? "bd" : "mk"); }, true);
 /* g202612042208 (1): 文字編集中にダブルクリック＝図解編集（選択中）へ */
@@ -3005,7 +3014,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612042214";
+const VER = "版 202612042240";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
