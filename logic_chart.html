@@ -88,6 +88,9 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 
 /* 区切り */
 .sec+.sec{border-top:1px solid var(--rule);margin-top:20px;padding-top:12px}
+.sec.sm,.sec+.sec.sm{border-top:none;margin-top:14px;padding-top:0}.sec.sm::before{content:"";display:block;width:55%;margin:0 auto 12px;border-top:1px solid var(--rule)}
+.ctx .frm-o{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}.ctx .frm-o button{flex:0 1 auto;padding:6px 10px}.ctx .frm-o button.sel{outline:2px solid #6fd0ff;background:#1d4a63;color:#fff;font-weight:bold}.ctx .frm-n{font-size:11px;opacity:.75;margin:0 0 4px}
+#blkTitle:empty{display:none}
 .sec-hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px;font-size:12.5px;color:var(--gray)}
 .sec-hd b{color:var(--w);font-size:13.5px}
 
@@ -583,7 +586,7 @@ body{padding-bottom:215px}
       <div class="bt" id="blkTitle"></div>
       <div class="tbar" id="blkBody"></div>
       <p class="small" id="editMsg"></p>
-      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="いま選んでいるブロックや枠の選びを外します（打ちかけの文は自動で保存。編集は続きます）">選びを外す</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
+      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="いま選んでいるブロックや枠の選択を終えます（打ちかけの文は自動で保存。編集は続きます）">終了</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
     </div>
     <section class="tsheet" id="treeBox" hidden data-sz="1" aria-label="ツリーのプレビュー">
       <div class="th"><b id="treeSum">ツリー</b><span class="sp"></span><button id="treeDb" title="このカードのツリーを、DB（判断ロジックツリー）の画面で開きます">🌳 DBで開く ↗</button><button id="treeSize">たたむ</button><button id="treeClose">✕ 閉じる</button></div>
@@ -1073,13 +1076,13 @@ function mergeInto(u, now){
 function edAct(a){
   if (a === "save"){ commit(); return; }
   if (a === "cancel"){ closeEd(); return; }
-  if (a === "hr" || a === "hr1"){
+  if (a === "hr" || a === "hr1" || a === "hr2"){
     const u = edU, runs = trimRuns(runsOf(edEl));
     if (!hasText(runs)){ $("editMsg").textContent = "文が空です。"; return; }
     if (htmlOf(runs, false) !== normH(refs[u].p.h)){ ensureCv(); setPart(refs[u].p, runs); }
     const cv = ensureCv(), r = refs[u], ri = r ? r.sec.rows.indexOf(r.row) : -1;
     if (ri < 1){ closeEd(); $("editMsg").textContent = "この行は、すでに区切りの最初です。"; return; }
-    const ns = { label: "", rows: r.sec.rows.splice(ri) }; if (a === "hr1") ns.nn = 1; delete ns.rows[0].via;
+    const ns = { label: "", rows: r.sec.rows.splice(ri) }; if (a === "hr1") ns.nn = 1; if (a === "hr2") ns.sm = 1; delete ns.rows[0].via;
     cv.sections.splice(cv.sections.indexOf(r.sec) + 1, 0, ns); touch(); secEd = cv.sections.indexOf(ns); $("editMsg").textContent = ""; closeEd(); return;
   }
   if (a === "split"){
@@ -1108,6 +1111,19 @@ function edAct(a){
     const dN = el("div"); dN.innerHTML = refs[v].p.h; const nextRuns = trimRuns(runsOf(dN));
     const cv = ensureCv(); if (hasNext){ const was = refs[u].p.s; setPart(refs[u].p, runs); qaFix(cv, posOf(u), was, refs[u].p.s); }
     mergeInto(v, nextRuns); touch(); $("editMsg").textContent = ""; closeEd(); return;
+  }
+  if (a.indexOf("addx:") === 0){      /* g202612041659 (2): 追加（位置 dn|up、縁 b|n、並べ方 s直列|p並列） */
+    const [, pos, edge, arr] = a.split(":"), u = edU; if (!pendingSave(u)) return;
+    const np = {}; setPart(np, []); if (edge === "n") np.nb = 1;
+    if (refs[u].b.t && !(card().draft && refs[u].b.t === "fact")) np.t = refs[u].b.t;
+    if (arr === "p"){
+      ensureCv(); const R = refs[u], row = R.row, k = row.b.indexOf(R.b) + (pos === "dn" ? 1 : 0), kd = row.k || "one";
+      if (kd !== "one" && kd !== "par"){ $("editMsg").textContent = "左の線でつながった行・分かれた行には、横に並べて足せません（先に『連結』で左の線をはずしてください）。"; closeEd(); return; }
+      if (row.jl){ const j = row.jl.slice(); while (j.length < row.b.length - 1) j.push(""); j.splice(Math.min(k, j.length), 0, ""); row.jl = j; }
+      row.b.splice(k, 0, np); row.k = "par";
+    } else if (pos === "up") insertAbove(u, np); else insertBelow(u, np);
+    touch(); const w = (pos === "dn" ? "下" : "上") + (arr === "p" ? "（横に並べて）" : "") + "に、" + (edge === "n" ? "縁なしの" : "") + "空の新しいブロックを足しました。足したブロックをタップして、文を入れてください。";
+    $("editMsg").textContent = w; toast("ブロックを足しました", "ok"); closeEd(); return;
   }
   if (a === "add"){
     const u = edU; if (!pendingSave(u)) return;
@@ -1203,6 +1219,7 @@ function secEditor(si){
   const add = (t, f, k) => { const b = el("button", k || ""); b.textContent = t; b.onclick = e => { e.stopPropagation(); f(); }; bar.append(b); };
   add("保存", () => { const v = inp.value.trim(); if (v !== (sec.label || "")) secOp(si, (a, x) => { x.label = v; }); else { secEd = -1; render(); } }, "go");
   if (c.kind !== "yk") add(sec.nn ? "「帰結」の番号を出す" : "横線だけにする（番号なし）", () => secOp(si, (a, x) => { if (x.nn) delete x.nn; else x.nn = 1; }));
+  if (c.kind !== "yk") add(sec.sm ? "ふつうの帰結に戻す（横線を長く）" : "小帰結にする（横線を短く）", () => secOp(si, (a, x) => { if (x.sm) delete x.sm; else x.sm = 1; }));
   if (si > 0) add("この横線を消す（前の区切りとつなぐ）", () => secOp(si, (a, x) => { a[si - 1].rows.push(...x.rows); a.splice(si, 1); }));
   add("やめる", () => { secEd = -1; render(); });
   box.append(bar); return box;
@@ -1256,14 +1273,15 @@ function treeBack(){ if (blkU != null && refs[blkU]){ blkGo("0"); return; } dbMo
 function blkDraw(){
   blkDrawClean(); { const t0 = $("blkTitle"); if (t0) t0.classList.remove("typing"); } const body = $("blkBody"); body.innerHTML = ""; const add = (t, f, k, dis) => { const b = el("button", k || ""); b.textContent = t; if (dis) b.disabled = true; else b.onclick = e => { e.stopPropagation(); f(); }; body.append(b); return b; };
   const H = t => { const l = el("span", "lab"); l.textContent = t; body.append(l); return l; };   /* ④ 画面ごとの見出し */
+  { const be = $("blkEnd"); if (be) be.hidden = !blkLevel; }      /* g202612041659 (6): 何も選んでいないときは案内文も『終了』ボタンも出さない */
   const c = card(); if (!c || !txMode){ return; }
   const draft = false, ttl = $("blkTitle");      /* 新しいカード(c.draft)も、ふつうのカードと同じに直せる（g202611271751） */
   body.onpointerdown = e => { if (e.target.closest("button")) e.preventDefault(); };       /* ボタンを押しても、文字の選択が外れないようにする */
-  if (!blkLevel){ ttl.textContent = "直したい文を、クリック（スマホはタップ）すると、その場で打てます。図形（ブロック・線・枠）を直すときは、右クリック（スマホは長押し）。右の ▶ で、そこから再生します。見出しの行もタップできます。複数のブロックをまとめて操作するときは、PCは Shift（範囲）／Ctrl（追加）＋クリック、スマホからの複数選びは、いまは用意していません。ブロックを右クリック（スマホは長押し）すると、分類→各操作のメニューが出ます（ブロックの左端の長押しは「関係線」）。"; return; }
+  if (!blkLevel){ ttl.textContent = ""; return; }
   const q = blkU != null && refs[blkU] ? "" : "";
   const sample = (() => { const pt = board.querySelector(".pt.pick,.pt.ed"); return pt ? pt.textContent.replace(/\s+/g, "").slice(0, 18) : ""; })();
   if (blkLevel === "0"){
-    ttl.textContent = "選ばれています：" + (sample || "") + (sample.length >= 18 ? "…" : "") + "　（文を打ち直すときは、もう一度タップ（PCは Enter）。ほかの操作は、このブロックを右クリック／スマホは長押しして出るメニュー［分類→各操作］から）";
+    ttl.textContent = "選択中：" + (sample || "") + (sample.length >= 18 ? "…" : "");
     return; }
   if (blkLevel === "fsel"){
     const I = frInfo(frSelId); if (!I.idx.length){ blkGo("0"); return; }
@@ -1790,6 +1808,21 @@ function countLine(){
   $("editCnt").textContent = (a || b || d || t || g) ? "PCにまだ入っていない直し：文字と図 " + t + " 枚" + (g ? "・タグ " + g + " 枚" : "") + (a ? "・改行 " + a + " 件" : "") + "・重要度 " + b + " 件・科目 " + d + " 件" : "";
 }
 
+/* g202612041659 (1): 表面（問い）の部分に「帰結 N」の見出しを出さず、裏面の最初から帰結を始める。
+   対象=ふつうのカード（要件事実 yk は見出しなし）の最初の区切りで、見出しの名前が空・「横線だけ（nn）」でも小帰結（sm）でもないもの。
+   inside=その区切りの中に裏面の行もある（境目の位置で区切りを2つに見せる。データは変えない）。名前が入っているカード（実務の『問い』など）は対象外 */
+function frontHeadInfo(c){
+  const s0 = c && c.sections && c.sections[0]; if (!s0 || c.kind === "yk" || s0.label || s0.nn || s0.sm) return { on: false, inside: false };
+  const qa = qaOf(c); if (!(qa >= 2)) return { on: false, inside: false };
+  let w = 1, inside = false;
+  for (let i = 0; i < s0.rows.length; i++){ if (w >= qa){ inside = i > 0; break; } w += s0.rows[i].b.reduce((n, b) => n + (b.p || [b]).filter(p => p.s).length, 0); }
+  return { on: true, inside };
+}
+function secNumText(c, si, FH){
+  const secs = c.sections, sec = secs[si];
+  if (sec.sm){ let k = 0; for (let j = si; j >= 0; j--){ const x = secs[j]; if (x.nn) continue; if (!x.sm) break; k++; } return "小帰結 " + k; }
+  return "帰結 " + secs.slice(0, si + 1).filter((x, j) => !x.nn && !x.sm && !(FH && FH.on && !FH.inside && j === 0)).length;
+}
 function render(){
   txMode = editOn(); lockWas = isLocked(); { const bb = $("blkBar"); if (bb) bb.hidden = !txMode; document.body.classList.toggle("txon", txMode); document.body.classList.toggle("locked", lockWas); }
   const c = ecard(); plSum(); try { ncPendDraw(); } catch(e){}
@@ -1806,16 +1839,23 @@ function render(){
   board.innerHTML = ""; utts = []; refs = []; vk = 0; curRow = curSec = null; edEl = null; edU = -1;
   const top = el("div", "row one top"); top.append(makeBlock({ t:"subj", h:deckOf(c), s:deckOf(c) + "。" })); board.append(top);
   if (c.flow) board.append(makeFlow(c.flow));
+  const FH = frontHeadInfo(c), FHqa = qaOf(c);      /* g202612041659 (1): 表面に帰結の見出しを出さない（裏面から始める）。見出しに名前を入れてあるカード・見出しなしの区切りにしてあるカードは、今までどおり */
   c.sections.forEach((sec, si) => {
-    const s = el("section", "sec"); const hd = el("div", "sec-hd");
-    if (c.kind !== "yk" && !sec.nn){ const n = el("span"); n.textContent = "帰結 " + c.sections.slice(0, si + 1).filter(x => !x.nn).length; hd.append(n); }
-    if (sec.label){ const lb = el("b"); lb.textContent = sec.label; hd.append(lb); }
-    if (txMode){ if (!hd.childNodes.length){ const e = el("span"); e.textContent = "（見出しなし。タップして直す）"; hd.append(e); }
-      hd.onclick = () => { if (edEl && !commit()) return; secEd = si; render(); }; }
-    s.append(hd);
-    if (txMode && secEd === si) s.append(secEditor(si));
+    let s = el("section", "sec" + (sec.sm && c.kind !== "yk" ? " sm" : ""));
+    const mkHd = sx => {
+      const hd = el("div", "sec-hd");
+      if (c.kind !== "yk" && !sec.nn){ const n = el("span"); n.textContent = secNumText(c, si, FH); hd.append(n); }
+      if (sec.label){ const lb = el("b"); lb.textContent = sec.label; hd.append(lb); }
+      if (txMode){ if (!hd.childNodes.length){ const e = el("span"); e.textContent = "（見出しなし。タップして直す）"; hd.append(e); }
+        hd.onclick = () => { if (edEl && !commit()) return; secEd = si; render(); }; }
+      sx.append(hd);
+      if (txMode && secEd === si) sx.append(secEditor(si));
+    };
+    const frontOnly = FH.on && si === 0; let split = false;
+    if (!frontOnly) mkHd(s);
     sec.rows.forEach((row, ri) => {
-      if (ri > 0){ const w = el("div", "wire" + (row.via ? " via" : "") + (sec.rows[ri - 1].lo && sec.rows[ri - 1].k === "ladder" ? " lof" : "")); w.dataset.w = utts.length;
+      if (frontOnly && FH.inside && !split && ri > 0 && utts.length >= FHqa){ board.append(s); s = el("section", "sec"); mkHd(s); split = true; }
+      else if (ri > 0){ const w = el("div", "wire" + (row.via ? " via" : "") + (sec.rows[ri - 1].lo && sec.rows[ri - 1].k === "ladder" ? " lof" : "")); w.dataset.w = utts.length;
         if (row.via){ const l = el("span", "lbl"); l.textContent = row.via; w.append(l); } s.append(w); }
       const r = el("div", "row " + (row.k || "one")); r._row = row; r.style.setProperty("--n", row.b.length); r.dataset.w = utts.length;
       if (row.lab){ const l = el("div", "lad-lab"); l.textContent = row.lab; r.append(l); }
@@ -1876,7 +1916,7 @@ function update(){
   $("play").setAttribute("aria-label", playing ? "停止" : "再生");
   if (!thinking && cur >= 0 && cur < utts.length) $("now").textContent = (cur + 1) + "/" + utts.length + "　" + utts[cur].text;
 }
-function show(i){ if (document.hidden) return; if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
+function show(i){ if (document.hidden) return; if (txMode && blkU != null && (blkLevel === "0" || blkLevel === "text")) return; if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
 function fmt(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
 /* ---------- 並び順 ---------- */
@@ -2374,8 +2414,26 @@ function ctxCats(u){
   const act = fn => () => { pre(); fn(); };
   const R2 = refs[u], c0 = card(), ri0 = R2 && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1, yk0 = !!c0 && c0.kind === "yk";
   const act2 = a => () => { blkMenu(u); if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(u); $("editMsg").textContent = m0 || ""; } };   /* 文を打つ画面を開いて、同じ操作（edAct）を実行する。できなかったときは打つ画面を閉じて、選ばれている状態に戻す */
-  const blkItems = [["前のブロックとつなげる", act2("merge"), "", "blk:merge"], ["下にブロックを追加", act2("add"), "", "blk:add"], ["上にブロックを追加", act2("addup"), "", "blk:addup"], ["下に縁なしブロックを追加", act2("addnb"), "", "blk:addnb"], [R.b.nb ? "このブロックの縁を戻す" : "このブロックを縁なしにする", act2("nb"), "", "blk:nb"], ["このブロックを削除", act2("del"), "dng", "blk:del"]];
-  if (ri0 >= 1) (yk0 ? [["hr", "この行の前に横線を入れる"]] : [["hr", "この行から新しい帰結"], ["hr1", "この行の前に横線だけ"]]).forEach(([a, t]) => blkItems.push([t, act2(a), "", "blk:" + a]));
+  const act2at = (uu, a) => () => { blkMenu(uu); if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(uu); $("editMsg").textContent = m0 || ""; } };
+  /* g202612041659 (2): ブロックのボタンは「追加」「連結」「縁」「削除」の4つ。追加・連結は選ぶ画面（下・縁あり・直列が最初の選び）と『決定』 */
+  const blkItems = [["追加  ›", () => {}, "", "blk:add", false, "fadd"], ["連結  ›", () => {}, "", "blk:link", false, "flink"],
+    [R.b.nb ? "縁（いまは縁なし → 縁を戻す）" : "縁（いまは縁あり → 縁なしにする）", act2("nb"), "", "blk:nb"], ["削除", act2("del"), "dng", "blk:del"]];
+  const rowI = R2 && R2.row && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1;
+  const linkRun = v => {
+    const dn = v.pos === "dn", how = v.how;
+    if (how === "s") return (dn ? act2("mergeNext") : act2("merge"))();
+    if (how === "l") return act(() => lsOp(dn ? "down" : "up", "0"))();
+    if (how === "m") return act(() => lsOp("mid", "0"))();
+    if (how === "x") return act(() => lsOp("none", "0"))();
+    if (how === "p"){
+      if (dn) return act(() => lsOp("par", "0"))();
+      return act(() => { ensureCv(); const I = lsInfo(u), k = r => r && (rowKind(r) === "one" || rowKind(r) === "par");
+        if (!I || !k(I.row) || !k(I.pv) || !I.same(I.row, I.pv)){ $("editMsg").textContent = "上のブロックとは横に並べられません（上にブロックがない・形が違う・枠の入り方が違う）。"; return; }
+        joinRows(I.R.sec, I.i - 1, "par"); touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ 上のブロックと横に並べました（┬の形）。"; })();
+    }
+    const hr = { h1: "hr1", h: "hr", h2: "hr2" }[how];
+    if (hr){ const tu = dn ? u + 1 : u; if (!refs[tu] || (dn && refs[tu].sec !== R.sec)){ pre(); $("editMsg").textContent = "下に、同じ区切りのブロックがありません。"; return; } return act2at(tu, hr)(); }
+  };
   const LI = lsInfo(u), why = LI ? lsWhy(LI) : [], relItems = [];
   if (LI){
     [["down", "① 下のブロックと繋ぐ（逆L字）", !LI.canDown, "①"], ["up", "② 上のブロックと繋ぐ（L字）", !LI.canUp, "②"], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !LI.canNone, "④"], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !LI.canMid, "⑤"], ["par", "⑥ 下のブロックと横に並べる（┬の形）", !LI.canPar, "⑥"]].forEach(([a, t, dis, cn]) => {
@@ -2391,7 +2449,7 @@ function ctxCats(u){
     save: v => { pre(); lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。", "0"); } });
   if (!lnFields.length) relItems.push(["線の横の文字は、上に矢印のあるブロックか、左の線でつながったブロックに付けられます（先に線をつないでください）", () => {}, "", "ls:wordno", true]);
   const cats = [
-    { k: "blk", t: "ブロック（つなげる・追加・削除・横線）", items: blkItems },
+    { k: "blk", t: "ブロック（追加・連結・縁・削除）", items: blkItems },
     { k: "str", t: "構造（枠・対応づけ・関係線）", items: [
       ["枠でまとめる（始まりと終わりの行を選ぶ）", act(() => blkGo("frame")), ""],
       ["対応づけ（一緒に光らせる）", act(() => blkGo("pair")), ""] ] },
@@ -2399,6 +2457,13 @@ function ctxCats(u){
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線（線の形・線の横の文字）", items: relItems, fields: lnFields }
   ];
+  cats.push({ k: "fadd", hid: true, up: "blk", t: "ブロック ＞ 追加", items: [], note: "並列（横に並べる）のとき、下＝右隣、上＝左隣に足します。", form: { ok: v => act2("addx:" + v.pos + ":" + v.edge + ":" + v.arr)(), groups: [
+      { k: "pos", lab: "どこに足す？", def: "dn", opts: [["dn", "下"], ["up", "上"]] },
+      { k: "edge", lab: "縁", def: "b", opts: [["b", "縁あり"], ["n", "縁なし"]] },
+      { k: "arr", lab: "並べ方", def: "s", opts: [["s", "直列（縦に並べる）"], ["p", "並列（横に並べる）"]] } ] } });
+  cats.push({ k: "flink", hid: true, up: "blk", t: "ブロック ＞ 連結", items: [], note: "「ト字」「左の線をはずす」は、上下の向きに関係なく働きます。", form: { ok: v => linkRun(v), groups: [
+      { k: "pos", lab: "どちらと？", def: "dn", opts: [["dn", "下のブロック"], ["up", "上のブロック"]] },
+      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列（1つのブロックにつなぐ）"], ["p", "並列（横に並べる）"], ["l", "左の線でつなぐ（L字）"], ["m", "上下の両方と（ト字）"], ["x", "左の線をはずす（ふつうの矢印）"], ["h1", "区切る：横線だけ"], ["h", "区切る：新しい帰結"], ["h2", "区切る：小帰結"]] } ] } });
   const mk = cats.find(c => c.k === "mk").items;
   [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].forEach(([k, t]) => mk.push([(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]));
   if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
@@ -2426,6 +2491,7 @@ function ctxCats(u){
     stKeys.forEach(st => cats.push({ k: "fnumS:" + id + ":" + st, hid: true, up: "fnum:" + id, t: nm + " ＞ " + NUM_ST[st][0] + " ＞ 何番目か", items: numItems(st, cur, n => frProp(id, o => { o.n = st + ":" + n; })) })); });
   return cats;
 }
+let ctxFV = {};
 function ctxClose(){ if (ctxEl) ctxEl.hidden = true; ctxU = null; lpFired = false; lpDone = false; }
 function ctxDraw(catK){
   if (!ctxEl || ctxU == null) return; const u = ctxU, cats = ctxCats(u); if (!cats.length){ ctxClose(); return; }
@@ -2440,6 +2506,12 @@ function ctxDraw(catK){
       F.quick.forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = e => { e.stopPropagation(); i.value = q; }; w.append(b); });
       const sv = document.createElement("button"); sv.type = "button"; sv.className = "go"; sv.textContent = "保存"; sv.dataset.a = F.id + ":save"; sv.onclick = e => { e.stopPropagation(); ctxClose(); F.save(i.value.trim()); };
       const dl = document.createElement("button"); dl.type = "button"; dl.textContent = "消す"; dl.dataset.a = F.id + ":clear"; dl.onclick = e => { e.stopPropagation(); ctxClose(); F.save(""); }; w.append(sv, dl); ctxEl.append(w); });
+    if (cat.form){ const F = cat.form, V = ctxFV[cat.k] = ctxFV[cat.k] || {};
+      F.groups.forEach(g => { if (V[g.k] == null) V[g.k] = g.def; const l = document.createElement("div"); l.className = "ch"; l.textContent = g.lab; ctxEl.append(l);
+        const w = document.createElement("div"); w.className = "frm-o"; g.opts.forEach(([v, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.a = "fv:" + cat.k + ":" + g.k + ":" + v; if (V[g.k] === v) b.classList.add("sel");
+          b.onclick = e => { e.stopPropagation(); V[g.k] = v; ctxDraw(cat.k); }; w.append(b); }); ctxEl.append(w); });
+      if (cat.note){ const n = document.createElement("div"); n.className = "frm-n"; n.textContent = cat.note; ctxEl.append(n); }
+      add("決定", () => { const vv = Object.assign({}, V); ctxClose(); F.ok(vv); }, "go", "fv:" + cat.k + ":ok"); }
     cat.items.forEach(([t, f, k, a, dis, sub]) => { const b = add(t, sub ? () => ctxDraw(sub) : () => { ctxClose(); f(); }, k, a); if (dis) b.disabled = true; }); add("← " + (cat.up ? "ひとつ前にもどる" : "分類にもどる"), () => ctxDraw(cat.up || ""), "bk", "ctx:back"); }
   ctxPlace();
 }
@@ -2454,6 +2526,7 @@ function ctxPlace(){
   ctxEl.style.left = x + "px"; ctxEl.style.top = y + "px";
 }
 function ctxOpen(u, x, y, startCat){
+  ctxFV = {};
   if (isLocked()){ lockMsg(); return; }
   if (u == null || !refs[u]) return; if (msMode || msel.length) return;
   if (!txMode) setTx(true);
@@ -2474,11 +2547,16 @@ function revealTarget(){
   const fs = board.querySelector(".frm.sel"); return fs || null;
 }
 let revT = 0;
+let revKey = null;
 function revealSel(){
-  revT = 0; const t = revealTarget(); if (!t) return;
+  revT = 0; const t = revealTarget(); if (!t){ revKey = null; return; }
   const vv = window.visualViewport, vh = vv ? vv.height : window.innerHeight, top0 = vv ? vv.offsetTop : 0;
   const bar = $("blkBar"), bb = bar && !bar.hidden ? bar.getBoundingClientRect() : null;
   const barBot = bb ? Math.max(0, bb.bottom) : 0, r = t.getBoundingClientRect(), M = 12, avail = top0 + vh - M - (barBot + M);
+  /* g202612041659 (4): 文字編集・図解編集でブロックを選んだ最初に、そのブロックを見える範囲の中央に出す（再生中のブロックを中央に出す動きよりこちらを優先。show() 参照） */
+  const ctr = txMode && blkU != null && (blkLevel === "0" || blkLevel === "text"), key = ctr ? blkU + ":" + (card() ? card().id : "") : null;
+  if (ctr && key !== revKey){ revKey = key; if (r.height > avail){ window.scrollBy(0, r.top - (barBot + M)); } else window.scrollBy(0, (r.top + r.height / 2) - (barBot + (top0 + vh - barBot) / 2)); return; }
+  if (!ctr) revKey = null;
   if (r.height > avail){ if (r.top < barBot + M || r.top > top0 + vh - M) window.scrollBy(0, r.top - (barBot + M)); return; }   /* 背の高いブロックは、上端を合わせる */
   if (r.top < barBot + M) window.scrollBy(0, r.top - (barBot + M));
   else if (r.bottom > top0 + vh - M) window.scrollBy(0, r.bottom - (top0 + vh - M));
@@ -2525,7 +2603,7 @@ board.addEventListener("pointerdown", e => { swPend = null; if (!swOk(e)) return
   swPend = { u: +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu), x: e.clientX, y: e.clientY, at: Date.now() }; }, true);
 board.addEventListener("pointerup", e => { const p = swPend; swPend = null; if (!p || lpFired) return;
   if (Date.now() - p.at > 400 || Math.hypot((e.clientX || 0) - p.x, (e.clientY || 0) - p.y) > 16) return;
-  if (!swOk(e) || !refs[p.u]) return; swAt = Date.now(); moreMenu(p.u); }, true);
+  if (!swOk(e) || !refs[p.u]) return; swAt = Date.now(); edPt = { x: e.clientX, y: e.clientY, t: Date.now() }; blkMenu(p.u); }, true);   /* g202612041659 (4): 文を直している最中に別のブロックを左クリック／タップしたときも、そのブロックの文字編集に入る（図解編集にはしない） */
 board.addEventListener("pointercancel", () => { swPend = null; }, true);
 /* 長押しが成立したら1回だけ実行する（タイマーと、ブラウザの contextmenu の両方から呼ばれても二重にならない） */
 function lpGo(fn){ const now = Date.now(); if (lpDone && now - lpDoneAt < 700) return; lpDone = true; lpDoneAt = now; clearTimeout(lpT); lpFired = true; setTimeout(() => { lpFired = false; }, 900); fn(); }
@@ -2906,7 +2984,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612041646";
+const VER = "版 202612041713";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
