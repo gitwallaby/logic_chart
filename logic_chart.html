@@ -59,7 +59,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .kbpad{display:inline-flex;flex-wrap:wrap;gap:4px}.kbpad button{padding:4px 8px;font-size:12.5px}
 .frm.auto{border-style:dashed;border-width:1.5px;opacity:.9}
 .frm.l1{border-color:#e8c64a}.frm.l2{border-color:#c58ae8}.frm.l3{border-color:#f08a6b}
-.frm .frl{position:absolute;left:12px;top:-11px;background:var(--board);color:#7fd0c8;font-size:11.5px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis}
+.frm .frl{position:absolute;left:50%;transform:translateX(-50%);top:-11px;background:var(--board);color:#7fd0c8;font-size:11.5px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis}
 .frm.l1 .frl{color:#e8c64a}.frm.l2 .frl{color:#c58ae8}.frm.l3 .frl{color:#f08a6b}
 .row.frsel{outline:2px dashed #ff9a3c;outline-offset:3px}
 
@@ -279,7 +279,10 @@ dialog#dbDlg::backdrop{background:rgba(0,0,0,.55)}
 .blkbar .tbar .lab{flex-basis:100%;font-size:11.5px;color:var(--sub);margin:5px 0 0;font-weight:600}.blkbar .tbar .lab:first-child{margin-top:0}   /* ④ 見出しは、PCでもスマホでも行の頭から（ボタンの並びの途中に入らない） */
 .blkbar .bt{font-weight:600;margin-bottom:5px}.blkbar .tbar{margin:4px 0 4px}.blkbar input{box-sizing:border-box;width:100%;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:6px 8px;font:inherit;font-size:13px;margin:2px 0 4px}
 .blkbar button:disabled{opacity:.4}
-.txon .ctl{display:none}
+.blk .pbtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:13px;padding:0;font-size:12px;line-height:24px;text-align:center;cursor:pointer;opacity:.85}
+.blk.hasp{padding-right:34px}
+.tg.lk{background:#5a3a00;border-color:#ff9f43}body.locked .board .pt{cursor:default}
+.row>.blk{position:relative}
 .toast{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:90;max-width:92vw;background:#1f2328;color:#fff;border-radius:10px;padding:9px 14px;font-size:13.5px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.35)}
 .toast.ok{background:#1d5e3a}.toast.ng{background:#8a2a22}.toast[hidden]{display:none}
 .tsheet{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--bar);border-top:2px solid var(--barline);box-shadow:0 -4px 16px rgba(0,0,0,.18);padding:6px 10px 10px;overflow:auto;max-height:44vh;font-size:13px}
@@ -292,7 +295,7 @@ dialog#dbDlg::backdrop{background:rgba(0,0,0,.55)}
 .tsheet button,.blkbar button{font:inherit;font-size:13px;white-space:nowrap}.tsheet .th b{font-size:13px;line-height:1.3}
 .tmsg{margin:4px 0;padding:5px 8px;border-radius:8px;background:rgba(43,108,176,.1);font-size:12.5px;line-height:1.5}
 .tmsg.ok{background:rgba(47,133,90,.16)}.tmsg.ng{background:rgba(192,57,43,.14)}
-body.sheeton{padding-bottom:46vh}body.sheeton[data-tsz="0"]{padding-bottom:100px}body.sheeton .ctl,body.txon .ctl{display:none}
+body.sheeton{padding-bottom:46vh}body.sheeton[data-tsz="0"]{padding-bottom:100px}body.sheeton .ctl{display:none}
 #treeTop.on{background:#2b6cb0;color:#fff;border-color:#2b6cb0}
 .selshow{margin:3px 0 5px;padding:5px 8px;border-radius:8px;background:rgba(128,128,128,.12);font-size:12.5px;line-height:1.5}
 .selshow.ok{background:rgba(47,133,90,.18)}.selshow.ng{background:rgba(192,57,43,.14)}
@@ -580,7 +583,7 @@ body{padding-bottom:215px}
       <div class="bt" id="blkTitle"></div>
       <div class="tbar" id="blkBody"></div>
       <p class="small" id="editMsg"></p>
-      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="編集モードを終わります。打ちかけの文があれば、自動で保存してから終わります">終了</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
+      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="いま選んでいるブロックや枠の選びを外します（打ちかけの文は自動で保存。編集は続きます）">選びを外す</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
     </div>
     <section class="tsheet" id="treeBox" hidden data-sz="1" aria-label="ツリーのプレビュー">
       <div class="th"><b id="treeSum">ツリー</b><span class="sp"></span><button id="treeDb" title="このカードのツリーを、DB（判断ロジックツリー）の画面で開きます">🌳 DBで開く ↗</button><button id="treeSize">たたむ</button><button id="treeClose">✕ 閉じる</button></div>
@@ -857,9 +860,13 @@ function makeBlock(b){
     d.dataset.u0 = u0; d.dataset.u1 = u1; if (u1 > u0) d.classList.add("multi");
     d.tabIndex = 0; d.setAttribute("role", "button");
     d.onclick = e => { if (dbMode){ dbTap(e); return; } if (lpFired){ lpFired = false; return; } if (txMode){ txTap(e); return; } if (editing){ editTap(e); return; } const t = e.target.closest(".pt[data-u]");
+      if (isLocked() && !(t && covered(+t.dataset.u))){ lockMsg(); return; }
       if (t && covered(+t.dataset.u)){ opened.add(+t.dataset.u); update(); return; }
       jump(t ? +t.dataset.u : u0); };
     d.onkeydown = e => { if (txMode || dbMode) return; if (e.key === "Enter" || e.key === " "){ e.preventDefault(); jump(u0); } };
+    /* g202612041428 (2): 各ブロックの右側の ▶ ＝そのブロックから再生を始める（編集とは別に動く。再生中に別のブロックを直しても再生は続く） */
+    { const pb = el("button", "pbtn", "▶"); pb.type = "button"; pb.title = "このブロックから再生"; pb.setAttribute("aria-label", "このブロックから再生"); d.classList.add("hasp");
+      pb.onpointerdown = e => e.stopPropagation(); pb.onclick = e => { e.stopPropagation(); e.preventDefault(); playFrom(u0); }; d.append(pb); }
   }
   else if (d.querySelector(".pt[data-vu]")) d.onclick = e => { if (txMode) txTap(e); };    /* 音声のないメモだけのブロックも、直すときはタップできる */
   if (b.to){ const t = el("span", "to"); t.textContent = "→ " + b.to; d.append(t); }
@@ -916,7 +923,7 @@ let msMode = false, msel = [], msAnchor = null, msCard = null, sg = null;
 const FC = { g: ["緑水色", "#7fd0c8"], l: ["薄い水色", "#c4ecf7"], y: ["黄色", "#ffd54a"], o: ["山吹色", "#f0a020"], p: ["薄い黄色", "#fff3a8"], s: ["空色", "#6fb8ff"], a: ["藍色", "#8a97ff"] };   /* o p s a は g202611281630 (C) で追加 */
 (function(){ const sty = document.createElement("style"); sty.textContent = ".rq{border:1.5px solid #7fd0c8;border-radius:4px;padding:0 2px;margin:0 1px}" + Object.keys(FC).map(k => ".rq-" + k + "{border-color:" + FC[k][1] + "}").join(""); document.head.append(sty); })();
 let edPt = null;   /* ④-2(c): 最後にブロックを押した位置。文字入力に入るとき、その位置（無ければ文の最後）にカーソルを置く */
-let txMode = false, edEl = null, edU = -1, lastSel = null, refs = [], curRow = null, curSec = null;
+let txMode = true, edEl = null, edU = -1, lastSel = null, refs = [], curRow = null, curSec = null;
 function edited(c){ return !!S.cv[c.id]; }
 /* 読み手：vv＝PCで作ったVOICEVOXの音声、tts＝端末の読み上げ（Edgeなら Microsoft の声）。カードごとに選べる。選んでいなければ、文言を直したカードは tts、そのほかは vv */
 function reader(c){ const r = S.rd && S.rd[c.id]; return r === "vv" || r === "tts" ? r : (edited(c) ? "tts" : "vv"); }
@@ -1006,8 +1013,8 @@ function edCaret(pt){ try { const sel = getSelection(); let r = null; const P = 
     if (!r || !pt.contains(r.startContainer)){ r = document.createRange(); r.selectNodeContents(pt); r.collapse(false); }
     sel.removeAllRanges(); sel.addRange(r); } catch(e){} }
 function openEd(u){
+  if (isLocked()){ lockMsg(); return; }
   const pt = board.querySelector('.pt[data-u="' + u + '"],.pt[data-vu="' + u + '"]'); if (!pt) return;
-  if (playing) stop();
   edEl = pt; edU = u; lastSel = null; pt._dirty = false; pt.addEventListener("input", () => { pt._dirty = true; });
   pt.innerHTML = htmlOf(runsOf(pt), true); pt.classList.add("ed"); pt.classList.remove("pick"); pt.contentEditable = "true"; pt.setAttribute("inputmode", "text"); pt.setAttribute("enterkeyhint", "done"); pt.focus();
   edCaret(pt);
@@ -1180,8 +1187,8 @@ function txTap(ev){
   if (Date.now() - swAt < 300) return;                                    /* 離した瞬間に、すでに移った（swAt）ときの、あとから来るクリックは無視 */
   if (!pt || +pt.dataset.u === 0){ if (!edEl && !ev.target.closest(".sec-hd")) $("editMsg").textContent = "このブロックは直せません。"; return; }
   const uu = +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu);
-  if (blkU === uu && blkLevel === "0" && !edEl){ edPt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; blkMenu(uu); }      /* ⑨ 選択中のブロックをもう一度押すと、文字入力へ */
-  else moreMenu(uu);                                                /* ⑨ 1回目は「選択中」にするだけ */
+  if (covered(uu)){ opened.add(uu); update(); }                  /* 隠してある文は、押すと見えるようにして、そのまま直せる */
+  edPt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; blkMenu(uu);      /* g202612041428 (1): 左クリック／1回のタップ＝その場で文字編集（押した位置にカーソル。取れなければ文字の最後） */
 }
 /* 見出し（帰結）と横線：S.cv[id].sections[番号] = { label:見出し, nn:1なら「帰結 N」の番号を出さない（横線だけ）, rows:[...] }。
    音声の文は変わらないので、光る位置と音声はずれない。 */
@@ -1201,9 +1208,10 @@ function secEditor(si){
   box.append(bar); return box;
 }
 function setTx(v){
+  /* g202612041428 (1): モードの区別はなくした。setTx(false)＝『選びを外す』（打ちかけの文は自動で保存。編集は続く）。再生は止めない */
   if (!v && edEl && !commit()) return;
-  if (!v){ secEd = -1; blkLevel = ""; blkU = null; dbMode = false; if (txMode && S.hide) allShown = true; }   /* CL16=A: 編集を終えた直後も、見えていた文を隠さない（「隠し直す」で戻せる。別のカードへ移ると、いつもどおり隠れる） */
-  txMode = v; if (v){ dbMode = false; blkLevel = ""; blkU = null; if (playing) stop(); }
+  if (!v){ secEd = -1; blkLevel = ""; blkU = null; dbMode = false; board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); board.querySelectorAll(".edtag.sel").forEach(x => x.remove()); v = true; }   /* CL16=A: 編集を終えた直後も、見えていた文を隠さない（「隠し直す」で戻せる。別のカードへ移ると、いつもどおり隠れる） */
+  txMode = editOn(); if (v){ dbMode = false; blkLevel = ""; blkU = null; }
   $("blkBar").hidden = !v; document.body.classList.toggle("txon", v); blkDraw(); render(); renderTree();
 }
 $("blkEnd").onclick = () => { sg = null; if (msMode || msel.length){ msMode = false; msel = []; msAnchor = null; $("blkMs").setAttribute("aria-pressed", "false"); } setTx(false); };
@@ -1211,6 +1219,7 @@ function cardReset(){ const c = card(); if (!S.cv[c.id]){ $("editMsg").textConte
   const h0 = hist(c.id); h0.u.push(h0.cur); h0.r.length = 0; delete S.cv[c.id]; h0.cur = "null"; st("cv", c.id); save(); edEl = null; blkLevel = ""; blkU = null; blkDraw(); $("editMsg").textContent = "このカードの未同期の直しを取り消しました。"; load(false, true); }
 /* 長押し（PCは右クリック）：編集を始めて、そのブロックのメニューを出す */
 function blkMenu(u){
+  if (isLocked()){ lockMsg(); return; }
   if (msMode || msel.length) return;
   if (!txMode) setTx(true);
   if (edEl && !commit()) return;
@@ -1222,6 +1231,7 @@ function blkMenu(u){
 }
 /* ブロックを選ぶ（タップ・メニューから）：「選ばれています」にして下のバーを出す。旧：ブロック左の「⋯」から「その他の操作」を開いていた（文を打つ画面ではなく、図・枠・矢印・関係線・音声・ツリーの一覧） */
 function moreMenu(u){
+  if (isLocked()){ lockMsg(); return; }
   if (msMode || msel.length) return;
   if (!txMode) setTx(true);
   if (edEl && !commit()) return;
@@ -1249,7 +1259,7 @@ function blkDraw(){
   const c = card(); if (!c || !txMode){ return; }
   const draft = false, ttl = $("blkTitle");      /* 新しいカード(c.draft)も、ふつうのカードと同じに直せる（g202611271751） */
   body.onpointerdown = e => { if (e.target.closest("button")) e.preventDefault(); };       /* ボタンを押しても、文字の選択が外れないようにする */
-  if (!blkLevel){ ttl.textContent = "編集中：直したいブロックを、タップ（または長押し）してください。見出しの行もタップできます。複数のブロックをまとめて操作するときは、PCは Shift（範囲）／Ctrl（追加）＋クリック、スマホからの複数選びは、いまは用意していません。ブロックを右クリック（スマホは長押し）すると、分類→各操作のメニューが出ます（ブロックの左端の長押しは「関係線」）。"; return; }
+  if (!blkLevel){ ttl.textContent = "直したい文を、クリック（スマホはタップ）すると、その場で打てます。図形（ブロック・線・枠）を直すときは、右クリック（スマホは長押し）。右の ▶ で、そこから再生します。見出しの行もタップできます。複数のブロックをまとめて操作するときは、PCは Shift（範囲）／Ctrl（追加）＋クリック、スマホからの複数選びは、いまは用意していません。ブロックを右クリック（スマホは長押し）すると、分類→各操作のメニューが出ます（ブロックの左端の長押しは「関係線」）。"; return; }
   const q = blkU != null && refs[blkU] ? "" : "";
   const sample = (() => { const pt = board.querySelector(".pt.pick,.pt.ed"); return pt ? pt.textContent.replace(/\s+/g, "").slice(0, 18) : ""; })();
   if (blkLevel === "0"){
@@ -1735,8 +1745,8 @@ function addEdit(pt, o, del){
   const e = { id: c.id, title: c.title, n: pts.indexOf(pt), before, after, k }; if (del) e.del = 1;
   S.edits.push(e); $("editMsg").textContent = ""; return true;
 }
-function setEditing(v){ if (v && dbMode) dbMode = false; editing = v; $("edit").setAttribute("aria-pressed", v ? "true" : "false"); $("edit").textContent = v ? "改行を直す：オン（タップで終了）" : "改行を直す";
-  $("editBox").hidden = !v; if (v && txMode) setTx(false); if (v && playing) stop(); render(); }
+function setEditing(v){ if (v && isLocked()){ lockMsg(); return; } if (v && dbMode) dbMode = false; editing = v; $("edit").setAttribute("aria-pressed", v ? "true" : "false"); $("edit").textContent = v ? "改行を直す：オン（タップで終了）" : "改行を直す";
+  $("editBox").hidden = !v; if (v && txMode){ setTx(false); } if (v && playing) stop(); render(); }
 $("edit").onclick = () => setEditing(!editing);
 $("editOut").onclick = async () => {
   if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
@@ -1768,6 +1778,7 @@ function countLine(){
 }
 
 function render(){
+  txMode = editOn(); lockWas = isLocked(); { const bb = $("blkBar"); if (bb) bb.hidden = !txMode; document.body.classList.toggle("txon", txMode); document.body.classList.toggle("locked", lockWas); }
   const c = ecard(); plSum(); try { ncPendDraw(); } catch(e){}
   { const h = $("title"); h.textContent = ""; const np = document.createElement("span"); np.className = "np"; np.textContent = "再生中："; h.append(np, document.createTextNode(c.title)); }
   $("selDeck").value = deckOf(c); $("selDeck").classList.toggle("chg", !!S.deckOv[c.id]);
@@ -1831,12 +1842,12 @@ function qaOf(c){
   else for (const r of s0.rows){ if (r.b.every(b => b.t === "fact")) r.b.forEach(b => n += cnt(b)); else break; }
   return n;
 }
-function covered(i){ return !!S.hide && !editing && !txMode && !dbMode && !allShown && i >= qaIdx && i > shownTo && !opened.has(i); }
+function covered(i){ return !!S.hide && !editing && !dbMode && !allShown && i >= qaIdx && i > shownTo && !opened.has(i); }
 function update(){
   if (cur > shownTo) shownTo = cur;
   board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u);
     e.classList.toggle("cv", cv && S.hide === "all"); e.classList.toggle("cm", cv && S.hide === "m1"); });
-  board.classList.toggle("veil", S.hide === "all" && !editing && !txMode && !dbMode && !allShown && shownTo < utts.length - 1);
+  board.classList.toggle("veil", S.hide === "all" && !editing && !dbMode && !allShown && shownTo < utts.length - 1);
   $("showAll").hidden = !S.hide; $("showAll").textContent = allShown ? "隠し直す" : "答えを全部見る";
   board.querySelectorAll(".blk[data-u0]").forEach(e => { const a = +e.dataset.u0, b = +e.dataset.u1;
     e.classList.toggle("on", cur >= a && cur <= b); e.classList.toggle("past", cur > b); });
@@ -1915,6 +1926,13 @@ const sidx = {};
 function normQ(t){ return String(t || "").normalize("NFKC").toLowerCase().replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60)); }
 function plainQuick(h){ return String(h).replace(/<br>/g, " ").replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"); }
 function tagsOf(c){ return S.tags[c.id] || c.tags || []; }
+/* g202612041428 (3): 『編集ロック』タグ。付いているカードは、文も図（ブロック・線・枠・バッジ）も直せない（再生・見る・スクロールはできる）。付いていないカードは、いつも自由に直せる。ふつうのタグ（S.tags）と同じ仕組みなので、同期でも失われない */
+const LOCKTAG = "編集ロック";
+function isLocked(){ const c = card(); return !!c && tagsOf(c).includes(LOCKTAG); }
+function lockMsg(){ toast("編集ロック中です。タグを外すと編集できます", "", 3500); try { $("editMsg").textContent = "編集ロック中です。タグを外すと編集できます"; } catch(e){} }
+function editOn(){ return !isLocked() && !editing; }
+let lockWas = null;
+function lockSync(){ const l = isLocked(); if (l === lockWas) return; lockWas = l; if (edEl){ try { commit(); } catch(e){} } blkLevel = ""; blkU = null; dbMode = false; try { ctxClose(); } catch(e){} txMode = editOn(); try { blkDraw(); render(); } catch(e){} }
 /* 起案チェックから自動で付くタグ（出題・関連判例の名前）。S.tags には入れない（取り込んだ起案データから毎回作る）。押すと絞り込み、×では外せない */
 function autoTagsOf(c){
   if (!S.kian || !Object.keys(S.kian).length) return [];
@@ -2081,7 +2099,7 @@ $("tqIn").oninput = () => renderTagFilter();
 function normTag(t){ return String(t || "").normalize("NFKC").replace(/[\s\u0001\u0002|]+/g, " ").trim().slice(0, 20); }
 function setTags(c, arr){
   if (sameArr(arr, c.tags || [])) delete S.tags[c.id]; else S.tags[c.id] = arr;
-  st("tag", c.id); save(); renderTags(true); renderTagFilter(); countLine();
+  st("tag", c.id); save(); renderTags(true); renderTagFilter(); countLine(); lockSync();
 }
 function addTags(raw){
   const c = card(); let cur = tagsOf(c).slice(), over = false;
@@ -2096,10 +2114,14 @@ function tagPick(t){ S.tagSel = [t]; save(); renderTagFilter(); refilter(); rend
 function renderTags(keep){
   const c = card(), box = $("tgs"); box.innerHTML = ""; if (!keep) $("tgNew").hidden = true;
   tagsOf(c).forEach(t => { const x = el("span", "tg"); const nb = el("button", "tgn"); nb.type = "button"; nb.textContent = t; nb.title = "押すと、このタグが付いたカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb);
-    const r = el("button"); r.textContent = "×"; r.setAttribute("aria-label", t + "を外す"); r.onclick = () => setTags(c, tagsOf(c).filter(v => v !== t)); x.append(r); box.append(x); });
+    if (t === LOCKTAG){ x.classList.add("lk"); nb.textContent = "🔒 " + t; nb.title = "このカードは編集できません（再生・見る・スクロールはできます）。×で外すと編集できます"; }
+    const r = el("button"); r.textContent = "×"; r.setAttribute("aria-label", t + "を外す");
+    r.onclick = () => { if (t === LOCKTAG && !confirm("編集ロックを外します。外すと、このカードの文や図を直せるようになります。外してよいですか？")) return; setTags(c, tagsOf(c).filter(v => v !== t)); }; x.append(r); box.append(x); });
   plTagsOf(c).forEach(t => { const x = el("span", "tg pl"); const nb = el("button", "tgn"); nb.type = "button"; nb.textContent = "🎵" + t.slice(PLP.length); nb.title = "このカードが入っているプレイリスト。押すと、このプレイリストのカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb);
     const r = el("button"); r.textContent = "×"; r.setAttribute("aria-label", t + "から外す"); r.onclick = () => { plDelIds(plKeyOf(t.slice(PLP.length)), [c.id]); renderTags(true); renderTagFilter(); }; x.append(r); box.append(x); });
   autoTagsOf(c).filter(t => !tagsOf(c).includes(t)).forEach(t => { const x = el("span", "tg auto"); const nb = el("button", "tgn"); nb.type = "button"; nb.textContent = t; nb.title = "起案チェックから自動で付いたタグ。押すと、このタグが付いたカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb); box.append(x); });
+  if (!tagsOf(c).includes(LOCKTAG)){ const lk = el("button", "tgadd"); lk.type = "button"; lk.textContent = "🔒 編集ロックを付ける"; lk.title = "付けると、このカードは直せなくなります（再生・見る・スクロールはできます）。外すときも確認が出ます";
+    lk.onclick = () => { if (confirm("編集ロックを付けます。付けると、タグを外すまで、このカードの文や図を直せなくなります（再生と見るのはできます）。付けてよいですか？")) setTags(c, tagsOf(c).concat([LOCKTAG])); }; box.append(lk); }
   const a = el("button", "tgadd"); a.textContent = "＋タグ";
   a.onclick = () => { const h = $("tgNew").hidden = !$("tgNew").hidden; if (!h){ renderSug(); $("tgIn").focus(); } }; box.append(a);
   if (!$("tgNew").hidden) renderSug();
@@ -2281,6 +2303,7 @@ function jump(i){
   if (hasAudio && synced){ au.currentTime = card().t[i]; cur = i; update(); if (!playing) show(i); }
   else if (playing) speak(i); else { cur = i; update(); show(i); }
 }
+function playFrom(u){ if (thinking) endThink(true); jump(u); if (!playing) start(); }
 function skip(d){
   if (thinking) endThink(true);
   if (hasAudio){ au.currentTime = Math.max(0, Math.min((au.duration || 1e9) - 0.2, au.currentTime + d)); tick(); }
@@ -2418,6 +2441,7 @@ function ctxPlace(){
   ctxEl.style.left = x + "px"; ctxEl.style.top = y + "px";
 }
 function ctxOpen(u, x, y, startCat){
+  if (isLocked()){ lockMsg(); return; }
   if (u == null || !refs[u]) return; if (msMode || msel.length) return;
   if (!txMode) setTx(true);
   if (edEl && !commit()) return;
@@ -2451,10 +2475,9 @@ function revealSoon(d){ clearTimeout(revT); revT = setTimeout(revealSel, d == nu
 document.addEventListener("focusin", e => { if (txMode && e.target && e.target.closest && board.contains(e.target)) { revealSoon(80); revealSoon2(); } });
 function revealSoon2(){ setTimeout(revealSel, 350); }      /* スマホのキーボードが出きってから、もう一度合わせる */
 if (window.visualViewport){ visualViewport.addEventListener("resize", () => { if (txMode) revealSoon(120); }); }
-function lpAct(t){ if (t.classList.contains("sec-hd")){ if (!txMode) setTx(true); return; } const u = +(t.dataset.u != null ? t.dataset.u : t.dataset.vu);
+function lpAct(t){ if (isLocked()){ lockMsg(); return; } if (t.classList.contains("sec-hd")){ if (!txMode) setTx(true); return; } const u = +(t.dataset.u != null ? t.dataset.u : t.dataset.vu);
   /* g202612031832 (5): 再生モードで右クリック／長押し＝編集モードに移り、その図形に文字カーソルが出る（最初は文字編集モード）。編集モードの中では、これまでどおり分類メニュー */
-  if (!txMode){ edPt = { x: lpx, y: lpy, t: Date.now() }; blkMenu(u); return; }
-  ctxOpen(u, lpx, lpy); }
+  ctxOpen(u, lpx, lpy); }      /* g202612041428 (1): 右クリック／長押し＝図形編集（その図形を選び、メニュー［ブロック・構造・バッジ］を出す） */
 /* ブロックの左端（はしごの行は、左の線のあたりまで）を押したか。押したら、そのブロックを返す */
 function leftBlk(e){
   const t = e.target; if (!t || !t.closest || !board.contains(t)) return null; const row = t.closest(".row"); if (!row) return null;
@@ -2870,7 +2893,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612031841";
+const VER = "版 202612041443";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3353,7 +3376,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Tab" && !e.shiftKey){ const a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; if (dbMode || blkLevel === "tree" || blkLevel === "frame" || blkLevel === "pair" || msMode || msel.length) return; if (kbTab()){ e.preventDefault(); e.stopPropagation(); } return; }
   if (e.shiftKey || inField()) return;
   if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && kbDiagram()){ e.preventDefault(); e.stopPropagation(); navStep(e.key === "ArrowRight" ? 1 : -1); return; }
-  if (e.key === "Escape" && !edEl && !dbMode && !msMode && !msel.length && !sg && !(ctxEl && !ctxEl.hidden) && (blkLevel === "" || blkLevel === "fsel")){ e.preventDefault(); setTx(false); }
+  if (e.key === "Escape" && !edEl && !dbMode && !msMode && !msel.length && !sg && !(ctxEl && !ctxEl.hidden) && blkLevel === "fsel"){ e.preventDefault(); setTx(false); }
 }, true);
 document.addEventListener("keydown", e => { if (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter") navI = 0; }, true);
 /* スマホ用：Tab・矢印・Enter・Esc の代わりの小さなボタン（押せる場所は「終了」の右）。押したときの動きはキーと同じ */
