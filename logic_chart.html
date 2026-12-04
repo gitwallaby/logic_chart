@@ -47,7 +47,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .sw{width:22px;height:14px;border-radius:3px;background:var(--board);display:inline-grid;place-items:center;font-size:10px;font-weight:700}
 .board{background:var(--board);color:var(--w);border-radius:10px;padding:14px 10px 18px;overflow-x:auto;position:relative}
 .frm{position:absolute;box-sizing:border-box;border:2px solid #7fd0c8;border-radius:12px;pointer-events:none;z-index:1}
-.frm .frl.tab{color:#7fd0c8}.board:not(.txm) .frm .frl.tab{display:none}.board.txm .frm .frl{pointer-events:auto;cursor:pointer}.frm.sel{box-shadow:0 0 0 3px rgba(255,154,60,.55)}
+.frm .frl.tab{color:#7fd0c8}.frm .frl.noname{background:transparent!important;color:transparent!important;top:-2px;height:10px;line-height:10px;width:40%;min-width:56px;padding:0;overflow:hidden}.board:not(.txm) .frm .frl.tab{display:none}.board.txm .frm .frl{pointer-events:auto;cursor:pointer}.frm.sel{box-shadow:0 0 0 3px rgba(255,154,60,.55)}
 .ctx{position:fixed;z-index:70;min-width:230px;max-width:min(340px,94vw);max-height:72vh;overflow:auto;background:#1b1f26;color:#e8ecf0;border:1px solid #7fd0c8;border-radius:10px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.55)}
 .ctx[hidden]{display:none}.ctx .ch{font-size:12px;color:#7fd0c8;padding:4px 6px 6px;line-height:1.4}.ctx button{display:block;width:100%;text-align:left;margin:2px 0;padding:9px 10px;border-radius:8px;border:1px solid rgba(127,208,200,.35);background:rgba(255,255,255,.04);color:inherit;font-size:14px;cursor:pointer;line-height:1.4}
 .ctx .lnrow{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}.ctx .lnrow input{flex:1 1 100%;font-size:15px;padding:7px 9px;border-radius:6px;border:1px solid #7fd0c8;background:#11151a;color:#e8ecf0}.ctx .lnrow button{display:inline-block;width:auto;margin:0;padding:6px 11px}
@@ -1637,6 +1637,7 @@ function drawFrames(){
     if (fa.some(id => fb.includes(id) && fpAll[id] && fpAll[id].h)) w.classList.add("wih");   /* 枠の中の矢印を消す設定：両側の行が同じ枠に入っている矢印だけ隠す（枠の端から出入りする矢印は残す） */
     if (out.length) w.style.marginTop = Math.max(...out.map(padOf)) + "px"; if (inn.length) w.style.marginBottom = Math.max(...inn.map(padOf)) + "px"; });
   const br = board.getBoundingClientRect();
+  const labs = [];
   L.sort((a, b) => lv[b.id] - lv[a.id]).forEach(f => {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; f.els.forEach(e => { const r = e.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
     const pad = 8 + 8 * lv[f.id], d = el("div", "frm l" + Math.min(lv[f.id], 3));
@@ -1648,11 +1649,21 @@ function drawFrames(){
     if (fpAll[f.id] && fpAll[f.id].c === "n"){ fcol = "#8a949c"; d.style.borderWidth = "1px"; }
     if (fcol) d.style.borderColor = fcol;
     { const fb = bdBadge(f.bd, "frb"); if (fb) d.append(fb); }
-    { const tb = el("span", "frl" + (f.lab ? "" : " tab"), f.lab || "枠"); tb.dataset.f = f.id; if (fcol) tb.style.color = fcol; if (fpAll[f.id] && fpAll[f.id].ct) tb.classList.add("ctr"); tb.oncontextmenu = e => { if (!txMode) return; e.preventDefault(); e.stopPropagation(); lpx = e.clientX; lpy = e.clientY; frNumOpen(f.id); };   /* ④-2(b): 枠の札を右クリック/長押し=枠のメニュー */
+    { const named = !!f.lab || (blkLevel === "fsel" && frSelId === f.id);   /* g202612041641 (CL51=C): 名前・番号・記号を入力した枠だけ札を出す。入力していない枠は札を出さない(上辺の細い透明の帯だけ残し、そこをクリックすれば選べる。選んでいる間だけ『枠』と出す) */
+      const tb = el("span", "frl" + (named ? "" : " noname"), f.lab || (named ? "枠" : "\u00a0")); tb.dataset.f = f.id; if (fcol) tb.style.color = fcol; if (fpAll[f.id] && fpAll[f.id].ct) tb.classList.add("ctr"); tb.oncontextmenu = e => { if (!txMode) return; e.preventDefault(); e.stopPropagation(); lpx = e.clientX; lpy = e.clientY; frNumOpen(f.id); };   /* ④-2(b): 枠の札を右クリック/長押し=枠のメニュー */
       tb.addEventListener("pointerdown", e => { if (!txMode || e.pointerType === "mouse") return; const x0 = e.clientX, y0 = e.clientY; clearTimeout(tb._lt); tb._lt = setTimeout(() => { tb._lp = true; lpx = x0; lpy = y0; frNumOpen(f.id); }, 450);
         const stop = ev => { if (ev.type !== "pointermove" || Math.hypot(ev.clientX - x0, ev.clientY - y0) > 16){ clearTimeout(tb._lt); tb.removeEventListener("pointermove", stop); tb.removeEventListener("pointerup", stop); tb.removeEventListener("pointercancel", stop); } };
         tb.addEventListener("pointermove", stop); tb.addEventListener("pointerup", stop); tb.addEventListener("pointercancel", stop); });
-      tb.onclick = e => { if (!txMode) return; e.stopPropagation(); if (tb._lp){ tb._lp = false; return; } if (drgMoved){ drgMoved = false; return; } frSelect(f.id); }; tb.onpointerdown = e => { if (!txMode) return; drgStart(e, flatRows(ecard().sections).filter(r => (r.fr || []).includes(f.id)), tb); }; d.append(tb); } board.append(d); });
+      tb.onclick = e => { if (!txMode) return; e.stopPropagation(); if (tb._lp){ tb._lp = false; return; } if (drgMoved){ drgMoved = false; return; } frSelect(f.id); }; tb.onpointerdown = e => { if (!txMode) return; drgStart(e, flatRows(ecard().sections).filter(r => (r.fr || []).includes(f.id)), tb); }; d.append(tb); labs.push({ f, d, tb, named, lvl: lv[f.id] }); } board.append(d); });
+  /* g202612041641 (CL51=C): 同じあたりに札が2つ以上あって重なるとき(入れ子の枠が同じ行から始まるとき)は、重ならないよう横一列に並べる。前に始まる(外側の)枠の札ほど左、並び全体は外側の枠の上辺の中央に揃える。札の高さ(枠の上辺に乗る位置)は変えない */
+  try { const ls = labs.filter(x => x.named); if (ls.length > 1){
+    const rs = ls.map(x => x.tb.getBoundingClientRect()), par = ls.map((_, i) => i), fnd = i => par[i] === i ? i : (par[i] = fnd(par[i]));
+    for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++){ const A = rs[i], B = rs[j]; if (!(A.right + 2 <= B.left || B.right + 2 <= A.left || A.bottom <= B.top || B.bottom <= A.top)) par[fnd(i)] = fnd(j); }
+    const gr = {}; ls.forEach((x, i) => { (gr[fnd(i)] = gr[fnd(i)] || []).push(x); });
+    Object.values(gr).forEach(g => { if (g.length < 2) return; g.sort((a, b) => b.lvl - a.lvl);
+      const w = g.map(x => x.tb.getBoundingClientRect().width), gap = 6, total = w.reduce((a, b) => a + b, 0) + gap * (g.length - 1), o = g[0].d.getBoundingClientRect(), cx = o.left + o.width / 2;
+      let x = cx - total / 2; g.forEach((it, k) => { const dl = it.d.getBoundingClientRect().left; it.tb.style.left = (x - dl) + "px"; it.tb.style.transform = "none"; it.tb.dataset.grp = "1"; x += w[k] + gap; }); }); }
+  } catch(e){}
 }
 try { new ResizeObserver(() => requestAnimationFrame(drawFrames)).observe(board); } catch(e){}
 window.addEventListener("resize", () => requestAnimationFrame(drawFrames));
@@ -2895,7 +2906,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612041444";
+const VER = "版 202612041646";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
