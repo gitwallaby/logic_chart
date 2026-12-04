@@ -417,11 +417,6 @@ body{padding-bottom:215px}
 <main>
   <div class="panel empty" id="empty" hidden>
     <b>まだカードが入っていません</b>
-    <ol>
-      <li>PCで「作る.bat」をダブルクリックする</li>
-      <li>できた「スマホに入れるファイル」フォルダの中身（data.json と audio_○○.bin）を、全部スマホに送る</li>
-      <li>下のボタンを押し、送ったファイルを全部選ぶ</li>
-    </ol>
     <button class="big" id="imp1">ファイルを選んで取り込む</button>
     <p class="small" id="impMsg"></p>
   </div>
@@ -431,7 +426,7 @@ body{padding-bottom:215px}
     <section class="panel cbtab" id="cbTab">
     <div class="srch">
       <div class="cbctl cbtop"><button class="grad" id="ordOpen" type="button" title="カードを並べる順番（並べ方・シャッフルなど）の窓を開く">↕ 表示順</button><button class="grad" id="plOpen" type="button" title="名前つきのプレイリスト（再生する集まりと順番）を作る・直す・選ぶ">🎵 プレイリスト</button><button class="grad" id="trashOpen" type="button" hidden title="削除したカードを見て、戻したり完全に消したりする">🗑 ゴミ箱</button><button class="grad" id="fltOpen" type="button" hidden style="display:none" aria-hidden="true"></button></div>
-      <div class="qrow"><input type="search" id="qIn" enterkeyhint="search" placeholder="検索（題名・本文・タグ。スペース区切りで全部を含む）" aria-label="検索する言葉"><button id="qGo" type="button" aria-label="検索" title="検索">🔍</button><button id="tqMode" type="button" aria-pressed="false" title="タグで探す（押すと、ワード検索とタグ検索が切り替わります）">タグ検索</button><button id="impOpen" title="取り込みの小窓を開く">📥 インポート</button><button id="qX" hidden>解除</button></div>
+      <div class="qrow"><input type="search" id="qIn" enterkeyhint="search" placeholder="検索" aria-label="検索する言葉"><button id="qGo" type="button" aria-label="検索" title="検索">🔍</button><button id="tqMode" type="button" aria-pressed="false" title="タグで探す（押すと、ワード検索とタグ検索が切り替わります）">タグ検索</button><button id="impOpen" title="取り込みの小窓を開く">📥 インポート</button><button id="qX" hidden>解除</button></div>
       <div class="qrow tgrow" id="tagRow"><button id="tagPick" type="button">タグを選択</button><span class="small" id="tagSumm"></span></div>
       <div class="qrow tgrow trule" id="tagRuleRow"><span class="small">選んだタグの条件:</span><button type="button" data-tr="auto" title="同じ種類のタグ（例: 科目：刑法 と 科目：刑訴法）は『どれか』、違う種類どうし（例: 科目 と 状態）は『全部』">種類ごと（既定）</button><button type="button" data-tr="any" title="選んだタグのどれか1つでも付いていれば表示">どれか1つ</button><button type="button" data-tr="all" title="選んだタグが全部付いているカードだけ表示">全部含む</button></div>
       <div class="qrow tgrow qst" id="quickRow"><span class="small">状態ですぐ絞る:</span></div>
@@ -451,7 +446,7 @@ body{padding-bottom:215px}
         <option value="deckimp">科目ごとに、その中で重要度1から順に</option>
         <option value="deck">科目ごとに（重要度はまぜる）</option>
       </select>
-      <div class="chk"><label><input type="checkbox" id="fShuf">同じまとまりの中でシャッフルする（外すとカードファイルの順）</label></div>
+      <div class="chk"><label><input type="checkbox" id="fShuf">同じまとまりの中でシャッフルする</label></div>
       <div class="act"><button id="reshuf">並べ直す（まだ聞いていないカードを前に）</button></div>
       <p class="small" id="cnt"></p>
       <p class="small" id="info"></p>
@@ -459,16 +454,16 @@ body{padding-bottom:215px}
       <h2 class="sech">カードの絞り込み</h2>
       <div class="act"><button id="qClr">検索とタグの絞り込みを外す</button></div>
       <h3>科目　<button class="grad" id="dAll">全部選ぶ</button> <button class="grad" id="dNone">全部外す</button></h3><div class="chk" id="fDeck"></div>
-      <h3>重要度（数字はPCの「重要度一覧.txt」で決まります）　※「卒業」は、下の「進捗」の「自信あり」に変わりました</h3>
+      <h3>重要度</h3>
       <div class="chk" id="fImp">
         <label><input type="checkbox" value="1">1 丸暗記</label>
         <label><input type="checkbox" value="2">2 要素</label>
         <label><input type="checkbox" value="3">3 ざっくり</label>
       </div>
-      <h3>進捗（複数選べます。何も選ばなければ、自信あり◎以外の全部）</h3>
+      <h3>進捗</h3>
       <div class="chk" id="fPg"></div>
-      <div class="chk"><label><input type="checkbox" id="fNoG" checked>自信あり◎のカードは再生から外す（上で「自信あり」を選ぶと、見られます）</label></div>
-      <h3>確認の状態（複数選べます。何も選ばなければ全部）</h3>
+      <div class="chk"><label><input type="checkbox" id="fNoG" checked>自信あり◎のカードは再生から外す</label></div>
+      <h3>確認の状態</h3>
       <div class="chk" id="fCs"></div>
       <h3>ほか</h3>
       <div class="chk"><label><input type="checkbox" id="fWeak">×か△がついているカードだけ</label></div>
@@ -480,14 +475,13 @@ body{padding-bottom:215px}
       <div class="cbwrap"><table class="cbt" id="cbT"></table></div>
       <div class="act"><button class="grad" id="cbMore" hidden>50枚ふやす</button></div>
       </div>
-      <p class="small">題名を押すと、「プレイヤー」でそのカードが開きます（そのまま直せます）。検索・タグ・科目・重要度・並べ方を変えると、再生する順番もそのとおりに変わります。表の見出しで並び替えるのは、この表の見た目だけです（「表の並び」を「再生の順」にすると、再生する順に並びます）。</p>
     </section>
     <div class="plsum panel" id="plSum"><label class="scopelab">再生する範囲 <select class="mini" id="scopeSel" aria-label="再生する範囲"><option value="all">全カード</option><option value="filter">いまの絞り込み</option><option value="pl">再生順（プレイリスト）</option></select></label> <span id="plTxt"></span> <button class="grad" id="plBrowse">ブラウザで選び直す</button></div>
     <details class="panel" id="plSet"><summary>⚙ 再生の設定</summary>
       <h3>自己評価</h3>
       <div class="chk">
         <label><input type="checkbox" id="fAuto">○△×を押したら次のカードへ進む</label>
-        <label><input type="checkbox" id="fGate">○△×を押さないと、次のカードへ進めない（自動で進むときも止まる）</label>
+        <label><input type="checkbox" id="fGate">○△×を押さないと、次のカードへ進めない</label>
       </div>
     </details>
     <div class="gsync"><button class="grad" id="gBtn">☁ Googleドライブと同期</button><button class="grad" id="ncBtn">＋新しいカード</button><button class="grad" id="treeTop">🌳 ツリー</button><span class="small" id="verTag"></span><span class="small" id="gMsg"></span></div>
@@ -499,18 +493,14 @@ body{padding-bottom:215px}
       <h3>カードと音声</h3>
       <div class="act"><button class="grad" id="imp2">カードと音声を取り込み直す</button></div>
       <h3>新規カード（CSV）</h3>
-      <p class="small">CSVの列：<b>題名・科目・重要度・表面・裏面</b>（必須）、タグ・ID（任意）。科目と重要度が空や一覧にない行は、取り込まれずに理由が出ます。書き方は 使い方.txt。</p>
       <div class="act"><button class="grad" id="csvIn">CSVを取り込む</button> <button class="grad" id="csvSample">CSVの見本</button><input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" hidden></div>
       <p class="small" id="csvMsg2"></p>
       <h3>起案チェック（CSV）</h3>
-      <p class="small">起案スプシの『起案チェック』タブを「ファイル→ダウンロード→CSV」で保存して選ぶと、関連論証のカードの上に出題年度と関連判例（名前を押すと、PDFのパスがコピーされます）、下に補足（拾った事実・拾い漏れ）が出ます。同じ名前のファイルを選び直すと、置き換わります。</p>
       <div class="act"><button class="grad" id="kIn">起案チェックのCSVを選ぶ</button> <button class="grad" id="kClr">起案チェックのデータを全部消す</button><input type="file" id="kFile" accept=".csv,.tsv,.txt,text/csv" multiple hidden></div>
       <p class="small" id="kMsg"></p>
-      <p class="small">別の端末で直した内容（文字・図・タグ・重要度・科目・学習の記録・ツリー）は、「☁ Googleドライブと同期」で自動で入ります。</p>
     </details>
     <details class="panel" id="expTop" hidden><summary>📤 エクスポート</summary>
       <h3>直した内容（PC用）</h3>
-      <p class="small">文字・図・タグ・重要度・科目・メモ・補足・再生順の直しは、「☁ Googleドライブと同期」で渡ります。控えを取るときは、ドライブ logic_chart_sync の『編集データ.json』をコピーしてください（「改行を直す」の直しは同期に入りません）。</p>
       <div class="act" hidden><button class="grad" id="editOut" hidden>直した内容を書き出す</button></div>
       <div class="small" id="editCnt"></div><p class="small" id="outMsg"></p>
       <textarea id="editTxt" readonly hidden aria-label="書き出した内容"></textarea>
@@ -570,14 +560,12 @@ body{padding-bottom:215px}
     <div hidden>
       <button id="edit" hidden></button>
       <div id="editBox" hidden>
-        <p class="small">文の中をタップすると、そこで改行します（近くの「。」「、」「※」などに寄せます）。↵ をタップすると取り消します。灰色の点線で囲まれた事実のブロックは直せません。</p>
         <div class="act">
         </div>
       </div>
     </div>
     <div id="ncPend" hidden role="region" aria-label="新しいカード（まだ保存していません）">
       <div class="nph">🆕 新しいカード（まだ保存していません）</div>
-      <div class="small">保存しないで終わると（ページを閉じる・読み込み直す・「保存しないでやめる」・もう1枚新しく作る）、このカードは消えます。文は下の図のブロックをタップして入れます（1つ目のブロック＝表面の問い、2つ目から＝裏面）。</div>
       <div class="npr"><label>題名 <input type="text" id="npTitle" maxlength="80" placeholder="題名（必須）"></label></div>
       <div class="npr"><label>科目 <select id="npDeck"></select></label><label>重要度 <select id="npImp"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label><label>タグ <input type="text" id="npTags" placeholder="空白で区切る（任意）"></label></div>
       <div class="npr"><button class="go" id="npSave">このカードを保存</button><button class="dng" id="npCancel">保存しないでやめる</button><span class="small" id="npMsg"></span></div>
@@ -603,7 +591,6 @@ body{padding-bottom:215px}
         <button data-op="group">（ ）括弧でまとめる</button><button data-op="ungroup">括弧を解く</button><button data-op="role">ただし</button><span class="lab" id="tyLab">種類</span><button data-op="ty:">要件</button><button data-op="ty:考慮要素">考慮要素</button><button data-op="ty:解釈基準">解釈基準</button>
         <button data-op="addkid">＋子の要件</button><button data-op="addsib">＋並列の要件</button><button data-op="del">消す</button>
       </div>
-      <p class="small" id="treeKeys" hidden>PCのキー：Enter＝同じ階層の空の行を下に／Shift+Enter＝上に／Tab＝子の空の行／Shift+Tab＝一つ上の階層に空の行／Ctrl+Enter＝選んだ文字を入れる／Delete＝消す／Esc＝選択を外す／Ctrl+Z・Ctrl+Y＝元に戻す・やり直す（行をタップして選んでから）</p>
       <div id="treeList" class="tv"></div>
       <div class="small" id="treeSent"></div>
       <div class="act"><button class="grad" id="treeClr">このカードのツリーを全部消す</button></div>
@@ -614,7 +601,6 @@ body{padding-bottom:215px}
 
     <details class="panel" id="setup">
       <summary>🔑 クライアントID（Googleドライブ同期の設定）</summary>
-      <p class="small">直した文字・図・タグ・重要度・科目・学習の記録を、Googleドライブの「logic_chart_sync」フォルダの「編集データ.json」と1回のタップで入れ替えます（直した時刻が新しい方が残ります）。使う前に、Googleで「クライアントID」を1回だけ作る必要があります（手順は 使い方.txt）。</p>
       <div class="qrow"><input type="text" id="gcid" placeholder="クライアントID（….apps.googleusercontent.com）" aria-label="クライアントID" autocomplete="off"><button id="gSave">保存</button></div>
     </details>
   </div>
@@ -624,10 +610,10 @@ body{padding-bottom:215px}
   <div class="ovlbox"><div class="ovlhd"><b id="impDlgT">📥 インポート</b><button class="grad" id="impClose">閉じる</button></div><div id="impBody"></div></div>
 </div>
 <div class="ovl" id="ordDlg" hidden role="dialog" aria-modal="true" aria-labelledby="ordDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="ordDlgT">↕ 表示順（並べ替え）</b><button class="grad" id="ordClose">閉じる</button></div><p class="small">ここは、カードを並べる順番だけを決めます（カードを減らすことはしません）。減らすのは『絞り込み』と検索です。</p><div id="ordBody"></div><details class="panel" id="plDet" hidden><summary>再生順（プレイリスト）を直す</summary></details><p class="small">再生順（プレイリスト）は、上の『🎵 プレイリスト』の窓に移りました。</p></div>
+  <div class="ovlbox"><div class="ovlhd"><b id="ordDlgT">↕ 表示順（並べ替え）</b><button class="grad" id="ordClose">閉じる</button></div><div id="ordBody"></div><details class="panel" id="plDet" hidden><summary>再生順（プレイリスト）を直す</summary></details></div>
 </div>
 <div class="ovl" id="plDlg" hidden role="dialog" aria-modal="true" aria-labelledby="plDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="plDlgT">🎵 プレイリスト</b><button class="grad" id="plClose">閉じる</button></div><p class="small">プレイリスト＝再生する集まりと、その順番。カードには『プレイリスト：名前』のタグとして付きます（ブラウザのタグで絞れます）。ブラウザの表で選んで『🎵 プレイリストに入れる』、カードの『＋タグ』に『プレイリスト：名前』と書いても入ります。</p><div id="plView"></div></div>
+  <div class="ovlbox"><div class="ovlhd"><b id="plDlgT">🎵 プレイリスト</b><button class="grad" id="plClose">閉じる</button></div><div id="plView"></div></div>
 </div>
 <div class="ovl" id="fltDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fltDlgT">
   <div class="ovlbox"><div class="ovlhd"><b id="fltDlgT">🎚 絞り込み</b><button class="grad" id="fltClose">閉じる</button></div><div id="fltBody"></div></div>
@@ -1285,51 +1271,50 @@ function blkDraw(){
     return; }
   if (blkLevel === "fsel"){
     const I = frInfo(frSelId); if (!I.idx.length){ blkGo("0"); return; }
-    ttl.textContent = "枠を選んでいます：「" + (I.label || "名前なし") + "」（" + I.idx.length + " 行）。枠の中は1つのまとまりです。";
-    const nm = el("input"); nm.type = "text"; nm.id = "frName"; nm.maxLength = 30; nm.placeholder = "枠の名前（空でもよい）"; nm.setAttribute("aria-label", "枠の名前"); nm.value = I.label; body.before(nm);
+    ttl.textContent = "枠：" + (I.label || "名前なし") + "（" + I.idx.length + " 行）";
+    const nm = el("input"); nm.type = "text"; nm.id = "frName"; nm.maxLength = 30; nm.placeholder = "枠の名前"; nm.setAttribute("aria-label", "枠の名前"); nm.value = I.label; body.before(nm);
     { const fpv = ((S.cv[card().id] || {}).fp || {})[frSelId] || {}; H("枠の色・枠の中の矢印");
       Object.keys(FC).forEach(k => { const fb = add((fpv.c === k ? "✔ " : "") + "枠の色：" + FC[k][0], () => frProp(frSelId, o => { o.c = k; })); fb.dataset.a = "fc:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
-      { const nb = add((fpv.c === "n" ? "✔ " : "") + "枠の色：色なし（細い灰色の線だけ）", () => frProp(frSelId, o => { if (o.c === "n") delete o.c; else o.c = "n"; })); nb.dataset.a = "fc:n"; nb.style.borderLeft = "6px solid #8a949c"; }      /* g202612041428 (7-b): 色なし。枠は塗りつぶさないので、細い線にする */
+      { const nb = add((fpv.c === "n" ? "✔ " : "") + "枠の色：色なし", () => frProp(frSelId, o => { if (o.c === "n") delete o.c; else o.c = "n"; })); nb.dataset.a = "fc:n"; nb.style.borderLeft = "6px solid #8a949c"; }      /* g202612041428 (7-b): 色なし。枠は塗りつぶさないので、細い線にする */
       if (fpv.c) add("枠の色を、ふつうの色にもどす", () => frProp(frSelId, o => { delete o.c; })).dataset.a = "fc:";
       add(fpv.h ? "枠の中の矢印を戻す" : "枠の中の矢印を消す", () => frProp(frSelId, o => { if (o.h) delete o.h; else o.h = 1; })).dataset.a = "fh"; }
-    H("番号（①②③・(i)・(ア) など）"); add(((((S.cv[card().id] || {}).fp || {})[frSelId] || {}).n ? "✔ 番号：" + numLabel(((S.cv[card().id] || {}).fp || {})[frSelId].n) + "（直す・外す）" : "番号を付ける"), () => frNumOpen(frSelId)).dataset.a = "fn:open";
-    H("名前・範囲"); add("名前を保存", () => frRename(frSelId, nm.value.trim())); add("枠で囲う範囲を変更", () => frChange(frSelId), "go"); H("削除・戻る"); add("この枠を削除（中のブロックは残ります）", () => { if (confirm("この枠を削除します（中のブロックはそのまま残ります）。よろしいですか？")) frDelete(frSelId); }, "dng"); add("← 戻る", () => { frSelId = null; blkGo("0"); drawFrames(); }); return; }
+    H("番号"); add(((((S.cv[card().id] || {}).fp || {})[frSelId] || {}).n ? "✔ 番号：" + numLabel(((S.cv[card().id] || {}).fp || {})[frSelId].n) + "（直す・外す）" : "番号を付ける"), () => frNumOpen(frSelId)).dataset.a = "fn:open";
+    H("名前・範囲"); add("名前を保存", () => frRename(frSelId, nm.value.trim())); add("枠で囲う範囲を変更", () => frChange(frSelId), "go"); H("削除・戻る"); add("この枠を削除", () => { if (confirm("この枠を削除します（中のブロックはそのまま残ります）。よろしいですか？")) frDelete(frSelId); }, "dng"); add("← 戻る", () => { frSelId = null; blkGo("0"); drawFrames(); }); return; }
   if (blkLevel === "lside"){
     const I = lsInfo(blkU); if (!I){ blkGo("0"); return; }
-    ttl.textContent = "関係線：選んだブロック「" + (sample || "") + (sample.length >= 18 ? "…" : "") + "」の、左の線まわりを直します";
+    ttl.textContent = "関係線";
     H("関係線の操作"); add("線を変える（左の線のつなぎ方）", () => blkGo("lchg"), "go").dataset.a = "ls:chg"; add("線の横に接続詞等を付ける", () => blkGo("line")).dataset.a = "ls:word";
     add("← 戻る", () => blkGo("0")); return; }
   if (blkLevel === "lchg"){
     const I = lsInfo(blkU); if (!I){ blkGo("0"); return; }
-    ttl.textContent = "関係線 ＞ 線を変える：選んだブロック「" + (sample || "") + (sample.length >= 18 ? "…" : "") + "」の、左の線のつなぎ方を選びます";
+    ttl.textContent = "線を変える";
     const why = lsWhy(I); H("左の線のつなぎ方");
-    [["down", "① 下のブロックと繋ぐ（逆L字）", !I.canDown], ["up", "② 上のブロックと繋ぐ（L字）", !I.canUp], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !I.canNone], ["mid", "⑤ 上下の両方と繋ぐ（ト字：左の縦線の途中から横にも線が出る）", !I.canMid], ["par", "⑥ 下のブロックと横に並べる（┬の形。左の線は使わない）", !I.canPar]].forEach(([a, t, dis]) => add(t, () => lsOp(a), "", dis).dataset.a = "ls:" + a);
-    if (I.hasLo){ H("矢印"); } if (I.hasLo) add("線の下から出る矢印だけ消す（左の線は残す）", () => lsOp("loOff")).dataset.a = "ls:loOff";
+    [["down", "① 下のブロックと繋ぐ（逆L字）", !I.canDown], ["up", "② 上のブロックと繋ぐ（L字）", !I.canUp], ["none", "④ 矢印に変える", !I.canNone], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !I.canMid], ["par", "⑥ 下のブロックと横に並べる（┬）", !I.canPar]].forEach(([a, t, dis]) => add(t, () => lsOp(a), "", dis).dataset.a = "ls:" + a);
+    if (I.hasLo){ H("矢印"); } if (I.hasLo) add("線の下から出る矢印を消す", () => lsOp("loOff")).dataset.a = "ls:loOff";
     const why2 = why.filter(Boolean); if (why2.length){ const n = el("div", "small"); n.textContent = "灰色のボタンの理由： " + why2.join(" ／ "); body.append(n); }
     add("← 戻る", () => blkGo("lside")); return; }
   if (blkLevel === "multi"){ msDraw(body, ttl, add); return; }
   if (blkLevel === "pair"){
     const r = refs[prU]; if (!r){ blkGo("0"); return; }
     const mem = r.b.pr ? [...board.querySelectorAll(".blk[data-pr]")].filter(x => x.dataset.pr === r.b.pr).length : 0;
-    ttl.textContent = "対応づけ：いまのブロックと完全に対応するブロックを、図の中でタップして選びます（もう一度タップで外す）。対応づけた組は、どれか1つを選ぶと一緒に光ります。いま " + (mem || 1) + " つの組";
+    ttl.textContent = "対応づけ：" + (mem || 1) + " つの組";
     H("対応づけ"); add("このブロックの対応づけを、全部外す", () => prClear(), "dng", !r.b.pr); add("← 戻る", () => blkGo("0")); return; }
   if (blkLevel === "line"){
     const r = refs[blkU]; if (!r){ blkGo("0"); return; }
     const row = r.row, ri = r.sec.rows.indexOf(row), bi = row.b.indexOf(r.b);
-    ttl.textContent = "矢印・線の文字：選んだブロック「" + (sample || "") + (sample.length >= 18 ? "…" : "") + "」まわりを直します";
+    ttl.textContent = "矢印・線の文字";
     const lab = t => { const l = el("span", "lab"); l.textContent = t; body.append(l); };
     const field = (id, val, ph, quick, onSave) => { const w = el("div", "lnrow"); const i = el("input"); i.type = "text"; i.id = id; i.maxLength = 12; i.value = val || ""; i.placeholder = ph; i.setAttribute("aria-label", ph); w.append(i);
       quick.forEach(q => { const b = el("button"); b.type = "button"; b.textContent = q; b.onclick = e => { e.stopPropagation(); i.value = q; }; w.append(b); });
       const sv = el("button", "go"); sv.type = "button"; sv.textContent = "保存"; sv.onclick = e => { e.stopPropagation(); onSave(i.value.trim()); }; const dl = el("button"); dl.type = "button"; dl.textContent = "消す"; dl.onclick = e => { e.stopPropagation(); onSave(""); }; w.append(sv, dl); body.append(w); };
-    if (ri > 0){ lab("①このブロックの上の矢印の横の文字（例：そこで）"); field("lnVia", row.via, "矢印の文字（空で消す）", ["そこで", "したがって", "しかし"], v => lnOp(x => { if (v) x.row.via = v; else delete x.row.via; }, v ? "矢印の文字を入れました。" : "矢印の文字を消しました。")); }
-    else lab("①このブロックは区切りの最初なので、上に矢印はありません。");
-    if (row.b.length > 1 && bi < row.b.length - 1){ lab("②このブロックと、つながる次のブロックの間の線の文字"); field("lnJl", (row.jl || [])[bi], "線の文字（空で消す）", ["又は", "かつ", "そして"], v => lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。")); }
-    else lab("②線の文字は、左の線でつながったブロックの間に入れられます（先に「関係線」でつないでください）。");
+    if (ri > 0){ lab("上の矢印の文字"); field("lnVia", row.via, "矢印の文字（空で消す）", ["そこで", "したがって", "しかし"], v => lnOp(x => { if (v) x.row.via = v; else delete x.row.via; }, v ? "矢印の文字を入れました。" : "矢印の文字を消しました。")); }
+    
+    if (row.b.length > 1 && bi < row.b.length - 1){ lab("次のブロックとの間の線の文字"); field("lnJl", (row.jl || [])[bi], "線の文字（空で消す）", ["又は", "かつ", "そして"], v => lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。")); }
     add("← 戻る", () => blkGo("0")); return; }
   if (blkLevel === "frame"){
     const R = frRange(), n = R ? R.hi - R.lo + 1 : 0;
-    ttl.textContent = "枠でまとめる：オレンジの点線の行が、枠に入ります（いま " + n + " 行）。" + (frWho === "start" ? "始まりにしたい行の文を、タップしてください。" : "終わりにしたい行の文を、タップしてください。");
-    const nm = el("input"); nm.type = "text"; nm.id = "frName"; nm.maxLength = 30; nm.placeholder = "枠の名前（空でもよい。例：結論Aの理由づけ）"; nm.setAttribute("aria-label", "枠の名前"); nm.value = frNameV; nm.oninput = () => { frNameV = nm.value; }; body.before(nm);
+    ttl.textContent = "枠でまとめる：" + n + " 行（" + (frWho === "start" ? "始まり" : "終わり") + "を選択中）";
+    const nm = el("input"); nm.type = "text"; nm.id = "frName"; nm.maxLength = 30; nm.placeholder = "枠の名前"; nm.setAttribute("aria-label", "枠の名前"); nm.value = frNameV; nm.oninput = () => { frNameV = nm.value; }; body.before(nm);
     H("範囲の選び方"); add("● 終わりの行を、タップで選ぶ", () => { frWho = "end"; blkDraw(); }, frWho === "end" ? "go" : ""); add("● 始まりの行を、タップで選ぶ", () => { frWho = "start"; blkDraw(); }, frWho === "start" ? "go" : "");
     H("決める"); add(frChg ? "この範囲に変える" : "この範囲を枠にする", () => frApply(), "go");
     { const a = refs[frU1], all = a ? flatRows(ecard().sections) : [], sets = frSets(all); const mine = a && a.row.fr ? a.row.fr.slice().reverse() : [];
@@ -1337,7 +1322,7 @@ function blkDraw(){
     add("← 戻る", () => { if (frChg){ const id = frChg; frChg = null; frSelect(id); } else blkGo("0"); });
     return; }
   if (blkLevel === "tree"){
-    ttl.textContent = "ツリー作成：文の一部を選んで、押してください（分野は決めません。骨格だけ作って、DBに送ります）";
+    ttl.textContent = "ツリー作成";
     const ss = el("div", "selshow"); ss.id = "selShow"; body.before(ss);
     H("選んだ文字をツリーに入れる"); [["効果にする", "判断"], ["子の要件にする", "子"], ["子の考慮要素にする", "子考"], ["子の解釈基準にする", "子解"], ["並列の要件にする", "並"], ["趣旨にする", "趣旨"]].forEach(([tx, k]) => { add(tx, () => tMark(k)).dataset.mk = k; });
     H("選択中の行・選び直す"); add("選んだ文字を、選択中の行に入れる", () => tFill()).dataset.mk = "入";
@@ -1346,7 +1331,7 @@ function blkDraw(){
     return; }
   const BT = { aud: [["n","選んだ範囲の音声の有無：切替"]] };
   const selOnNow = blkLevel === "text" && selOn(); selWas = selOnNow;
-  ttl.textContent = blkLevel === "text" ? (selOnNow ? "✎ 文字入力中（文字を選んでいます）：文字の色・ハイライト・太字・枠、音声の有無を変えたり、ツリーを作れます。選びなおすか「選択をやめる」で、ふつうの入力にもどります。直した文は自動で保存されます" : "✎ 文字入力中：文はそのまま打ち直せます（水色の太い枠の中が打てる場所です）。Enter で確定（編集モードは続きます）、文の中の改行は Shift+Enter。ほかのブロックの文をタップすると、この文を保存してそちらに移ります。分けたい位置にカーソルを置いて「ここでブロックを分割」。ほかの操作は、いま入力中でないブロックを右クリック（スマホは長押し）して出るメニューから") : blkLevel === "fig" ? "図の変更：カーソルの位置などで、ブロックを分けたり、つなげたりします" : "音声の有無：音声で読まない範囲（メモなど）を選んで切替（画面には灰色で残ります）";
+  ttl.textContent = blkLevel === "text" ? ("選択中：" + (sample || "") + (sample.length >= 18 ? "…" : "")) : blkLevel === "fig" ? "図の変更" : "音声の有無";
   ttl.classList.toggle("typing", blkLevel === "text" && !!edEl);
   if (blkLevel === "fig"){
     const rf = refs[blkU], first = !rf || rf.sec.rows.indexOf(rf.row) < 1, yk = c.kind === "yk";
@@ -1357,21 +1342,19 @@ function blkDraw(){
       if (!selOnNow){
         /* 文字を選ぶ前：ブロックそのものの操作 */
         const rf0 = refs[blkU != null ? blkU : edU], first0 = !rf0 || rf0.sec.rows.indexOf(rf0.row) < 1, yk0 = c.kind === "yk";
-        lab("入力"); add("⌨ 入力を始める（キーボードが出ないとき）", () => { if (edEl){ edEl.focus(); } }, "go").dataset.a = "kbd";
-        lab("ブロック（カーソルの位置が要る操作。つなげる・追加・削除・横線は、ブロックを右クリック／長押しのメニュー［ブロック・行］から）"); [["split","ここでブロックを分割"],["nl","文の中で改行する"]].forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
+        add("入力を始める", () => { if (edEl){ edEl.focus(); } }, "go").dataset.a = "kbd";
+        [["split","ここでブロックを分割"],["nl","文の中で改行する"]].forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
       } else {
         /* 文字を選んだ後：選んだ文字についての操作 */
-        lab("文字（選んだ文字の色・ハイライト・太字。同じものをもう一度押すと外れます）");
-        [["c:c","水色"],["c:y","黄"],["c:w","白"],["c:","もとの色"]].forEach(([a, t]) => add("文字色：" + t, () => edAct(a)).dataset.a = a);
+                [["c:c","水色"],["c:y","黄"],["c:w","白"],["c:","もとの色"]].forEach(([a, t]) => add("文字色：" + t, () => edAct(a)).dataset.a = a);
         [["m:m1","赤マーカー"],["m:m2","緑マーカー"],["m:m3","後で確認（紫）"],["m:","なし"]].forEach(([a, t]) => add("ハイライト：" + t, () => edAct(a)).dataset.a = a);
         add("太字", () => edAct("b")).dataset.a = "b";
-        lab("音声・ツリー"); add("選んだ範囲の音声の有無：切替", () => edAct("n")).dataset.a = "n"; add("ツリー作成", () => blkGo("tree")).dataset.a = "tree";
-        lab("要件の枠（選んだ語句を小さな四角で囲む。同じ色をもう一度押すと外れます）"); Object.keys(FC).forEach(k => { const fb = add("▢ " + FC[k][0], () => edAct("f:" + k)); fb.dataset.a = "f:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
-        lab("選択"); add("選択をやめる", () => selOff()).dataset.a = "seloff";
+        add("音声の有無：切替", () => edAct("n")).dataset.a = "n"; add("ツリー作成", () => blkGo("tree")).dataset.a = "tree";
+        Object.keys(FC).forEach(k => { const fb = add("▢ " + FC[k][0], () => edAct("f:" + k)); fb.dataset.a = "f:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
+        add("選択をやめる", () => selOff()).dataset.a = "seloff";
       }
     } else (BT[blkLevel] || []).forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
   }
-  if (blkLevel === "text"){ const l = el("span", "lab"); l.textContent = "保存・取り消し（Enter で確定。Ctrl+Z／Ctrl+Y で取り消し・やり直し）"; body.append(l); }
   add("この文の変更を捨てる", () => edAct("cancel")).dataset.a = "cancel";
 }
 let prU = null;
@@ -1414,10 +1397,10 @@ function msPlan(){
   return out;
 }
 function msDraw(body, ttl, add){
-  const n = msel.length, P = msPlan(); ttl.textContent = n ? "☑ " + n + " 個のブロックを選んでいます（橙の枠）。できる操作だけ押せます。" : "☑ ブロックを選ぶ：PCは Shift＋クリックで範囲、Ctrl＋クリックで追加。もう一度クリックで外れます。";
+  const n = msel.length, P = msPlan(); ttl.textContent = n ? "☑ " + n + " 個選択" : "☑ ブロックを選ぶ";
   const dis = k => !!P[k], go = (k, t, f, cls) => add(t, f, cls || "", dis(k)).dataset.a = "ms:" + k, H = t => { const l = el("span", "lab"); l.textContent = t; body.append(l); };
-  H("まとめる（枠・統合・関係線・対応づけ）"); go("frame", "枠で囲う（選んだ行をまとめて1つの枠に）", () => msGo("frame"), "go"); go("merge", "1つのブロックに統合", () => msGo("merge")); go("link", "関係線でつなぐ（左の線で繋ぐ）", () => msGo("link"));
-  go("pair", "対応づけ（組にして一緒に光らせる／もう一度で外す）", () => msGo("pair")); H("音声・削除"); go("aud", "音声の有無の切替（選んだブロック全部）", () => msGo("aud")); go("del", "選んだブロックを削除", () => msGo("del"), "dng");
+  H("まとめる"); go("frame", "枠で囲う", () => msGo("frame"), "go"); go("merge", "1つのブロックに統合", () => msGo("merge")); go("link", "関係線でつなぐ", () => msGo("link"));
+  go("pair", "対応づけ", () => msGo("pair")); H("音声・削除"); go("aud", "音声の有無の切替", () => msGo("aud")); go("del", "選んだブロックを削除", () => msGo("del"), "dng");
   const why = ["merge", "link", "pair"].filter(k => P[k] && n).map(k => ({ merge: "統合", link: "関係線", pair: "対応づけ" })[k] + "：" + P[k]); if (why.length){ const d = el("div", "small"); d.textContent = "灰色の理由： " + why.join(" ／ "); body.append(d); }
   H("選択"); if (n === 1) add("このブロックだけ、文を直す・分割・追加する", () => { const u = msel[0]; msel = []; msAnchor = null; const was = msMode; msMode = false; $("blkMs").setAttribute("aria-pressed", "false"); board.classList.remove("msm"); msPaint(); blkMenu(u); }, "").dataset.a = "ms:one";
   if (n) add("選びなおす（選択だけやめる）", () => { msel = []; msAnchor = null; msAfter(); }).dataset.a = "ms:clear";
@@ -2436,44 +2419,43 @@ function ctxCats(u){
   };
   const LI = lsInfo(u), why = LI ? lsWhy(LI) : [], relItems = [];
   if (LI){
-    [["down", "① 下のブロックと繋ぐ（逆L字）", !LI.canDown, "①"], ["up", "② 上のブロックと繋ぐ（L字）", !LI.canUp, "②"], ["none", "④ 矢印に変える（左の線をなくして、ふつうの直列に戻す）", !LI.canNone, "④"], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !LI.canMid, "⑤"], ["par", "⑥ 下のブロックと横に並べる（┬の形）", !LI.canPar, "⑥"]].forEach(([a, t, dis, cn]) => {
+    [["down", "① 下のブロックと繋ぐ（逆L字）", !LI.canDown, "①"], ["up", "② 上のブロックと繋ぐ（L字）", !LI.canUp, "②"], ["none", "④ 矢印に変える", !LI.canNone, "④"], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !LI.canMid, "⑤"], ["par", "⑥ 下のブロックと横に並べる（┬の形）", !LI.canPar, "⑥"]].forEach(([a, t, dis, cn]) => {
       const w = dis ? (why.find(x => x.charAt(0) === cn) || "").replace(/^.は、/, "") : "";
       relItems.push([t + (dis ? "　（いまはできません：" + w + "）" : ""), act(() => lsOp(a, "0")), "", "ls:" + a, dis]); });
-    if (LI.hasLo) relItems.push(["線の下から出る矢印だけ消す（左の線は残す）", act(() => lsOp("loOff", "0")), "", "ls:loOff"]);
+    if (LI.hasLo) relItems.push(["線の下から出る矢印を消す", act(() => lsOp("loOff", "0")), "", "ls:loOff"]);
   }
   /* g202611281525 (3): 線の横の文字は、このメニューの中に文字を打つ欄を出して直す（上の矢印の文字 row.via／左の線でつながったブロックの間の文字 row.jl） */
   const lnFields = [], ri1 = R.sec ? R.sec.rows.indexOf(R.row) : -1, bi1 = R.row ? R.row.b.indexOf(R.b) : -1;
-  if (ri1 > 0) lnFields.push({ id: "ctxVia", lab: "この線の横の文字（上の矢印の文字。例：そこで）", val: R.row.via || "", ph: "矢印の文字（空で消す）", quick: ["そこで", "したがって", "しかし"],
+  if (ri1 > 0) lnFields.push({ id: "ctxVia", lab: "上の矢印の文字", val: R.row.via || "", ph: "矢印の文字（空で消す）", quick: ["そこで", "したがって", "しかし"],
     save: v => { pre(); lnOp(x => { if (v) x.row.via = v; else delete x.row.via; }, v ? "矢印の文字を入れました。" : "矢印の文字を消しました。", "0"); } });
-  if (R.row && R.row.b.length > 1 && bi1 >= 0 && bi1 < R.row.b.length - 1) lnFields.push({ id: "ctxJl", lab: "このブロックと次のブロックをつなぐ線の横の文字", val: (R.row.jl || [])[bi1] || "", ph: "線の文字（空で消す）", quick: ["又は", "かつ", "そして"],
+  if (R.row && R.row.b.length > 1 && bi1 >= 0 && bi1 < R.row.b.length - 1) lnFields.push({ id: "ctxJl", lab: "次のブロックとの間の線の文字", val: (R.row.jl || [])[bi1] || "", ph: "線の文字（空で消す）", quick: ["又は", "かつ", "そして"],
     save: v => { pre(); lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。", "0"); } });
-  if (!lnFields.length) relItems.push(["線の横の文字は、上に矢印のあるブロックか、左の線でつながったブロックに付けられます（先に線をつないでください）", () => {}, "", "ls:wordno", true]);
   const cats = [
-    { k: "blk", t: "ブロック（追加・連結・縁・削除）", items: blkItems },
-    { k: "str", t: "構造（枠・対応づけ・関係線）", items: [
-      ["枠でまとめる（始まりと終わりの行を選ぶ）", act(() => blkGo("frame")), ""],
-      ["対応づけ（一緒に光らせる）", act(() => blkGo("pair")), ""] ] },
-    { k: "mk", t: "バッジ（左の印⊕⊖▲・番号①②③・原則/例外）", items: [] },
+    { k: "blk", t: "ブロック", items: blkItems },
+    { k: "str", t: "構造", items: [
+      ["枠でまとめる", act(() => blkGo("frame")), ""],
+      ["対応づけ", act(() => blkGo("pair")), ""] ] },
+    { k: "mk", t: "バッジ", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
-    { k: "rel", hid: true, up: "str", t: "関係線（線の形・線の横の文字）", items: relItems, fields: lnFields }
+    { k: "rel", hid: true, up: "str", t: "関係線", items: relItems, fields: lnFields }
   ];
-  cats.push({ k: "fadd", hid: true, up: "blk", t: "ブロック ＞ 追加", items: [], note: "並列（横に並べる）のとき、下＝右隣、上＝左隣に足します。", form: { ok: v => act2("addx:" + v.pos + ":" + v.edge + ":" + v.arr)(), groups: [
+  cats.push({ k: "fadd", hid: true, up: "blk", t: "ブロック ＞ 追加", items: [], form: { ok: v => act2("addx:" + v.pos + ":" + v.edge + ":" + v.arr)(), groups: [
       { k: "pos", lab: "どこに足す？", def: "dn", opts: [["dn", "下"], ["up", "上"]] },
       { k: "edge", lab: "縁", def: "b", opts: [["b", "縁あり"], ["n", "縁なし"]] },
-      { k: "arr", lab: "並べ方", def: "s", opts: [["s", "直列（縦に並べる）"], ["p", "並列（横に並べる）"]] } ] } });
-  cats.push({ k: "flink", hid: true, up: "blk", t: "ブロック ＞ 連結", items: [], note: "「ト字」「左の線をはずす」は、上下の向きに関係なく働きます。", form: { ok: v => linkRun(v), groups: [
+      { k: "arr", lab: "並べ方", def: "s", opts: [["s", "直列"], ["p", "並列"]] } ] } });
+  cats.push({ k: "flink", hid: true, up: "blk", t: "ブロック ＞ 連結", items: [], form: { ok: v => linkRun(v), groups: [
       { k: "pos", lab: "どちらと？", def: "dn", opts: [["dn", "下のブロック"], ["up", "上のブロック"]] },
-      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列（1つのブロックにつなぐ）"], ["p", "並列（横に並べる）"], ["l", "左の線でつなぐ（L字）"], ["m", "上下の両方と（ト字）"], ["x", "左の線をはずす（ふつうの矢印）"], ["h1", "区切る：横線だけ"], ["h", "区切る：新しい帰結"], ["h2", "区切る：小帰結"]] } ] } });
+      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列"], ["p", "並列"], ["l", "左の線でつなぐ（L字）"], ["m", "上下の両方と（ト字）"], ["x", "左の線をはずす"], ["h1", "区切る：横線だけ"], ["h", "区切る：新しい帰結"], ["h2", "区切る：小帰結"]] } ] } });
   const mk = cats.find(c => c.k === "mk").items;
   [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].forEach(([k, t]) => mk.push([(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]));
   if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
-  mk.push([(R.b.bd ? "✔ " : "") + "原則・例外のバッジ（R・E・RE・RRE・RRRE）  ›", () => {}, "", "cat:bd", false, "bd"]);
+  mk.push([(R.b.bd ? "✔ " : "") + "原則・例外のバッジ  ›", () => {}, "", "cat:bd", false, "bd"]);
   cats.push({ k: "bd", hid: true, up: "mk", t: "左の印・番号 ＞ 原則・例外のバッジ", items: Object.keys(BD).map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]).concat(R.b.bd ? [["バッジを外す", act(() => bdSet(u, "")), "dng", "bd:rm"]] : []) });
-  if (R.row && R.row.sg) mk.push(["このまとまりの左の線と矢印を消す（枠と印は残ります）", act(() => sgRemove(u)), "dng", "sg:rm"]);
+  if (R.row && R.row.sg) mk.push(["このまとまりの左の線と矢印を消す", act(() => sgRemove(u)), "dng", "sg:rm"]);
   /* 番号（g202611281525 (2)）: ブロックの左の印の位置、または枠のラベル */
   const numItems = (st, cur, fn) => { const o = [["次の番号（自動：" + NUM_ST[st][1](numNext(st)) + "）", act(() => fn(numNext(st))), "", "num:" + st + ":auto"]]; for (let n = 1; n <= 12; n++){ const nn = n; o.push([(cur && cur.s === st && cur.n === n ? "✔ " : "") + NUM_ST[st][1](n) + "（" + n + "番目）", act(() => fn(nn)), "", "num:" + st + ":" + n]); } return o; };
   const stKeys = Object.keys(NUM_ST), curN = /^n:/.test(cmk || "") ? numParse(cmk) : null;
-  mk.push(["番号を付ける（①②③・(i)(ii)(iii)・(ア)(イ)(ウ) など）  ›", () => {}, "", "cat:num", false, "num"]);
+  mk.push(["番号を付ける  ›", () => {}, "", "cat:num", false, "num"]);
   cats.push({ k: "num", hid: true, up: "mk", t: "左の印・番号 ＞ 番号の形", items: stKeys.map(st => [NUM_ST[st][0] + "  ›", () => {}, "", "cat:numS:" + st, false, "numS:" + st]) });
   stKeys.forEach(st => cats.push({ k: "numS:" + st, hid: true, up: "num", t: "番号の形 " + NUM_ST[st][0] + " ＞ 何番目か", items: numItems(st, curN, n => mkSet(u, "n:" + st + ":" + n)) }));
   const fpC = (S.cv[card().id] || {}).fp || {};
@@ -2483,7 +2465,7 @@ function ctxCats(u){
     if (cur) items.push(["この枠の番号を外す", act(() => frProp(id, o => { delete o.n; })), "dng", "fnum:rm"]);
     const fo = fpC[id] || {};
     Object.keys(SY).forEach(k => items.push([(fo.sy === k ? "✔ " : "") + "枠の横に「" + SY[k] + "」の記号を付ける", act(() => frProp(id, o => { o.sy = k; })), "", "fsy:" + k]));
-    items.push([fo.ct ? "枠の名前を、左寄せに戻す" : "枠の名前を、中央揃えにする（見出し用ブロックの節約）", act(() => frProp(id, o => { if (o.ct) delete o.ct; else o.ct = 1; })), "", "fct"]);
+    items.push([fo.ct ? "枠の名前を、左寄せに戻す" : "枠の名前を中央揃えにする", act(() => frProp(id, o => { if (o.ct) delete o.ct; else o.ct = 1; })), "", "fct"]);
     if (fo.sy) items.push(["この枠の記号を外す", act(() => frProp(id, o => { delete o.sy; })), "dng", "fsy:rm"]);
     Object.keys(BD).forEach(k => items.push([(fo.bd === k ? "✔ " : "") + "枠にバッジ「" + BD[k][0] + "」（" + BD[k][1] + "）を付ける", act(() => frProp(id, o => { o.bd = k; })), "", "fbd:" + k]));
     if (fo.bd) items.push(["この枠のバッジを外す", act(() => frProp(id, o => { delete o.bd; })), "dng", "fbd:rm"]);
@@ -2498,7 +2480,7 @@ function ctxDraw(catK){
   ctxEl.innerHTML = ""; const add = (t, f, k, a) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (k) b.className = k; if (a) b.dataset.a = a; b.onclick = e => { e.stopPropagation(); f(); }; ctxEl.append(b); return b; };
   const h = document.createElement("div"); h.className = "ch"; const pt = board.querySelector('.pt[data-u="' + u + '"],.pt[data-vu="' + u + '"]'); const sm = pt ? pt.textContent.replace(/\s+/g, "").slice(0, 14) : "";
   const cat = cats.find(c => c.k === catK);
-  h.textContent = "ブロック「" + sm + (sm.length >= 14 ? "…" : "") + "」" + (cat ? " ＞ " + cat.t : "：分類を選んでください"); ctxEl.append(h);
+  h.textContent = "ブロック「" + sm + (sm.length >= 14 ? "…" : "") + "」" + (cat ? " ＞ " + cat.t : ""); ctxEl.append(h);
   if (!cat){ cats.filter(c => !c.hid).forEach(c => add(c.t + "  ›", () => ctxDraw(c.k), "", "cat:" + c.k)); add("閉じる", ctxClose, "bk", "ctx:close"); }
   else { (cat.fields || []).forEach(F => { const l = document.createElement("div"); l.className = "ch"; l.textContent = F.lab; ctxEl.append(l);
       const w = document.createElement("div"); w.className = "lnrow"; const i = document.createElement("input"); i.type = "text"; i.id = F.id; i.maxLength = 12; i.value = F.val; i.placeholder = F.ph; i.setAttribute("aria-label", F.ph);
@@ -2984,7 +2966,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612041713";
+const VER = "版 202612042208";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3170,7 +3152,7 @@ function renderTree(){
     q("addsib").textContent = sel.parent ? "＋並列の要件" : "＋別の効果";
   }
   const sd = t && t.sent; $("treeSent").textContent = !nodes.length ? "" : sd ? "最後にDBへ送ったのは " + new Date(sd.at).toTimeString().slice(0, 5) + "（" + (sd.sig === treeSig(t) ? "その後の変更なし" : "その後に変更あり：もう一度送ってください") + "）" : "このカードは、まだDBに送っていません。";
-  { const h = tHist[c.id], bu = box.querySelector('[data-op="undo"]'), br = box.querySelector('[data-op="redo"]'); if (bu) bu.disabled = !(h && h.u.length); if (br) br.disabled = !(h && h.r.length); $("treeKeys").hidden = !sel; }
+  { const h = tHist[c.id], bu = box.querySelector('[data-op="undo"]'), br = box.querySelector('[data-op="redo"]'); if (bu) bu.disabled = !(h && h.u.length); if (br) br.disabled = !(h && h.r.length); }
   selShowUpdate();
   if (treeFlash){ const f = list.querySelector(".r.flash"); if (f) f.scrollIntoView({ block: "nearest" }); treeFlash = 0; }
 }
@@ -3629,7 +3611,7 @@ function kEditor(c, e){
   const row = el("div", "act"); const sv = el("button", "grad"); sv.textContent = "保存"; sv.onclick = () => kSaveEdit(c, e, f);
   const cn = el("button", "grad"); cn.textContent = "やめる"; cn.onclick = () => { kEd = null; renderKian(); };
   const rs = el("button", "grad"); rs.textContent = "CSVの内容に戻す"; rs.onclick = () => { if (confirm("この項目の直しを全部消して、取り込んだCSVの内容に戻します。よろしいですか？")) kResetEdit(c, e); };
-  w.insertBefore(kColBar(w), w.firstChild);   row.append(sv, cn, rs); w.append(row); const n = el("div", "small"); n.textContent = "直した項目は、CSVを取り込み直しても上書きされません(直していない項目だけ新しいCSVの内容になります)。"; w.append(n); return w;
+  w.insertBefore(kColBar(w), w.firstChild);   row.append(sv, cn, rs); w.append(row); return w;
 }
 /* 自分で足した補足の項目: S.kx[カードid] = [{ id, n:名前, t:文章 }]。CSVとは関係なく残り、CSVを取り込み直しても消えない。同期あり(kind kx。カード1枚ごとに、新しい方の全体を採用) */
 let kxEd = null;
@@ -3854,7 +3836,7 @@ function lrRender(){
   box.innerHTML = ""; box.hidden = !L.length; if (!L.length) return;
   const clip = t => t.length > 26 ? t.slice(0, 26) + "…" : t;
   const h = el("h3"); h.textContent = "🔖 後で確認（紫のハイライトのある文字：" + L.length + "枚のカード）"; box.append(h);
-  const hint = el("div", "small"); hint.textContent = "押すと、そのカードへ移って、該当の文字を見せます。確認が済んだら、その文字を選んで「ハイライト：なし」にすると、この一覧から消えます。"; box.append(hint);
+  
   L.slice(0, 100).forEach(it => { const b = el("button", "lrb"); b.type = "button"; b.dataset.id = it.id;
     b.textContent = "▶ " + it.title + " ＞ 「" + clip(it.items[0]) + "」" + (it.items.length > 1 ? "　ほか" + (it.items.length - 1) + "か所" : ""); b.onclick = () => lrGo(it); box.append(b); });
   if (L.length > 100){ const m = el("div", "small"); m.textContent = "ほか " + (L.length - 100) + " 枚（先頭の100枚だけ表示）"; box.append(m); }
