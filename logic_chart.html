@@ -1271,6 +1271,7 @@ function blkDraw(){
     const nm = el("input"); nm.type = "text"; nm.id = "frName"; nm.maxLength = 30; nm.placeholder = "枠の名前（空でもよい）"; nm.setAttribute("aria-label", "枠の名前"); nm.value = I.label; body.before(nm);
     { const fpv = ((S.cv[card().id] || {}).fp || {})[frSelId] || {}; H("枠の色・枠の中の矢印");
       Object.keys(FC).forEach(k => { const fb = add((fpv.c === k ? "✔ " : "") + "枠の色：" + FC[k][0], () => frProp(frSelId, o => { o.c = k; })); fb.dataset.a = "fc:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
+      { const nb = add((fpv.c === "n" ? "✔ " : "") + "枠の色：色なし（細い灰色の線だけ）", () => frProp(frSelId, o => { if (o.c === "n") delete o.c; else o.c = "n"; })); nb.dataset.a = "fc:n"; nb.style.borderLeft = "6px solid #8a949c"; }      /* g202612041428 (7-b): 色なし。枠は塗りつぶさないので、細い線にする */
       if (fpv.c) add("枠の色を、ふつうの色にもどす", () => frProp(frSelId, o => { delete o.c; })).dataset.a = "fc:";
       add(fpv.h ? "枠の中の矢印を戻す" : "枠の中の矢印を消す", () => frProp(frSelId, o => { if (o.h) delete o.h; else o.h = 1; })).dataset.a = "fh"; }
     H("番号（①②③・(i)・(ア) など）"); add(((((S.cv[card().id] || {}).fp || {})[frSelId] || {}).n ? "✔ 番号：" + numLabel(((S.cv[card().id] || {}).fp || {})[frSelId].n) + "（直す・外す）" : "番号を付ける"), () => frNumOpen(frSelId)).dataset.a = "fn:open";
@@ -1644,6 +1645,7 @@ function drawFrames(){
     d.dataset.f = f.id; if (f.auto){ d.classList.add("auto"); d.dataset.auto = "1"; board.append(d); return; } if (blkLevel === "fsel" && frSelId === f.id) d.classList.add("sel");
     let fcol = fpAll[f.id] && FC[fpAll[f.id].c] ? FC[fpAll[f.id].c][1] : "";
     if (!fcol) fcol = frAutoCol(f);             /* g202611302119 (d): 色を選んでいない枠は、中に入っているブロックの文字色に合わせる（色つきの文字が無ければ、これまでの階層の色） */
+    if (fpAll[f.id] && fpAll[f.id].c === "n"){ fcol = "#8a949c"; d.style.borderWidth = "1px"; }
     if (fcol) d.style.borderColor = fcol;
     { const fb = bdBadge(f.bd, "frb"); if (fb) d.append(fb); }
     { const tb = el("span", "frl" + (f.lab ? "" : " tab"), f.lab || "枠"); tb.dataset.f = f.id; if (fcol) tb.style.color = fcol; if (fpAll[f.id] && fpAll[f.id].ct) tb.classList.add("ctr"); tb.oncontextmenu = e => { if (!txMode) return; e.preventDefault(); e.stopPropagation(); lpx = e.clientX; lpy = e.clientY; frNumOpen(f.id); };   /* ④-2(b): 枠の札を右クリック/長押し=枠のメニュー */
@@ -2893,7 +2895,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612041443";
+const VER = "版 202612041444";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
