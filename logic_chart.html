@@ -133,7 +133,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .row.ladder>.blk::after{content:"";position:absolute;left:-17px;width:2px;top:-4px;bottom:-4px;background:var(--trace)}
 .row.ladder>.blk:first-of-type::after{top:-6px}
 .row.ladder>.blk:last-child::after{bottom:auto;height:24px}
-.blk.nb{background:transparent;border-color:transparent;box-shadow:none}.board.txm .blk.nb{border:1px dashed rgba(180,190,200,.35)}.frm .frl.ctr{left:50%;transform:translateX(-50%)}.blk.hasbd{position:relative}.bdg,.frb{position:absolute;right:10px;top:-11px;z-index:3;font-size:12.5px;font-weight:800;letter-spacing:.03em;padding:0 9px;line-height:21px;border-radius:11px;color:#10151a;pointer-events:none;box-shadow:0 0 0 2px var(--board,#1c2128);white-space:nowrap}.frb{right:14px}
+.blk.nb{background:transparent;border-color:transparent;box-shadow:none}.board.txm .blk.nb{border:1px dashed rgba(180,190,200,.35)}.frm .frl.ctr{left:50%;transform:translateX(-50%)}.blk.hasbd{position:relative}.bdg,.frb{position:absolute;right:10px;top:-11px;z-index:3;font-size:12.5px;font-weight:800;letter-spacing:.03em;padding:0 9px;line-height:21px;border-radius:11px;color:#10151a;pointer-events:none;box-shadow:0 0 0 2px var(--board,#1c2128);white-space:nowrap}.frb{right:14px}.blk.hasnt{margin-top:16px}.blk.hasnt>.edtag{top:auto;bottom:-11px}.blk.hasnt{position:relative}.ntg{position:absolute;left:50%;transform:translateX(-50%);top:-11px;background:var(--board);color:#7fd0c8;font-size:11.5px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;z-index:6;pointer-events:none}.row.par>.blk.hasnt>.ntg,.row.branch>.blk.hasnt>.ntg{left:28%}.bdg.c1,.frb.c1{padding:0;width:22px;text-align:center;border-radius:50%}
 .blk.hasmk,.blk.hasbd{position:relative;margin-left:var(--gut,34px)}.row.one>.blk.hasmk,.row.one>.blk.hasbd{width:calc(100% - var(--gut,34px))}.blk>.mkg{left:auto;right:calc(100% + 4px)}.blk>.bdg{right:calc(100% + 4px);top:50%;transform:translateY(-50%)}.mkg.mkn{left:auto;right:calc(100% + 4px);white-space:nowrap;color:#e8c64a;font-size:17px;font-weight:700}.mkg{position:absolute;left:-31px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;font-weight:700;pointer-events:none}.mkp{color:#7fd0c8}.mkm{color:#f08a6b}.mkt{color:#ffd54a}.wire.wih{visibility:hidden}.blk.pairlit,.blk.pairon{outline:2px solid #ffd54a;outline-offset:2px;box-shadow:0 0 12px 3px rgba(255,213,74,.65);transition:box-shadow .15s}
 .blk[data-pr]{position:relative}
 .board.editing .blk[data-pr] .pt:first-child::after,.board.txm .blk[data-pr] .pt:first-child::after{content:" 🔗";font-size:11px;color:#ffd54a}
@@ -823,9 +823,10 @@ function mergeStudy(st){
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const MKS = { "+": ["⊕", "mkp"], "p": ["⊕", "mkp"], "⊕": ["⊕", "mkp"], "-": ["⊖", "mkm"], "m": ["⊖", "mkm"], "⊖": ["⊖", "mkm"], "▲": ["▲", "mkt"], "t": ["▲", "mkt"] };
 /* g202611302119 (b)(c): 原則・例外バッジ。ブロックは b.bd、枠は cv.fp[枠のid].bd に "R"|"E"|"RE"|"RRE"|"RRRE"。枠の横の図形記号は cv.fp[枠のid].sy に "+"|"-"|"▲"（枠の左上のラベルに、番号と同じ位置で出る）。どちらも図の直し(S.cv)に入るので同期・取り消しに乗る。知らない値は無視 */
-const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"] };
+const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"], GU: ["具", "具体化", "#8fd36b"], GN: ["限", "限定", "#e86a92"] };
+const BD_RE = ["R", "E", "RE", "RRE", "RRRE"], BD_GL = ["GU", "GN"];   /* g202612051752: 具体化(具)・限定(限)も b.bd / cv.fp[枠].bd に入る(原則・例外と同じ欄。1つだけ) */
 const SY = { "+": "＋", "-": "－", "▲": "▲" };
-function bdBadge(k, cls){ const b = BD[k]; if (!b) return null; const e = el("span", cls, b[0]); e.title = b[1]; e.style.background = b[2]; e.setAttribute("aria-label", b[1]); return e; }
+function bdBadge(k, cls){ const b = BD[k]; if (!b) return null; const e = el("span", cls + (b[0].length === 1 ? " c1" : ""), b[0]); e.title = b[1]; e.style.background = b[2]; e.setAttribute("aria-label", b[1]); return e; }
 function bdSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; if (k) R.b.bd = k; else delete R.b.bd; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = k ? "✔ バッジ（" + BD[k][1] + "）をつけました。" : "✔ バッジを外しました。"; }
 /* g202611281525 (2): 番号（①②③・(i)(ii)(iii)・(ア)(イ)(ウ)・(1)(2)(3)・1. 2. 3.）。ブロックは b.mk = "n:形:番号"（例 n:c:3）、枠は cv.fp[枠のid].n = "形:番号"（例 k:2）。⊕⊖▲と同じ左の空きに出る（枠は左上のラベルに出る） */
 const KATA = "アイウエオカキクケコサシスセソタチツテト".split("");
@@ -840,6 +841,8 @@ const NUM_ST = {
 function numParse(v){ const m = /^(?:n:)?([crkpd]):(\d{1,3})$/.exec(String(v || "")); return m ? { s: m[1], n: +m[2] } : null; }
 function numLabel(v){ const o = numParse(v); return o ? NUM_ST[o.s][1](o.n) : ""; }
 function numNext(st){ let m = 0; const c = ecard(); flatRows(c.sections).forEach(r => { r.b.forEach(b => { const o = /^n:/.test(b.mk || "") ? numParse(b.mk) : null; if (o && o.s === st) m = Math.max(m, o.n); }); }); const fp = (S.cv[c.id] || {}).fp || {}; Object.keys(fp).forEach(id => { const o = numParse(fp[id].n); if (o && o.s === st) m = Math.max(m, o.n); }); return m + 1; }
+function ntSet(u, v){ ensureCv(); const R = refs[u]; if (!R) return; v = String(v || "").trim().slice(0, 30); if (v) R.b.nt = v; else delete R.b.nt; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = v ? "✔ 名札をつけました。" : "✔ 名札を消しました。"; }
+function badgeOff(u){ ensureCv(); const R = refs[u]; if (!R) return; delete R.b.mk; delete R.b.bd; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ バッジを外しました。"; }
 function mkSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; if (k) R.b.mk = k; else delete R.b.mk; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = k ? "✔ 左の印をつけました。" : "✔ 左の印を外しました。"; }
 function makeBlock(b){
   const d = el("div", "blk t-" + (b.t || "yk") + (b.out ? " out" : "")); d._b = b; if (b.pr) d.dataset.pr = b.pr; if (b.bc) d.dataset.bc = b.bc;
@@ -873,6 +876,7 @@ function makeBlock(b){
   if (b.to){ const t = el("span", "to"); t.textContent = "→ " + b.to; d.append(t); }
   { const mg = MKS[b.mk]; if (mg){ d.classList.add("hasmk"); const g = el("span", "mkg " + mg[1], mg[0]); g.setAttribute("aria-hidden", "true"); d.append(g); }
     else { const nl = /^n:/.test(b.mk || "") ? numLabel(b.mk) : ""; if (nl){ d.classList.add("hasmk"); const g = el("span", "mkg mkn", nl); g.style.fontSize = nl.length <= 3 ? "17px" : nl.length === 4 ? "13px" : "11px"; g.setAttribute("aria-hidden", "true"); d.append(g); } } }   /* 左の空きの印（⊕プラス面・⊖マイナス面・▲批判）。b.mk に入る。知らない値は無視 */
+  if (b.nt){ d.classList.add("hasnt"); const nt = el("span", "ntg", b.nt); nt.title = b.nt; nt.setAttribute("aria-label", "名札：" + b.nt); d.append(nt); }   /* g202612051757: 名札（ブロックの上辺の中央） */
   if (b.nb) d.classList.add("nb");        /* g202611302119 (d): 縁なしブロック（枠線も背景もない。文字だけのブロック）。b.nb=1 */
   { const bg = bdBadge(b.bd, "bdg"); if (bg){ d.classList.add("hasbd"); d.append(bg); const gw = 24 + 10 * BD[b.bd][0].length; if (gw > 34) d.style.setProperty("--gut", gw + "px"); } }   /* g202612050948 ①: 原則・例外バッジは、左の印(⊕⊖▲)と同じく、ブロックの外側の左に置く（右上には何も残さない）。バッジの字数ぶん左の余白を広げる */
   return d;
@@ -1306,18 +1310,23 @@ function blkDraw(){
     const nm = el("input"); nm.type = "text"; nm.id = "frName"; nm.maxLength = 30; nm.placeholder = "枠の名前"; nm.setAttribute("aria-label", "枠の名前"); nm.value = I.label; body.before(nm);
     nm.onkeydown = e => { if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); e.stopPropagation(); if (nm.value.trim() !== I.label) frRename(frSelId, nm.value.trim()); } else if (e.key === "Escape"){ if (nm.value.trim() !== I.label) frRename(frSelId, nm.value.trim()); } };
     nm.onchange = () => { if (nm.value.trim() !== I.label) frRename(frSelId, nm.value.trim()); };
-    { const fpv = (fpOf(card().id) || {})[frSelId] || {}; H("枠の色・枠の中の矢印");
+    { const fpv = (fpOf(card().id) || {})[frSelId] || {}; H("枠の色");
       Object.keys(FC).forEach(k => { const fb = add((fpv.c === k ? "✔ " : "") + "枠の色：" + FC[k][0], () => frProp(frSelId, o => { o.c = k; })); fb.dataset.a = "fc:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
       { const nb = add((fpv.c === "n" ? "✔ " : "") + "枠の色：色なし", () => frProp(frSelId, o => { if (o.c === "n") delete o.c; else o.c = "n"; })); nb.dataset.a = "fc:n"; nb.style.borderLeft = "6px solid #8a949c"; }      /* g202612041428 (7-b): 色なし。枠は塗りつぶさないので、細い線にする */
       if (fpv.c) add("枠の色を、ふつうの色にもどす", () => frProp(frSelId, o => { delete o.c; })).dataset.a = "fc:";
+      H("枠の中の矢印");
       add(fpv.h ? "枠の中の矢印を戻す" : "枠の中の矢印を消す", () => frProp(frSelId, o => { if (o.h) delete o.h; else o.h = 1; })).dataset.a = "fh"; }
     H("バッジ"); { const fo = (fpOf(card().id) || {})[frSelId] || {};
-      add(fo.n ? "✔ 番号：" + numLabel(fo.n) : "番号を付ける", () => frNumOpen(frSelId)).dataset.a = "fn:open";
-      Object.keys(SY).forEach(k => { const b = add((fo.sy === k ? "✔ " : "") + SY[k] + (k === "+" ? " プラス面" : k === "-" ? " マイナス面" : " 批判"), () => frProp(frSelId, o => { if (o.sy === k) delete o.sy; else o.sy = k; })); b.dataset.a = "fsy:" + k; });
-      Object.keys(BD).forEach(k => { const b = add((fo.bd === k ? "✔ " : "") + BD[k][0] + " " + BD[k][1], () => frProp(frSelId, o => { if (o.bd === k) delete o.bd; else o.bd = k; })); b.dataset.a = "fbd:" + k; b.style.borderLeft = "6px solid " + BD[k][2]; });
-      add((fo.ct ? "✔ " : "") + "名前を中央揃え", () => frProp(frSelId, o => { if (o.ct) delete o.ct; else o.ct = 1; })).dataset.a = "fct";
-      add((fo.pr ? "✔ " : "") + "対応づけ", () => frPairStart(frSelId)).dataset.a = "fpr"; }
-    add("枠で囲う範囲を変更", () => frChange(frSelId), "go"); add("この枠を削除", () => { if (confirm("この枠を削除します（中のブロックはそのまま残ります）。よろしいですか？")) frDelete(frSelId); }, "dng"); return; }
+      const grp = (k, t, on, fill) => { const b = add((on ? "✔ " : "") + t + (frBgO === k ? "  ▾" : "  ›"), () => { frBgO = frBgO === k ? "" : k; blkDraw(); }); b.dataset.a = "fbg:" + k; if (frBgO === k) fill(); return b; };
+      const bdb = k => { const b = add((fo.bd === k ? "✔ " : "") + BD[k][0] + " " + BD[k][1], () => frProp(frSelId, o => { if (o.bd === k) delete o.bd; else o.bd = k; })); b.dataset.a = "fbd:" + k; b.style.borderLeft = "6px solid " + BD[k][2]; };
+      grp("re", "R・E…", BD_RE.includes(fo.bd), () => BD_RE.forEach(bdb));
+      add((fo.n ? "✔ " : "") + (fo.n ? "1.2.3…：" + numLabel(fo.n) : "1.2.3…  ›"), () => frNumOpen(frSelId)).dataset.a = "fn:open";
+      grp("sy", "＋－▲", !!fo.sy, () => Object.keys(SY).forEach(k => { const b = add((fo.sy === k ? "✔ " : "") + SY[k] + (k === "+" ? " プラス面" : k === "-" ? " マイナス面" : " 批判"), () => frProp(frSelId, o => { if (o.sy === k) delete o.sy; else o.sy = k; })); b.dataset.a = "fsy:" + k; }));
+      grp("gl", "具体化・限定", BD_GL.includes(fo.bd), () => BD_GL.forEach(bdb));
+      if (fo.n || fo.sy || fo.bd) add("バッジを外す", () => frProp(frSelId, o => { delete o.n; delete o.sy; delete o.bd; }), "dng").dataset.a = "fbadge:rm";
+      H("名前"); add((fo.ct ? "✔ " : "") + "名前を中央揃え", () => frProp(frSelId, o => { if (o.ct) delete o.ct; else o.ct = 1; })).dataset.a = "fct";
+      H("その他"); add((fo.pr ? "✔ " : "") + "対応づけ", () => frPairStart(frSelId)).dataset.a = "fpr"; }
+    H(""); add("枠で囲う範囲を変更", () => frChange(frSelId), "go"); add("この枠を削除", () => { if (confirm("この枠を削除します（中のブロックはそのまま残ります）。よろしいですか？")) frDelete(frSelId); }, "dng"); return; }
   if (blkLevel === "lside"){
     const I = lsInfo(blkU); if (!I){ blkGo("0"); return; }
     ttl.textContent = "関係線";
@@ -1700,7 +1709,8 @@ function drgStart(ev, group, handle){
   document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
 }
 let frSelId = null, frChg = null;
-function frSelect(id){ if (edEl && !commit()) return; frSelId = id; fpGid = ((fpOf(card().id) || {})[id] || {}).pr || ""; frChg = null; blkLevel = "fsel"; dbMode = false; board.classList.remove("dbm"); board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); blkDraw(); drawFrames(); }
+let frBgO = "";
+function frSelect(id){ if (edEl && !commit()) return; frBgO = ""; frSelId = id; fpGid = ((fpOf(card().id) || {})[id] || {}).pr || ""; frChg = null; blkLevel = "fsel"; dbMode = false; board.classList.remove("dbm"); board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); blkDraw(); drawFrames(); }
 function frInfo(id){ const all = flatRows(ecard().sections), idx = []; all.forEach((r, i) => { if ((r.fr || []).includes(id)) idx.push(i); }); let label = ""; all.forEach(r => { if (r.fl && r.fl[id]) label = r.fl[id]; }); return { all, idx, label }; }
 function frUOf(row){ for (let u = 1; u < refs.length; u++){ if (refs[u] && refs[u].row === row) return u; } for (const k of Object.keys(refs)){ if (refs[k] && refs[k].row === row) return +k; } return null; }
 function frChange(id){ const I = frInfo(id); if (!I.idx.length) return; const u1 = frUOf(I.all[I.idx[0]]), u2 = frUOf(I.all[I.idx[I.idx.length - 1]]); if (u1 == null || u2 == null) return;
@@ -2590,12 +2600,13 @@ function ctxCats(u){
     { k: "blk", t: "ブロック", items: blkItems },
     { k: "str", t: "構造", items: [
       ["枠でまとめる", act(() => blkGo("frame")), ""],
-      ["対応づけ", act(() => blkGo("pair")), ""] ].concat(yk0 ? [["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]
+      ["対応づけ", act(() => blkGo("pair")), ""], [(R.b.nt ? "✔ " : "") + "名札  ›", () => {}, "", "str:nt", false, "nt"] ].concat(yk0 ? [["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]
         : [["この行から帰結  ›", () => {}, "", "str:hr", false, "hrgrp"], ["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]) },   /* g202612050948 ②: 帰結を足すボタンは『構造』に置く（ブロックの『連結』からは外した） */
     { k: "mk", t: "バッジ", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線", items: [], form: relForm }
   ];
+  cats.push({ k: "nt", hid: true, up: "str", t: "構造 ＞ 名札", items: [], fields: [{ lab: "名札（ブロックの上の中央に出る名前。空で保存すると消える）", id: "ntIn", val: R.b.nt || "", ph: "名札", quick: [], max: 30, save: v => ntSet(u, v) }] });
   cats.push({ k: "hrgrp", hid: true, up: "str", t: "構造 ＞ この行から帰結", items: hrItems });
   if (bigC.length > 1) cats.push({ k: "hrbig", hid: true, up: "hrgrp", t: "この行から帰結 ＞ 大", items: bigC.map(l => ["レベル " + l, lvAct(l), "", "hr:big:" + l]) });
   cats.push({ k: "fadd", hid: true, up: "blk", t: "ブロック ＞ 追加", items: [], form: { ok: v => act2("addx:" + v.pos + ":" + v.edge + ":" + v.arr)(), groups: [
@@ -2606,16 +2617,20 @@ function ctxCats(u){
       { k: "pos", lab: "どちらと？", def: "dn", opts: [["dn", "下のブロック"], ["up", "上のブロック"]] },
       { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列"], ["p", "並列"], ["g", "統合"]] } ] } });
   const mk = cats.find(c => c.k === "mk").items;
-  [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].forEach(([k, t]) => mk.push([(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]));
-  if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
-  mk.push([(R.b.bd ? "✔ " : "") + "原則・例外のバッジ  ›", () => {}, "", "cat:bd", false, "bd"]);
-  cats.push({ k: "bd", hid: true, up: "mk", t: "左の印・番号 ＞ 原則・例外のバッジ", items: Object.keys(BD).map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]).concat(R.b.bd ? [["バッジを外す", act(() => bdSet(u, "")), "dng", "bd:rm"]] : []) });
+  const hasN = /^n:/.test(cmk || ""), hasSy = !!MKS[cmk], bdv = R.b.bd;
+  mk.push([(BD_RE.includes(bdv) ? "✔ " : "") + "R・E…  ›", () => {}, "", "cat:bd", false, "bd"]);
+  mk.push([(hasN ? "✔ " : "") + "1.2.3…  ›", () => {}, "", "cat:num", false, "num"]);
+  mk.push([(hasSy ? "✔ " : "") + "＋－▲  ›", () => {}, "", "cat:sy", false, "sy"]);
+  mk.push([(BD_GL.includes(bdv) ? "✔ " : "") + "具体化・限定  ›", () => {}, "", "cat:gl", false, "gl"]);
+  if (cmk || bdv) mk.push(["バッジを外す", act(() => badgeOff(u)), "dng", "mk:"]);
+  cats.push({ k: "sy", hid: true, up: "mk", t: "バッジ ＞ ＋－▲", items: [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].map(([k, t]) => [(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]) });
+  cats.push({ k: "gl", hid: true, up: "mk", t: "バッジ ＞ 具体化・限定", items: BD_GL.map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]) });
+  cats.push({ k: "bd", hid: true, up: "mk", t: "バッジ ＞ R・E…", items: BD_RE.map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]).concat(BD_RE.includes(R.b.bd) ? [["バッジを外す", act(() => bdSet(u, "")), "dng", "bd:rm"]] : []) });
   if (R.row && R.row.sg) mk.push(["このまとまりの左の線と矢印を消す", act(() => sgRemove(u)), "dng", "sg:rm"]);
   /* 番号（g202611281525 (2)）: ブロックの左の印の位置、または枠のラベル */
   const numItems = (st, cur, fn) => { const o = [["次の番号（自動：" + NUM_ST[st][1](numNext(st)) + "）", act(() => fn(numNext(st))), "", "num:" + st + ":auto"]]; for (let n = 1; n <= 12; n++){ const nn = n; o.push([(cur && cur.s === st && cur.n === n ? "✔ " : "") + NUM_ST[st][1](n) + "（" + n + "番目）", act(() => fn(nn)), "", "num:" + st + ":" + n]); } return o; };
   const stKeys = Object.keys(NUM_ST), curN = /^n:/.test(cmk || "") ? numParse(cmk) : null;
-  mk.push(["番号を付ける  ›", () => {}, "", "cat:num", false, "num"]);
-  cats.push({ k: "num", hid: true, up: "mk", t: "左の印・番号 ＞ 番号の形", items: stKeys.map(st => [NUM_ST[st][0] + "  ›", () => {}, "", "cat:numS:" + st, false, "numS:" + st]) });
+  cats.push({ k: "num", hid: true, up: "mk", t: "バッジ ＞ 1.2.3…", items: stKeys.map(st => [NUM_ST[st][0] + "  ›", () => {}, "", "cat:numS:" + st, false, "numS:" + st]) });
   stKeys.forEach(st => cats.push({ k: "numS:" + st, hid: true, up: "num", t: "番号の形 " + NUM_ST[st][0] + " ＞ 何番目か", items: numItems(st, curN, n => mkSet(u, "n:" + st + ":" + n)) }));
   const fpC = fpOf(card().id) || {};
   ((R.row && R.row.fr) || []).forEach(id => { const I = frInfo(id), cur = numParse(fpC[id] && fpC[id].n), nm = "枠「" + (I.label || "名前なし") + "」（" + I.idx.length + "行）";
@@ -2642,7 +2657,7 @@ function ctxDraw(catK){
   h.textContent = "ブロック「" + sm + (sm.length >= 14 ? "…" : "") + "」" + (cat ? " ＞ " + cat.t : ""); ctxEl.append(h);
   if (!cat){ cats.filter(c => !c.hid).forEach(c => add(c.t + "  ›", () => ctxDraw(c.k), "", "cat:" + c.k)); add("閉じる", ctxClose, "bk", "ctx:close"); }
   else { (cat.fields || []).forEach(F => { const l = document.createElement("div"); l.className = "ch"; l.textContent = F.lab; ctxEl.append(l);
-      const w = document.createElement("div"); w.className = "lnrow"; const i = document.createElement("input"); i.type = "text"; i.id = F.id; i.maxLength = 12; i.value = F.val; i.placeholder = F.ph; i.setAttribute("aria-label", F.ph);
+      const w = document.createElement("div"); w.className = "lnrow"; const i = document.createElement("input"); i.type = "text"; i.id = F.id; i.maxLength = F.max || 12; i.value = F.val; i.placeholder = F.ph; i.setAttribute("aria-label", F.ph);
       i.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing){ e.preventDefault(); ctxClose(); F.save(i.value.trim()); } }; i.onpointerdown = e => e.stopPropagation(); w.append(i);
       F.quick.forEach(q => { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = e => { e.stopPropagation(); i.value = q; }; w.append(b); });
       const sv = document.createElement("button"); sv.type = "button"; sv.className = "go"; sv.textContent = "保存"; sv.dataset.a = F.id + ":save"; sv.onclick = e => { e.stopPropagation(); ctxClose(); F.save(i.value.trim()); };
@@ -2736,7 +2751,7 @@ board.addEventListener("click", e => { const u = lineHit(e); if (u == null || !r
 board.addEventListener("click", e => { if (!txMode || dbMode || msMode || msel.length || editing || ["tree", "frame", "pair", "fpair", "sgw", "multi"].includes(blkLevel)) return; const t = e.target; if (!t || !t.closest || !board.contains(t)) return;
   const mf = t.closest(".mkf"); if (mf && mf.dataset.f){ e.preventDefault(); e.stopPropagation(); frSelect(mf.dataset.f); return; }
   const fb = t.closest(".frb"); if (fb){ const d = fb.closest(".frm"); if (d && d.dataset.f && !d.dataset.auto){ e.preventDefault(); e.stopPropagation(); frSelect(d.dataset.f); } return; }
-  const bg = t.closest(".bdg,.mkg"); if (!bg) return; const b = bg.closest(".blk"), u = b ? uOfBlk(b) : null; if (u == null || !refs[u]) return; e.preventDefault(); e.stopPropagation(); ctxOpen(u, e.clientX, e.clientY, bg.classList.contains("bdg") ? "bd" : "mk"); }, true);
+  const bg = t.closest(".bdg,.mkg"); if (!bg) return; const b = bg.closest(".blk"), u = b ? uOfBlk(b) : null; if (u == null || !refs[u]) return; e.preventDefault(); e.stopPropagation(); ctxOpen(u, e.clientX, e.clientY, bg.classList.contains("bdg") ? (BD_GL.includes(refs[u].b.bd) ? "gl" : "bd") : "mk"); }, true);
 /* g202612042208 (1): 文字編集中にダブルクリック＝図解編集（選択中）へ */
 board.addEventListener("dblclick", e => { if (!txMode || dbMode || msMode || msel.length || editing || !edEl || blkLevel !== "text") return; const t = e.target; if (!t || !t.closest || t.closest("button,input,select,textarea,.frl,.dh")) return;
   const pt = t.closest(".pt[data-u],.pt[data-vu]") || edEl, u = +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu); e.preventDefault(); moreMenu(u); try { getSelection().removeAllRanges(); } catch(_){} }, true);
@@ -3154,7 +3169,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612051722";
+const VER = "版 202612051802";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
