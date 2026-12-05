@@ -134,7 +134,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .row.ladder>.blk:first-of-type::after{top:-6px}
 .row.ladder>.blk:last-child::after{bottom:auto;height:24px}
 .blk.nb{background:transparent;border-color:transparent;box-shadow:none}.board.txm .blk.nb{border:1px dashed rgba(180,190,200,.35)}.frm .frl.ctr{left:50%;transform:translateX(-50%)}.blk.hasbd{position:relative}.bdg,.frb{position:absolute;right:10px;top:-11px;z-index:3;font-size:12.5px;font-weight:800;letter-spacing:.03em;padding:0 9px;line-height:21px;border-radius:11px;color:#10151a;pointer-events:none;box-shadow:0 0 0 2px var(--board,#1c2128);white-space:nowrap}.frb{right:14px}
-.blk.hasmk{position:relative;margin-left:34px}.row.one>.blk.hasmk{width:calc(100% - 34px)}.mkg.mkn{left:auto;right:calc(100% + 4px);white-space:nowrap;color:#e8c64a;font-size:17px;font-weight:700}.mkg{position:absolute;left:-31px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;font-weight:700;pointer-events:none}.mkp{color:#7fd0c8}.mkm{color:#f08a6b}.mkt{color:#ffd54a}.wire.wih{visibility:hidden}.blk.pairlit,.blk.pairon{outline:2px solid #ffd54a;outline-offset:2px;box-shadow:0 0 12px 3px rgba(255,213,74,.65);transition:box-shadow .15s}
+.blk.hasmk,.blk.hasbd{position:relative;margin-left:var(--gut,34px)}.row.one>.blk.hasmk,.row.one>.blk.hasbd{width:calc(100% - var(--gut,34px))}.blk>.mkg{left:auto;right:calc(100% + 4px)}.blk>.bdg{right:calc(100% + 4px);top:50%;transform:translateY(-50%)}.mkg.mkn{left:auto;right:calc(100% + 4px);white-space:nowrap;color:#e8c64a;font-size:17px;font-weight:700}.mkg{position:absolute;left:-31px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;font-weight:700;pointer-events:none}.mkp{color:#7fd0c8}.mkm{color:#f08a6b}.mkt{color:#ffd54a}.wire.wih{visibility:hidden}.blk.pairlit,.blk.pairon{outline:2px solid #ffd54a;outline-offset:2px;box-shadow:0 0 12px 3px rgba(255,213,74,.65);transition:box-shadow .15s}
 .blk[data-pr]{position:relative}
 .board.editing .blk[data-pr] .pt:first-child::after,.board.txm .blk[data-pr] .pt:first-child::after{content:" 🔗";font-size:11px;color:#ffd54a}
 .row.ladder>.blk.lf::after{top:18px}
@@ -862,7 +862,7 @@ function makeBlock(b){
   { const mg = MKS[b.mk]; if (mg){ d.classList.add("hasmk"); const g = el("span", "mkg " + mg[1], mg[0]); g.setAttribute("aria-hidden", "true"); d.append(g); }
     else { const nl = /^n:/.test(b.mk || "") ? numLabel(b.mk) : ""; if (nl){ d.classList.add("hasmk"); const g = el("span", "mkg mkn", nl); g.style.fontSize = nl.length <= 3 ? "17px" : nl.length === 4 ? "13px" : "11px"; g.setAttribute("aria-hidden", "true"); d.append(g); } } }   /* 左の空きの印（⊕プラス面・⊖マイナス面・▲批判）。b.mk に入る。知らない値は無視 */
   if (b.nb) d.classList.add("nb");        /* g202611302119 (d): 縁なしブロック（枠線も背景もない。文字だけのブロック）。b.nb=1 */
-  { const bg = bdBadge(b.bd, "bdg"); if (bg){ d.classList.add("hasbd"); d.append(bg); } }
+  { const bg = bdBadge(b.bd, "bdg"); if (bg){ d.classList.add("hasbd"); d.append(bg); const gw = 24 + 10 * BD[b.bd][0].length; if (gw > 34) d.style.setProperty("--gut", gw + "px"); } }   /* g202612050948 ①: 原則・例外バッジは、左の印(⊕⊖▲)と同じく、ブロックの外側の左に置く（右上には何も残さない）。バッジの字数ぶん左の余白を広げる */
   return d;
 }
 function makeStep(st){
@@ -1645,6 +1645,10 @@ function drawFrames(){
   if (!card()) return;
   board.querySelectorAll(".frm,.mkf").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih"); });
   board.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { x.style.left = ""; x.style.right = ""; x.style.top = ""; x.style.transform = ""; });
+  /* g202612050948 ①: 同じブロックにバッジと左の印(⊕⊖▲・番号)が重なって付くときは、ブロックの左の外側で縦に並べる（上から バッジ→左の印。ブロックの上下の真ん中に揃える） */
+  board.querySelectorAll(".blk.hasbd").forEach(k => { const it = [...k.children].filter(x => x.classList && (x.classList.contains("bdg") || x.classList.contains("mkg"))); if (it.length < 2) return;
+    const hs = it.map(x => x.getBoundingClientRect().height), tot = hs.reduce((a, b) => a + b, 0) + 4 * (it.length - 1), bh = k.getBoundingClientRect().height; let y = bh / 2 - tot / 2;
+    it.forEach((x, i) => { x.style.top = y + "px"; x.style.transform = "none"; y += hs[i] + 4; }); });
   const fpAll = fpOf(card().id) || {};
   const mem = {}; board.querySelectorAll(".row").forEach(e => { e._afr = ""; if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; });
     /* g202612031832 (3): 関係線で『並列』につないだ行(row.k==="par"で2つ以上のブロック)は、表示のときだけ自動で枠で囲う。データには何も書かない（線を消す・つなぎ替えると枠も消える・変わる） */
@@ -2479,7 +2483,8 @@ function ctxCats(u){
     { k: "blk", t: "ブロック", items: blkItems },
     { k: "str", t: "構造", items: [
       ["枠でまとめる", act(() => blkGo("frame")), ""],
-      ["対応づけ", act(() => blkGo("pair")), ""] ] },
+      ["対応づけ", act(() => blkGo("pair")), ""] ].concat(yk0 ? [["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]
+        : [["この行から新しい帰結", act2("hr"), "", "str:hr"], ["この行から小帰結", act2("hr2"), "", "str:hr2"], ["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]) },   /* g202612050948 ②: 帰結を足すボタンは『構造』に置く（ブロックの『連結』からは外した） */
     { k: "mk", t: "バッジ", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線", items: relItems, fields: lnFields }
@@ -2490,7 +2495,7 @@ function ctxCats(u){
       { k: "arr", lab: "並べ方", def: "s", opts: [["s", "直列"], ["p", "並列"]] } ] } });
   cats.push({ k: "flink", hid: true, up: "blk", t: "ブロック ＞ 連結", items: [], form: { ok: v => linkRun(v), groups: [
       { k: "pos", lab: "どちらと？", def: "dn", opts: [["dn", "下のブロック"], ["up", "上のブロック"]] },
-      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列"], ["p", "並列"], ["l", "左の線でつなぐ（L字）"], ["m", "上下の両方と（ト字）"], ["x", "左の線をはずす"], ["h1", "区切る：横線だけ"], ["h", "区切る：新しい帰結"], ["h2", "区切る：小帰結"]] } ] } });
+      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列"], ["p", "並列"], ["l", "左の線でつなぐ（L字）"], ["m", "上下の両方と（ト字）"], ["x", "左の線をはずす"]] } ] } });
   const mk = cats.find(c => c.k === "mk").items;
   [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].forEach(([k, t]) => mk.push([(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]));
   if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
@@ -3037,7 +3042,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612050943";
+const VER = "版 202612050957";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
