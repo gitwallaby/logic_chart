@@ -282,6 +282,13 @@ dialog#dbDlg::backdrop{background:rgba(0,0,0,.55)}
 .blkbar .tbar .lab{flex-basis:100%;font-size:11.5px;color:var(--sub);margin:5px 0 0;font-weight:600}.blkbar .tbar .lab:first-child{margin-top:0}   /* ④ 見出しは、PCでもスマホでも行の頭から（ボタンの並びの途中に入らない） */
 .blkbar .bt{font-weight:600;margin-bottom:5px}.blkbar .tbar{margin:4px 0 4px}.blkbar input{box-sizing:border-box;width:100%;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:6px 8px;font:inherit;font-size:13px;margin:2px 0 4px}
 .blkbar button:disabled{opacity:.4}
+/* g202612051205: 文字を選んだときのバー（グループ・色見本）、『決定』『終了』の主ボタン、関係線の形ボタン */
+.blkbar .bgp{display:flex;flex-wrap:nowrap;gap:5px;flex-basis:100%;align-items:stretch}.blkbar .bgp button{flex:1 1 0;min-width:0;padding:6px 3px;text-align:center;overflow:hidden;text-overflow:ellipsis}.blkbar .bgp button.fit{flex:0 0 auto;padding:6px 12px}
+.blkbar .bgp button.csw{font-weight:700;font-size:15px;line-height:1.25}.blkbar .bgp button.mk1 span{background:var(--m1);border-radius:3px;padding:0 5px}.blkbar .bgp button.mk2 span{background:var(--m2);border-radius:3px;padding:0 5px}.blkbar .bgp button.mk3 span{background:#4a2a78;box-shadow:0 0 0 1px #b88cff;border-radius:3px;padding:0 5px}.blkbar .bgp button.mk0 span{border:1px dashed var(--sub);border-radius:3px;padding:0 5px}
+.fsw{display:inline-block;width:22px;height:18px;border-radius:4px;border:1px solid rgba(255,255,255,.55);vertical-align:middle}
+.blkbar .bgp button.dng{border-color:#c0504d;color:#f3b8b6}
+.blkbar .tbar button.dec,.tbar button.dec,.ctx button.dec{background:#ffb347;border-color:#ffb347;color:#1b1206;font-weight:800;text-align:center}.blkbar #blkEnd{padding:8px 22px}.ctx button.dec{font-size:15px;padding:11px 10px;margin-top:8px}
+.ctx .frm-o button.shp{min-width:64px;font-weight:700;font-size:16px;text-align:center}.ctx .frm-o button.cur{border-color:#ffd54a;box-shadow:inset 0 0 0 1px #ffd54a}
 .blk .pbtn{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:13px;padding:0;font-size:12px;line-height:24px;text-align:center;cursor:pointer;opacity:.85}
 .blk.hasp{padding-right:34px}
 .tg.lk{background:#5a3a00;border-color:#ff9f43}body.locked .board .pt{cursor:default}
@@ -577,7 +584,7 @@ body{padding-bottom:215px}
       <div class="bt" id="blkTitle"></div>
       <div class="tbar" id="blkBody"></div>
       <p class="small" id="editMsg"></p>
-      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go" id="blkEnd" title="いま選んでいるブロックや枠の選択を終えます（打ちかけの文は自動で保存。編集は続きます）">終了</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
+      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go dec" id="blkEnd" title="いま選んでいるブロックや枠の選択を終えます（打ちかけの文は自動で保存。編集は続きます）">終了</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
     </div>
     <section class="tsheet" id="treeBox" hidden data-sz="1" aria-label="ツリーのプレビュー">
       <div class="th"><b id="treeSum">ツリー</b><span class="sp"></span><button id="treeDb" title="このカードのツリーを、DB（判断ロジックツリー）の画面で開きます">🌳 DBで開く ↗</button><button id="treeSize">たたむ</button><button id="treeClose">✕ 閉じる</button></div>
@@ -926,7 +933,7 @@ function ensureCv(){ const c = card();
   return S.cv[c.id]; }
 /* 枠の記号・バッジ・対応づけ・名前の中央・色・番号(fp)：直したカードは S.cv の fp、直していないカードは PC が data.json に入れたカードの fp(c.fp) を読む */
 function fpOf(id){ const v = S.cv[id]; if (v) return v.fp; const c = (typeof CARDS !== "undefined" && CARDS || []).find(x => x.id === id); return c && c.fp && Object.keys(c.fp).length ? c.fp : undefined; }
-function touch(){ const id = card().id; S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd) delete S.rd[id]; draftSync(id); save();
+function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd) delete S.rd[id]; draftSync(id); save();
   const h = hist(id); h.u.push(h.cur); if (h.u.length > HMAX) h.u.shift(); h.r.length = 0; h.cur = cvSnap(id); }
 /* 取り消し・やり直し：このカードの「直し(S.cv)」の、保存のたびの状態を、最大 HMAX 回分ためておく（画面を閉じると消える） */
 const HIST = {}, HMAX = 50;
@@ -1116,7 +1123,7 @@ function edAct(a){
       ensureCv(); const R = refs[u], row = R.row, k = row.b.indexOf(R.b) + (pos === "dn" ? 1 : 0), kd = row.k || "one";
       if (kd !== "one" && kd !== "par"){ $("editMsg").textContent = "左の線でつながった行・分かれた行には、横に並べて足せません（先に『連結』で左の線をはずしてください）。"; closeEd(); return; }
       if (row.jl){ const j = row.jl.slice(); while (j.length < row.b.length - 1) j.push(""); j.splice(Math.min(k, j.length), 0, ""); row.jl = j; }
-      row.b.splice(k, 0, np); row.k = "par";
+      row.b.splice(k, 0, np); row.k = "par"; parAutoAdd(row);
     } else if (pos === "up") insertAbove(u, np); else insertBelow(u, np);
     touch(); const w = (pos === "dn" ? "下" : "上") + (arr === "p" ? "（横に並べて）" : "") + "に、" + (edge === "n" ? "縁なしの" : "") + "空の新しいブロックを足しました。足したブロックをタップして、文を入れてください。";
     $("editMsg").textContent = w; toast("ブロックを足しました", "ok"); closeEd(); return;
@@ -1379,17 +1386,23 @@ function blkDraw(){
         add("入力を始める", () => { if (edEl){ edEl.focus(); } }, "go").dataset.a = "kbd";
         [["split","ここでブロックを分割"],["nl","文の中で改行する"]].forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
       } else {
-        /* 文字を選んだ後：選んだ文字についての操作 */
-                [["c:c","水色"],["c:y","黄"],["c:w","白"],["c:","もとの色"]].forEach(([a, t]) => add("文字色：" + t, () => edAct(a)).dataset.a = a);
-        [["m:m1","赤マーカー"],["m:m2","緑マーカー"],["m:m3","後で確認（紫）"],["m:","なし"]].forEach(([a, t]) => add("ハイライト：" + t, () => edAct(a)).dataset.a = a);
-        add("太字", () => edAct("b")).dataset.a = "b";
-        add("音声の有無：切替", () => edAct("n")).dataset.a = "n"; add("ツリー作成", () => blkGo("tree")).dataset.a = "tree";
-        Object.keys(FC).forEach(k => { const fb = add("▢ " + FC[k][0], () => edAct("f:" + k)); fb.dataset.a = "f:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
-        add("選択をやめる", () => selOff()).dataset.a = "seloff";
+        /* 文字を選んだ後：選んだ文字についての操作（g202612051205 (2): グループごとに小見出しを付け、色は見本つきのボタンにする。機能は減らしていない） */
+        const gp = t => { H(t); const g = el("div", "bgp"); body.append(g); return g; };
+        const gb = (g, content, f, a, cls, ttl) => { const b = el("button", cls || ""); if (typeof content === "string") b.textContent = content; else b.append(content); if (ttl){ b.title = ttl; b.setAttribute("aria-label", ttl); } b.onclick = e => { e.stopPropagation(); f(); }; if (a) b.dataset.a = a; g.append(b); return b; };
+        let g = gp("文字色");
+        [["c:c", "水色", "cyan"], ["c:y", "黄", "yellow"], ["c:w", "白", "w"]].forEach(([a, nm, v]) => { const sp = el("span", "", "Aa"); sp.style.color = "var(--" + v + ")"; gb(g, sp, () => edAct(a), a, "csw", "文字色：" + nm); });
+        gb(g, el("span", "", "⊘"), () => edAct("c:"), "c:", "csw", "文字色：もとの色");
+        g = gp("ハイライト");
+        [["m:m1", "赤マーカー", "mk1"], ["m:m2", "緑マーカー", "mk2"], ["m:m3", "後で確認（紫）", "mk3"]].forEach(([a, nm, cl]) => gb(g, el("span", "", "Aa"), () => edAct(a), a, "csw " + cl, "ハイライト：" + nm));
+        gb(g, el("span", "", "Aa"), () => edAct("m:"), "m:", "csw mk0", "ハイライト：なし");
+        g = gp("文字"); gb(g, "太字", () => edAct("b"), "b", "", "太字"); gb(g, "音声の有無：切替", () => edAct("n"), "n");
+        g = gp("ツリー"); gb(g, "ツリー作成", () => blkGo("tree"), "tree", "fit");
+        g = gp("枠の色（要件を囲む）"); Object.keys(FC).forEach(k => { const sp = el("span", "fsw"); sp.style.background = FC[k][1]; gb(g, sp, () => edAct("f:" + k), "f:" + k, "csw", "要件の枠：" + FC[k][0]); });
+        g = gp("やめる"); gb(g, "選択をやめる", () => selOff(), "seloff"); gb(g, "この文の変更を捨てる", () => edAct("cancel"), "cancel", "dng");
       }
     } else (BT[blkLevel] || []).forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
   }
-  add("この文の変更を捨てる", () => edAct("cancel")).dataset.a = "cancel";
+  if (!(blkLevel === "text" && selOnNow)) add("この文の変更を捨てる", () => edAct("cancel"), "dng").dataset.a = "cancel";
 }
 let prU = null;
 /* ---------- 複数選択：S.cv は触らず、選んだブロックの代表の文の番号 msel（refs の u。昇順）を持つ。操作は ensureCv() のあと refs[u] から行う ---------- */
@@ -1508,9 +1521,28 @@ function joinRows(sec, i, kind){
 /* ---- ブロックの左側の線のメニュー：左の線＝はしご（row.k==="ladder"）。row.lo=1 なら、左の線の下から回りこんで次の行へ向かう矢印を出す（drawLoops）。
         ①下と繋ぐ（逆L）②上と繋ぐ（L）③上と繋いで矢印を伸ばす ④左の線をなくして直列に戻す。折衷型の「枠＋左の線＋次の規範への矢印」も、この部品（joinRows・row.lo）で作る ---- */
 const rowKind = r => r.k || "one";
+/* g202612051205 (1): 並列の自動枠。並列でつないだとき、その行を『枠』(row.fr と cv.fp[id])でくくる。自動でできた枠は cv.fp[id].au=1 の印を持つ。手で直した枠(名前・色・番号・記号・バッジ・対応づけ・範囲)は印を外して手作りの枠にする。並列でなくなった行の自動の枠は、touch() で外す */
+const isAuId = (fp, id) => !!(fp && fp[id] && fp[id].au);
+const frKey = (r, fp) => JSON.stringify((r.fr || []).filter(id => !isAuId(fp, id)));
+function parAutoAdd(row){
+  if (!row || row.k !== "par" || !row.b || row.b.length < 2) return;
+  const cv = ensureCv(), fp = cv.fp || {};
+  if ((row.fr || []).some(id => isAuId(fp, id))) return;
+  const sets = frSets(flatRows(cv.sections)); if ((row.fr || []).some(id => sets[id] && sets[id].idx.size === 1)) return;     /* この行だけをぴったり囲う手作りの枠が、すでにあるときは足さない */
+  const id = "a" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  row.fr = (row.fr || []).concat(id); cv.fp = cv.fp || {}; cv.fp[id] = { au: 1 };
+}
+function parAutoClean(cv){
+  const fp = cv && cv.fp; if (!fp) return; const ids = Object.keys(fp).filter(id => fp[id] && fp[id].au); if (!ids.length) return;
+  const rows = flatRows(cv.sections);
+  ids.forEach(id => { const mine = rows.filter(r => (r.fr || []).includes(id)); if (mine.some(r => r.k === "par" && r.b && r.b.length > 1)) return;
+    mine.forEach(r => { r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } }); delete fp[id]; });
+  if (!Object.keys(fp).length) delete cv.fp;
+}
+function frAdopt(id){ const c = card(), cv = c && S.cv[c.id]; if (!cv || !cv.fp || !cv.fp[id] || !cv.fp[id].au) return; delete cv.fp[id].au; if (!Object.keys(cv.fp[id]).length) delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; }
 function lsInfo(u){
   const R = refs[u]; if (!R || !R.row || !R.sec) return null; const rows = R.sec.rows, i = rows.indexOf(R.row), row = R.row, bi = row.b.indexOf(R.b), n = row.b.length, nx = rows[i + 1], pv = rows[i - 1];
-  const joinable = r => !!r && (rowKind(r) === "one" || rowKind(r) === "ladder"), same = (a, b) => JSON.stringify(a.fr || []) === JSON.stringify(b.fr || []);
+  const joinable = r => !!r && (rowKind(r) === "one" || rowKind(r) === "ladder"), fpC = fpOf(card().id), same = (a, b) => frKey(a, fpC) === frKey(b, fpC);
   const lad = rowKind(row) === "ladder" && n > 1, isLast = bi === n - 1, mine = joinable(row);
   return { R, i, row, bi, n, lad, isLast, nx, pv, mine, joinable, same,
     canDown: mine && isLast && joinable(nx) && same(row, nx),
@@ -1536,7 +1568,7 @@ function lsOp(act, back){
   else if (act === "up"){ if (!I.canUp) return; joinRows(I.R.sec, I.i - 1, "ladder"); msg = "上のブロックと、左の線でつなぎました（L字）。"; }
   else if (act === "upArrow"){ if (!I.canUpArrow) return; let row = I.row; if (!I.lad){ joinRows(I.R.sec, I.i - 1, "ladder"); row = I.R.sec.rows[I.i - 1]; } row.lo = 1; msg = "上のブロックと左の線でつなぎ、線の下から次のブロックへ矢印を伸ばしました。"; }
   else if (act === "mid"){ if (!I.canMid) return; joinRows(I.R.sec, I.i - 1, "ladder"); joinRows(I.R.sec, I.i - 1, "ladder"); msg = "上下のブロックと、左の線でつなぎました（ト字：左の線の途中から横にも線が出ます）。"; }
-  else if (act === "par"){ if (!I.canPar) return; joinRows(I.R.sec, I.i, "par"); msg = "下のブロックと横に並べました（┬の形）。"; }
+  else if (act === "par"){ if (!I.canPar) return; joinRows(I.R.sec, I.i, "par"); parAutoAdd(I.R.sec.rows[I.i]); msg = "下のブロックと横に並べました（┬の形）。"; }
   else if (act === "none"){ if (!I.canNone) return; splitLadder(I.R.sec, I.i, I.bi); msg = "左の線をなくして、ふつうの矢印（直列）にしました。"; }
   else if (act === "loOff"){ if (!I.hasLo) return; delete I.row.lo; msg = "線の下から出る矢印を消しました（左の線は残っています）。"; }
   else return;
@@ -1550,6 +1582,44 @@ function splitLadder(sec, i, bi){
   { const r = mk(me); if (!before.length) first(r); else if (jl[bi - 1]) r.via = jl[bi - 1]; parts.push(r); }
   if (after.length){ const r = mk(after); if (jl[bi]) r.via = jl[bi]; const j = jl.slice(bi + 1, bi + after.length); if (j.some(Boolean)) r.jl = j; if (row.lo && after.length > 1) r.lo = 1; parts.push(r); }
   rows.splice(i, 1, ...parts);
+}
+/* g202612051205 (3): 連結の『直列』＝横に並んだ（または左の線でつながった）相手との間で行を上下に分け、縦に1行ずつ（ふつうの矢印）にする。cut 番目のブロックの手前で分ける。並列だったときの自動の枠は外れ、2つ以上残る側にはあらためて自動の枠がつく */
+function cutRow(sec, i, cut){
+  const rows = sec.rows, row = rows[i], b = row.b, jl = (row.jl || []).slice(), L = b.slice(0, cut), R = b.slice(cut), kd = row.k === "par" ? "par" : "ladder", fp = (S.cv[card().id] || {}).fp;
+  const mk = arr => { const r = { b: arr }; if (arr.length > 1) r.k = kd; const k = (row.fr || []).filter(id => !isAuId(fp, id)); if (k.length) r.fr = k; return r; }, top = mk(L), bot = mk(R);
+  if (row.via) top.via = row.via; if (row.fl) top.fl = row.fl; if (row.lab) top.lab = row.lab; if (jl[cut - 1]) bot.via = jl[cut - 1];
+  { const j = jl.slice(0, L.length - 1); if (j.some(Boolean)) top.jl = j; } { const j = jl.slice(cut, cut + R.length - 1); if (j.some(Boolean)) bot.jl = j; }
+  if (row.lo && R.length > 1) bot.lo = 1; rows.splice(i, 1, top, bot); return [top, bot];
+}
+function lnSerialRun(u, dn){
+  ensureCv(); const I = lsInfo(u); if (!I) return; let bad = "";
+  if (I.n < 2) bad = "すでに縦に1つずつ並んでいます（直列）。"; else if (rowKind(I.row) !== "par" && rowKind(I.row) !== "ladder") bad = "この形は直列にできません。";
+  const cut = I.bi + (dn ? 1 : 0); if (!bad && (cut < 1 || cut > I.n - 1)) bad = (dn ? "下" : "上") + "に、横に並んだブロックがありません。";
+  if (bad){ blkLevel = "0"; blkDraw(); $("editMsg").textContent = bad; return; }
+  const parts = cutRow(I.R.sec, I.i, cut); parts.forEach(r => { if (r.k === "par") parAutoAdd(r); });
+  touch(); blkLevel = "0"; render(); blkDraw(); const m = "縦に1つずつ並べました（直列）。"; $("editMsg").textContent = "✔ " + m; toast("✔ " + m, "ok", 2500);
+}
+/* g202612051205 (4): 関係線の画面。形=↓(左の線なし)／ト(上下の両方と)／L(上と)／逆L(下と)。いまの形 relCur、選べるか relAvail。決定で relApply */
+const relCur = I => I.lad ? (I.bi === 0 ? "d" : I.isLast ? "u" : "m") : "n";
+function relAvail(I){
+  const side = I.n > 1 && !I.lad ? "横に並んだブロックは左の線でつなげません" : (!I.mine && !I.lad) ? "この形では左の線をつなげません" : "";
+  const chk = (r, edge, nm) => { if (edge) return { ok: true }; if (!r) return { ok: false, why: nm + "にブロックがありません" }; if (!I.joinable(r)) return { ok: false, why: nm + "が横に並んだブロックです" }; if (!I.same(I.row, r)) return { ok: false, why: nm + "の行と枠の入り方が違います" }; return { ok: true }; };
+  const up = side ? { ok: false, why: side } : chk(I.pv, I.lad && I.bi > 0, "上"), dn = side ? { ok: false, why: side } : chk(I.nx, I.lad && I.bi < I.n - 1, "下");
+  return { n: { ok: true }, u: up, d: dn, m: !up.ok ? up : !dn.ok ? dn : { ok: true } };
+}
+function relApply(u, V){
+  ensureCv(); const I = lsInfo(u); if (!I) return; const b = I.R.b, sec = I.R.sec, A = relAvail(I), cur = relCur(I), sh = V.shape || cur, rowOf = () => sec.rows.find(r => r.b.includes(b));
+  if (sh !== cur && !A[sh].ok){ blkLevel = "0"; blkDraw(); $("editMsg").textContent = "この形にはできません（" + A[sh].why + "）。"; return; }
+  if (sh !== cur){
+    if (I.lad) splitLadder(sec, I.i, I.bi);
+    if (sh === "d") joinRows(sec, sec.rows.indexOf(rowOf()), "ladder");
+    else if (sh === "u") joinRows(sec, sec.rows.indexOf(rowOf()) - 1, "ladder");
+    else if (sh === "m"){ const k = sec.rows.indexOf(rowOf()); joinRows(sec, k - 1, "ladder"); joinRows(sec, k - 1, "ladder"); }
+  }
+  let via = false;
+  if (sh === "n"){ const r = rowOf(), ri = sec.rows.indexOf(r), t = (V.via || "").trim(); if (ri > 0 && (t || r.via)){ if (t) r.via = t; else delete r.via; via = true; } }
+  if (sh === cur && !via){ blkLevel = "0"; blkDraw(); return; }
+  touch(); blkLevel = "0"; render(); blkDraw(); const m = "関係線を直しました。"; $("editMsg").textContent = "✔ " + m; toast("✔ " + m, "ok", 2500);
 }
 function lsMenu(u){ ctxOpen(u, lpx, lpy, "rel"); }      /* ブロックの左端の長押し＝右クリックメニューの［構造＞関係線］を直接開く */
 /* 左の線の下から出る矢印（row.lo）を、行と行のあいだの矢印（.wire）の中に描く：線の下 → 右へ → 次の行のブロックの上で矢印の先。配置は画面の大きさに合わせて測る（実機で確認） */
@@ -1595,9 +1665,10 @@ function frApply(){
   const name = ($("frName") && $("frName").value.trim()) || "", mine = new Set(); for (let i = R.lo; i <= R.hi; i++) mine.add(i);
   const ex = Object.values(frSets(R.all));
   for (const f of ex){ const inter = [...mine].filter(i => f.idx.has(i)).length; if (!inter) continue; const sub = inter === mine.size, sup = inter === f.idx.size;
+    if (sub && sup && !frChg && isAuId(fpOf(card().id), f.id)){ frAdopt(f.id); const r0 = flatRows(ensureCv().sections)[R.lo]; if (name && r0) r0.fl = Object.assign({}, r0.fl, { [f.id]: name }); touch(); blkLevel = "0"; render(); blkDraw(); drawFrames(); $("editMsg").textContent = "✔ 並列の枠を、手で作った枠にしました" + (name ? "（" + name + "）" : "") + "。"; return; }
     if (sub && sup){ back(); $("editMsg").textContent = "同じ範囲の枠が、すでにあります。"; toast("同じ範囲の枠が、すでにあります。", "ng"); return; }
     if (!sub && !sup){ back(); $("editMsg").textContent = "すでにある枠と、半分だけ重なっています。枠は、ぴったり中か、ぴったり外になるように範囲を選んでください。"; toast("すでにある枠と、半分だけ重なっています。", "ng", 6000); return; } }
-  const lo = R.lo, hi = R.hi, cv = ensureCv(), rows = flatRows(cv.sections), id = frChg || "f" + Date.now().toString(36); const wasChg = !!frChg; frChg = null;
+  const lo = R.lo, hi = R.hi, cv = ensureCv(), rows = flatRows(cv.sections), id = frChg || "f" + Date.now().toString(36); const wasChg = !!frChg; if (wasChg) frAdopt(frChg); frChg = null;
   for (let i = lo; i <= hi; i++){ const r = rows[i]; r.fr = (r.fr || []).concat(id); if (i === lo && name) r.fl = Object.assign({}, r.fl, { [id]: name }); }
   touch(); blkLevel = wasChg ? "fsel" : "0"; if (wasChg) frSelId = id; render(); blkDraw(); drawFrames();
   $("editMsg").textContent = "✔ " + (hi - lo + 1) + " 行を、枠でまとめました" + (name ? "（" + name + "）" : "") + "。"; toast("✔ 枠でまとめました（" + (hi - lo + 1) + " 行）", "ok");
@@ -1634,14 +1705,14 @@ function frUOf(row){ for (let u = 1; u < refs.length; u++){ if (refs[u] && refs[
 function frChange(id){ const I = frInfo(id); if (!I.idx.length) return; const u1 = frUOf(I.all[I.idx[0]]), u2 = frUOf(I.all[I.idx[I.idx.length - 1]]); if (u1 == null || u2 == null) return;
   frU1 = u1; frU2 = u2; frWho = "end"; frNameV = I.label; frChg = id; blkLevel = "frame"; board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); blkDraw(); frMark(); }
 /* 枠の色・枠の中の矢印を消すか：cv.fp[枠のid] = { c:色の記号, h:1 }。図の直し(S.cv)に入るので同期される */
-function frProp(id, fn){ const cv = ensureCv(); cv.fp = cv.fp || {}; const o = cv.fp[id] || {}; fn(o); if (Object.keys(o).length) cv.fp[id] = o; else delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp;
+function frProp(id, fn){ const cv = ensureCv(); cv.fp = cv.fp || {}; const o = cv.fp[id] || {}; fn(o); delete o.au; if (Object.keys(o).length) cv.fp[id] = o; else delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp;
   touch(); blkLevel = "fsel"; render(); blkDraw(); drawFrames(); $("editMsg").textContent = "✔ 枠の設定を直しました。"; }
-function frRename(id, name){ const cv = ensureCv(), rows = flatRows(cv.sections); const first = rows.find(r => (r.fr || []).includes(id)); if (!first) return; rows.forEach(r => { if (r.fl && r.fl[id] !== undefined){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } });
+function frRename(id, name){ const cv = ensureCv(), rows = flatRows(cv.sections); frAdopt(id); const first = rows.find(r => (r.fr || []).includes(id)); if (!first) return; rows.forEach(r => { if (r.fl && r.fl[id] !== undefined){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } });
   if (name) first.fl = Object.assign({}, first.fl, { [id]: name }); touch(); blkLevel = "fsel"; render(); blkDraw(); drawFrames(); $("editMsg").textContent = "✔ 枠の名前を直しました。"; }
 function frNumOpen(id){ const I = frInfo(id); if (!I.idx.length) return; const u = frUOf(I.all[I.idx[0]]); if (u == null) return; ctxOpen(u, null, null, "fnum:" + id); }
 let frPrId = null, fpGid = "";
 function frPairStart(id){ frPrId = id; frSelId = id; blkLevel = "fpair"; blkDraw(); drawFrames(); }
-function frPairTap(id){ if (!frPrId || id === frPrId) return; const cv = ensureCv(); cv.fp = cv.fp || {}; const A = cv.fp[frPrId] || (cv.fp[frPrId] = {}), B = cv.fp[id] || (cv.fp[id] = {}); let g = A.pr;
+function frPairTap(id){ if (!frPrId || id === frPrId) return; const cv = ensureCv(); cv.fp = cv.fp || {}; const A = cv.fp[frPrId] || (cv.fp[frPrId] = {}), B = cv.fp[id] || (cv.fp[id] = {}); delete A.au; delete B.au; let g = A.pr;
   if (g && B.pr === g){ delete B.pr; if (!Object.keys(cv.fp).some(k => cv.fp[k] !== A && cv.fp[k].pr === g)){ delete A.pr; g = ""; } } else { if (!g) g = "q" + Date.now().toString(36); A.pr = g; B.pr = g; }
   Object.keys(cv.fp).forEach(k => { if (!Object.keys(cv.fp[k]).length) delete cv.fp[k]; }); if (!Object.keys(cv.fp).length) delete cv.fp; fpGid = g; touch(); blkLevel = "fpair"; render(); blkDraw(); drawFrames(); }
 function frPairClear(){ const cv = ensureCv(), g = cv.fp && cv.fp[frPrId] && cv.fp[frPrId].pr; if (!g) return; Object.keys(cv.fp).forEach(k => { if (cv.fp[k].pr === g){ delete cv.fp[k].pr; if (!Object.keys(cv.fp[k]).length) delete cv.fp[k]; } }); if (!Object.keys(cv.fp).length) delete cv.fp; fpGid = ""; touch(); blkLevel = "fpair"; render(); blkDraw(); drawFrames(); }
@@ -1671,7 +1742,7 @@ function drawFrames(){
   const fpAll = fpOf(card().id) || {};
   const mem = {}; board.querySelectorAll(".row").forEach(e => { e._afr = ""; if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; });
     /* g202612031832 (3): 関係線で『並列』につないだ行(row.k==="par"で2つ以上のブロック)は、表示のときだけ自動で枠で囲う。データには何も書かない（線を消す・つなぎ替えると枠も消える・変わる） */
-    if (e._row && e._row.k === "par" && e._row.b && e._row.b.length > 1){ const id = "~a" + (e._ai = (e._ai || ++AUTO_N)); e._afr = id; mem[id] = { id, els: [e], label: "", auto: true }; } });
+    if (e._row && e._row.k === "par" && e._row.b && e._row.b.length > 1 && !(e._row.fr || []).some(id0 => isAuId(fpAll, id0))){ const id = "~a" + (e._ai = (e._ai || ++AUTO_N)); e._afr = id; mem[id] = { id, els: [e], label: "", auto: true }; } });
   const L = Object.values(mem); if (!L.length){ board.style.removeProperty("padding-left"); board.style.removeProperty("padding-right"); return; }
   L.forEach(f => { f.set = new Set(f.els); const o = f.auto ? null : fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && MKS[o.sy] ? MKS[o.sy] : null, nl = nl0; f.sy = sy; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!(f.lab || f.bd); });
   const inside = (A, B) => A !== B && [...B.set].every(x => A.set.has(x)) && (A.set.size > B.set.size || A.id > B.id);
@@ -2490,32 +2561,23 @@ function ctxCats(u){
   const rowI = R2 && R2.row && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1;
   const linkRun = v => {
     const dn = v.pos === "dn", how = v.how;
-    if (how === "s") return (dn ? act2("mergeNext") : act2("merge"))();
-    if (how === "l") return act(() => lsOp(dn ? "down" : "up", "0"))();
-    if (how === "m") return act(() => lsOp("mid", "0"))();
-    if (how === "x") return act(() => lsOp("none", "0"))();
+    if (how === "g") return (dn ? act2("mergeNext") : act2("merge"))();      /* 統合＝選んだ相手と1つのブロックにまとめる（文ごとの音声・文字色・ハイライトはそのまま。やり直しは Ctrl+Z／この文の変更を捨てる） */
+    if (how === "s") return act(() => lnSerialRun(u, dn))();
     if (how === "p"){
       if (dn) return act(() => lsOp("par", "0"))();
       return act(() => { ensureCv(); const I = lsInfo(u), k = r => r && (rowKind(r) === "one" || rowKind(r) === "par");
         if (!I || !k(I.row) || !k(I.pv) || !I.same(I.row, I.pv)){ $("editMsg").textContent = "上のブロックとは横に並べられません（上にブロックがない・形が違う・枠の入り方が違う）。"; return; }
-        joinRows(I.R.sec, I.i - 1, "par"); touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ 上のブロックと横に並べました（┬の形）。"; })();
+        joinRows(I.R.sec, I.i - 1, "par"); parAutoAdd(I.R.sec.rows[I.i - 1]); touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ 上のブロックと横に並べました（┬の形）。"; })();
     }
     const hr = { h1: "hr1", h: "hr", h2: "hr2" }[how];
     if (hr){ const tu = dn ? u + 1 : u; if (!refs[tu] || (dn && refs[tu].sec !== R.sec)){ pre(); $("editMsg").textContent = "下に、同じ区切りのブロックがありません。"; return; } return act2at(tu, hr)(); }
   };
-  const LI = lsInfo(u), why = LI ? lsWhy(LI) : [], relItems = [];
-  if (LI){
-    [["down", "① 下のブロックと繋ぐ（逆L字）", !LI.canDown, "①"], ["up", "② 上のブロックと繋ぐ（L字）", !LI.canUp, "②"], ["none", "④ 矢印に変える", !LI.canNone, "④"], ["mid", "⑤ 上下の両方と繋ぐ（ト字）", !LI.canMid, "⑤"], ["par", "⑥ 下のブロックと横に並べる（┬の形）", !LI.canPar, "⑥"]].forEach(([a, t, dis, cn]) => {
-      const w = dis ? (why.find(x => x.charAt(0) === cn) || "").replace(/^.は、/, "") : "";
-      relItems.push([t + (dis ? "　（いまはできません：" + w + "）" : ""), act(() => lsOp(a, "0")), "", "ls:" + a, dis]); });
-    if (LI.hasLo) relItems.push(["線の下から出る矢印を消す", act(() => lsOp("loOff", "0")), "", "ls:loOff"]);
-  }
-  /* g202611281525 (3): 線の横の文字は、このメニューの中に文字を打つ欄を出して直す（上の矢印の文字 row.via／左の線でつながったブロックの間の文字 row.jl） */
-  const lnFields = [], ri1 = R.sec ? R.sec.rows.indexOf(R.row) : -1, bi1 = R.row ? R.row.b.indexOf(R.b) : -1;
-  if (ri1 > 0) lnFields.push({ id: "ctxVia", lab: "上の矢印の文字", val: R.row.via || "", ph: "矢印の文字（空で消す）", quick: ["そこで", "したがって", "しかし"],
-    save: v => { pre(); lnOp(x => { if (v) x.row.via = v; else delete x.row.via; }, v ? "矢印の文字を入れました。" : "矢印の文字を消しました。", "0"); } });
-  if (R.row && R.row.b.length > 1 && bi1 >= 0 && bi1 < R.row.b.length - 1) lnFields.push({ id: "ctxJl", lab: "次のブロックとの間の線の文字", val: (R.row.jl || [])[bi1] || "", ph: "線の文字（空で消す）", quick: ["又は", "かつ", "そして"],
-    save: v => { pre(); lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。", "0"); } });
+  /* g202612051205 (4): 関係線は『形（↓ ト L 逆L）』『↓のときの矢印の文字』『決定』だけ。形のボタンは短いラベル（今の形は強調、選べない形は灰色で、理由はマウスを乗せたときの表示だけ） */
+  const LI = lsInfo(u); let relForm = null;
+  if (LI){ const A = relAvail(LI), cur = relCur(LI), RL = { n: "↓", m: "├ ト", u: "└ L", d: "┌ 逆L" };
+    relForm = { ok: v => act(() => relApply(u, v))(), groups: [
+      { k: "shape", lab: "形", def: cur, cls: "shp", opts: ["n", "m", "u", "d"].map(k => [k, RL[k], !A[k].ok, A[k].ok ? "" : A[k].why, k === cur]) },
+      { k: "via", text: true, lab: "矢印の文字", ph: "矢印の文字（空で消す）", def: !LI.lad && LI.i > 0 ? (LI.row.via || "") : "", showIf: V => V.shape === "n" && LI.i > 0 } ] }; }
   /* g202612051120: 『この行から帰結』＝大・並列・小。基準はこの行がいる帰結のレベル。並列=同じレベル、大=それより浅いレベル、小=1つ深いレベル。候補が1つなら選ばせない */
   const cc0 = ecard(), LV0 = secLevels(cc0, frontHeadInfo(cc0)), si0 = R.sec ? cc0.sections.indexOf(R.sec) : -1, Lref = si0 >= 0 && LV0[si0] ? LV0[si0].lv : 1;
   const bigC = []; for (let l = 1; l < Lref; l++) bigC.push(l);
@@ -2531,7 +2593,7 @@ function ctxCats(u){
         : [["この行から帰結  ›", () => {}, "", "str:hr", false, "hrgrp"], ["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]) },   /* g202612050948 ②: 帰結を足すボタンは『構造』に置く（ブロックの『連結』からは外した） */
     { k: "mk", t: "バッジ", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
-    { k: "rel", hid: true, up: "str", t: "関係線", items: relItems, fields: lnFields }
+    { k: "rel", hid: true, up: "str", t: "関係線", items: [], form: relForm }
   ];
   cats.push({ k: "hrgrp", hid: true, up: "str", t: "構造 ＞ この行から帰結", items: hrItems });
   if (bigC.length > 1) cats.push({ k: "hrbig", hid: true, up: "hrgrp", t: "この行から帰結 ＞ 大", items: bigC.map(l => ["レベル " + l, lvAct(l), "", "hr:big:" + l]) });
@@ -2541,7 +2603,7 @@ function ctxCats(u){
       { k: "arr", lab: "並べ方", def: "s", opts: [["s", "直列"], ["p", "並列"]] } ] } });
   cats.push({ k: "flink", hid: true, up: "blk", t: "ブロック ＞ 連結", items: [], form: { ok: v => linkRun(v), groups: [
       { k: "pos", lab: "どちらと？", def: "dn", opts: [["dn", "下のブロック"], ["up", "上のブロック"]] },
-      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列"], ["p", "並列"], ["l", "左の線でつなぐ（L字）"], ["m", "上下の両方と（ト字）"], ["x", "左の線をはずす"]] } ] } });
+      { k: "how", lab: "つなぎ方", def: "s", opts: [["s", "直列"], ["p", "並列"], ["g", "統合"]] } ] } });
   const mk = cats.find(c => c.k === "mk").items;
   [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].forEach(([k, t]) => mk.push([(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]));
   if (cmk) mk.push(["左の印を外す", act(() => mkSet(u, "")), "", "mk:"]);
@@ -2585,11 +2647,14 @@ function ctxDraw(catK){
       const sv = document.createElement("button"); sv.type = "button"; sv.className = "go"; sv.textContent = "保存"; sv.dataset.a = F.id + ":save"; sv.onclick = e => { e.stopPropagation(); ctxClose(); F.save(i.value.trim()); };
       const dl = document.createElement("button"); dl.type = "button"; dl.textContent = "消す"; dl.dataset.a = F.id + ":clear"; dl.onclick = e => { e.stopPropagation(); ctxClose(); F.save(""); }; w.append(sv, dl); ctxEl.append(w); });
     if (cat.form){ const F = cat.form, V = ctxFV[cat.k] = ctxFV[cat.k] || {};
-      F.groups.forEach(g => { if (V[g.k] == null) V[g.k] = g.def; const l = document.createElement("div"); l.className = "ch"; l.textContent = g.lab; ctxEl.append(l);
-        const w = document.createElement("div"); w.className = "frm-o"; g.opts.forEach(([v, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.a = "fv:" + cat.k + ":" + g.k + ":" + v; if (V[g.k] === v) b.classList.add("sel");
+      const decide = () => { const vv = Object.assign({}, V); ctxClose(); F.ok(vv); };
+      F.groups.forEach(g => { if (V[g.k] == null) V[g.k] = g.def; if (g.showIf && !g.showIf(V)) return; const l = document.createElement("div"); l.className = "ch"; l.textContent = g.lab; ctxEl.append(l);
+        if (g.text){ const w = document.createElement("div"); w.className = "lnrow"; const i = document.createElement("input"); i.type = "text"; i.id = "ctx_" + cat.k + "_" + g.k; i.maxLength = 12; i.value = V[g.k] || ""; i.placeholder = g.ph || ""; i.setAttribute("aria-label", g.ph || g.lab);
+          i.oninput = () => { V[g.k] = i.value; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); decide(); } }; i.onpointerdown = e => e.stopPropagation(); w.append(i); ctxEl.append(w); return; }
+        const w = document.createElement("div"); w.className = "frm-o"; g.opts.forEach(([v, t, dis, ttl, cur]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.a = "fv:" + cat.k + ":" + g.k + ":" + v; if (g.cls) b.classList.add(g.cls); if (V[g.k] === v) b.classList.add("sel"); if (cur) b.classList.add("cur"); if (dis){ b.disabled = true; if (ttl) b.title = ttl; }
           b.onclick = e => { e.stopPropagation(); V[g.k] = v; ctxDraw(cat.k); }; w.append(b); }); ctxEl.append(w); });
       if (cat.note){ const n = document.createElement("div"); n.className = "frm-n"; n.textContent = cat.note; ctxEl.append(n); }
-      add("決定", () => { const vv = Object.assign({}, V); ctxClose(); F.ok(vv); }, "go", "fv:" + cat.k + ":ok"); }
+      add("決定", decide, "dec", "fv:" + cat.k + ":ok"); }
     cat.items.forEach(([t, f, k, a, dis, sub]) => { const b = add(t, sub ? () => ctxDraw(sub) : () => { ctxClose(); f(); }, k, a); if (dis) b.disabled = true; }); add("← " + (cat.up ? "ひとつ前にもどる" : "分類にもどる"), () => ctxDraw(cat.up || ""), "bk", "ctx:back"); }
   ctxPlace();
 }
@@ -3088,7 +3153,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612051131";
+const VER = "版 202612051219";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
