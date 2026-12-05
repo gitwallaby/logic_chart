@@ -1260,6 +1260,7 @@ function blkGo(level){
 }
 function treeBack(){ if (blkU != null && refs[blkU]){ blkGo("0"); return; } dbMode = false; board.classList.remove("dbm"); try { getSelection().removeAllRanges(); } catch(e){} blkLevel = ""; blkDraw(); renderTree(); }
 function blkDraw(){
+  try { update(); } catch(e){}      /* g202612050935 ②: 選んだブロック・打っているブロックが変わったら、隠しの表示も合わせる */
   blkDrawClean(); { const t0 = $("blkTitle"); if (t0) t0.classList.remove("typing"); } const body = $("blkBody"); body.innerHTML = ""; const add = (t, f, k, dis) => { const b = el("button", k || ""); b.textContent = t; if (dis) b.disabled = true; else b.onclick = e => { e.stopPropagation(); f(); }; body.append(b); return b; };
   const H = t => { const l = el("span", "lab"); l.textContent = t; body.append(l); return l; };   /* ④ 画面ごとの見出し */
   { const be = $("blkEnd"); if (be) be.hidden = !blkLevel; }      /* g202612041659 (6): 何も選んでいないときは案内文も『終了』ボタンも出さない */
@@ -1636,7 +1637,7 @@ function frRemove(id){
 function frAutoCol(f){
   for (const r of f.els){ const pts = r.querySelectorAll(".pt"); for (const pt of pts){
     const k = ["c", "y", "w"].find(x => pt.classList.contains(x)) || ((pt.closest(".blk") || { classList: { contains: () => false } }).classList.contains("t-reason") ? "c" : (pt.closest(".blk") || { classList: { contains: () => false } }).classList.contains("t-norm") ? "y" : "");
-    if (k){ try { const c = getComputedStyle(pt).color; if (c) return c; } catch(e){} } } }
+    if (k){ try { const hv = pt.classList.contains("cv"), hm = pt.classList.contains("cm"); if (hv) pt.classList.remove("cv"); if (hm) pt.classList.remove("cm"); const c = getComputedStyle(pt).color; if (hv) pt.classList.add("cv"); if (hm) pt.classList.add("cm"); if (c) return c; } catch(e){} } } }   /* g202612050935 ①: 文字を隠している(.cv は文字を透明にする)間も、枠の色は本来の文字色で決める（透明を拾って枠の線が消えていた） */
   return "";
 }
 let AUTO_N = 0;
@@ -1917,12 +1918,14 @@ function qaOf(c){
   else for (const r of s0.rows){ if (r.b.every(b => b.t === "fact")) r.b.forEach(b => n += cnt(b)); else break; }
   return n;
 }
-function covered(i){ return !!S.hide && !editing && !dbMode && !allShown && i >= qaIdx && i > shownTo && !opened.has(i); }
+/* g202612050935 ②: 隠しているときも、いま文字を打っている/図解編集で選んでいるブロックの文字は普通に見せる（編集を終える・選びを外すと隠しに戻る） */
+function editBlk(){ if (!txMode) return null; try { const pt = edEl || (blkU != null ? board.querySelector('.pt[data-u="' + blkU + '"],.pt[data-vu="' + blkU + '"]') : null); return pt && pt.closest ? pt.closest(".blk") : null; } catch(e){ return null; } }
+function covered(i){ if (!S.hide || editing || dbMode || allShown || i < qaIdx || i <= shownTo || opened.has(i)) return false; const eb = editBlk(); if (eb && eb.querySelector('.pt[data-u="' + i + '"]')) return false; return true; }
 function update(){
   if (cur > shownTo) shownTo = cur;
   board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u);
     e.classList.toggle("cv", cv && S.hide === "all"); e.classList.toggle("cm", cv && S.hide === "m1"); });
-  board.classList.toggle("veil", S.hide === "all" && !editing && !dbMode && !allShown && shownTo < utts.length - 1);
+  board.classList.toggle("veil", S.hide === "all" && !editing && !dbMode && !allShown && shownTo < utts.length - 1 && !editBlk());
   $("showAll").hidden = !S.hide; $("showAll").textContent = allShown ? "隠し直す" : "答えを全部見る";
   board.querySelectorAll(".blk[data-u0]").forEach(e => { const a = +e.dataset.u0, b = +e.dataset.u1;
     e.classList.toggle("on", cur >= a && cur <= b); e.classList.toggle("past", cur > b); });
@@ -3034,7 +3037,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612042312";
+const VER = "版 202612050943";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
