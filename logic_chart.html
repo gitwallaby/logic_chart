@@ -88,7 +88,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 
 /* 区切り */
 .sec+.sec{border-top:1px solid var(--rule);margin-top:20px;padding-top:12px}
-.sec.sm,.sec+.sec.sm{border-top:none;margin-top:14px;padding-top:0}.sec.sm::before{content:"";display:block;width:55%;margin:0 auto 12px;border-top:1px solid var(--rule)}
+.sec.nest,.sec+.sec.nest{border-top:none;margin-top:14px;padding-top:0}.sec.nest::before{content:"";display:block;width:var(--w,80%);margin:0 auto 12px;border-top:1px solid var(--rule)}
 .ctx .frm-o{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}.ctx .frm-o button{flex:0 1 auto;padding:6px 10px}.ctx .frm-o button.sel{outline:2px solid #6fd0ff;background:#1d4a63;color:#fff;font-weight:bold}.ctx .frm-n{font-size:11px;opacity:.75;margin:0 0 4px}
 #blkTitle:empty{display:none}
 .sec-hd{display:flex;align-items:baseline;gap:8px;margin:0 2px 10px;font-size:12.5px;color:var(--gray)}
@@ -1068,13 +1068,17 @@ function mergeInto(u, now){
 function edAct(a){
   if (a === "save"){ commit(); return; }
   if (a === "cancel"){ closeEd(); return; }
-  if (a === "hr" || a === "hr1" || a === "hr2"){
+  if (a === "hr" || a === "hr1" || a === "hr2" || a.indexOf("hrlv:") === 0){
     const u = edU, runs = trimRuns(runsOf(edEl));
     if (!hasText(runs)){ $("editMsg").textContent = "文が空です。"; return; }
     if (htmlOf(runs, false) !== normH(refs[u].p.h)){ ensureCv(); setPart(refs[u].p, runs); }
-    const cv = ensureCv(), r = refs[u], ri = r ? r.sec.rows.indexOf(r.row) : -1;
-    if (ri < 1){ closeEd(); $("editMsg").textContent = "この行は、すでに区切りの最初です。"; return; }
-    const ns = { label: "", rows: r.sec.rows.splice(ri) }; if (a === "hr1") ns.nn = 1; if (a === "hr2") ns.sm = 1; delete ns.rows[0].via;
+    const cv = ensureCv(), r = refs[u], ri = r ? r.sec.rows.indexOf(r.row) : -1, si = r ? cv.sections.indexOf(r.sec) : -1;
+    /* g202612051120: 区切りの最初の行でも、2つ目以降の帰結なら『帰結』を足せる（いまの帰結は見出しだけが残り、その行から下がすべて新しい帰結に入る＝直下に連続）。『横線だけ』は従来どおり最初の行では不可 */
+    if (ri < 0 || si < 0 || (ri < 1 && (si < 1 || a === "hr1"))){ closeEd(); $("editMsg").textContent = "この行は、すでに区切りの最初です。"; return; }
+    const c1 = ecard(), LVx = secLevels(c1, frontHeadInfo(c1)), Lref = LVx[si] ? LVx[si].lv : 1;
+    let L = a === "hr" ? Lref : a === "hr2" ? Lref + 1 : a === "hr1" ? 1 : parseInt(a.slice(5), 10);
+    if (!(L >= 1)) L = Lref; L = Math.max(1, Math.min(L, Lref + 1, 9));
+    const ns = { label: "", rows: r.sec.rows.splice(ri) }; if (a === "hr1") ns.nn = 1; else secSetLv(ns, L); if (ns.rows[0]) delete ns.rows[0].via;
     cv.sections.splice(cv.sections.indexOf(r.sec) + 1, 0, ns); touch(); secEd = cv.sections.indexOf(ns); $("editMsg").textContent = ""; closeEd(); return;
   }
   if (a === "split"){
@@ -1199,7 +1203,7 @@ function txTap(ev){
   if (covered(uu)){ opened.add(uu); update(); }                  /* 隠してある文は、押すと見えるようにして、そのまま直せる */
   edPt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; blkMenu(uu);      /* g202612041428 (1): 左クリック／1回のタップ＝その場で文字編集（押した位置にカーソル。取れなければ文字の最後） */
 }
-/* 見出し（帰結）と横線：S.cv[id].sections[番号] = { label:見出し, nn:1なら「帰結 N」の番号を出さない（横線だけ）, rows:[...] }。
+/* 見出し（帰結）と横線：S.cv[id].sections[番号] = { label:見出し, nn:1なら「帰結 N」の番号を出さない（横線だけ）, lv:帰結のレベル（2以上のとき。sm:1 も付く）, rows:[...]（空でもよい=見出しだけ） }。
    音声の文は変わらないので、光る位置と音声はずれない。 */
 function secOp(si, fn){
   const cv = ensureCv(); fn(cv.sections, cv.sections[si]); touch(); secEd = -1; $("editMsg").textContent = ""; render();
@@ -1212,10 +1216,21 @@ function secEditor(si){
   const add = (t, f, k) => { const b = el("button", k || ""); b.textContent = t; b.onclick = e => { e.stopPropagation(); f(); }; bar.append(b); };
   add("保存", () => { const v = inp.value.trim(); if (v !== (sec.label || "")) secOp(si, (a, x) => { x.label = v; }); else { secEd = -1; render(); } }, "go");
   if (c.kind !== "yk") add(sec.nn ? "「帰結」の番号を出す" : "横線だけにする（番号なし）", () => secOp(si, (a, x) => { if (x.nn) delete x.nn; else x.nn = 1; }));
-  if (c.kind !== "yk") add(sec.sm ? "ふつうの帰結に戻す（横線を長く）" : "小帰結にする（横線を短く）", () => secOp(si, (a, x) => { if (x.sm) delete x.sm; else x.sm = 1; }));
+  const pbar = el("div", "tbar"); pbar.hidden = true;
+  if (c.kind !== "yk" && si > 0){
+    /* g202612051120: 『レベルを変える』＝上の帰結との相対で 大・並列・小（大が複数あるときだけレベルを選ぶ）。直下に続く、より深い帰結も同じだけ動く */
+    const LVs = secLevels(c, frontHeadInfo(c)), Pv = LVs[si - 1].lv, Cur = LVs[si].lv;
+    const padd = (t, f) => { const b = el("button"); b.textContent = t; b.onclick = e => { e.stopPropagation(); f(); }; pbar.append(b); };
+    const apply = L => secOp(si, (a, x) => secShift(a, si, L));
+    const showMain = () => { pbar.textContent = ""; const big = []; for (let l = 1; l < Pv; l++) big.push(l);
+      if (big.length) padd("大", () => big.length === 1 ? apply(big[0]) : showBig(big));
+      padd("並列", () => apply(Pv)); if (Pv < 9) padd("小", () => apply(Pv + 1)); };
+    const showBig = big => { pbar.textContent = ""; big.forEach(l => padd("レベル " + l, () => apply(l))); padd("← もどる", showMain); };
+    add("レベルを変える（いま レベル " + Cur + "）", () => { pbar.hidden = !pbar.hidden; if (!pbar.hidden) showMain(); });
+  }
   if (si > 0) add("この横線を消す（前の区切りとつなぐ）", () => secOp(si, (a, x) => { a[si - 1].rows.push(...x.rows); a.splice(si, 1); }));
   add("やめる", () => { secEd = -1; render(); });
-  box.append(bar); return box;
+  box.append(bar); box.append(pbar); return box;
 }
 function setTx(v){
   /* g202612041428 (1): モードの区別はなくした。setTx(false)＝『選びを外す』（打ちかけの文は自動で保存。編集は続く）。再生は止めない */
@@ -1595,9 +1610,9 @@ function moveRows(group, target, after){
   const cv = ensureCv(), rows = flatRows(cv.sections), g = gi.map(k => rows[k]), tg = rows[ti0];
   if (!tg || g.some(x => !x) || g.includes(tg)) return "same";
   const bak = JSON.stringify([cv.sections, cv.qa]); let acc = 0, mark = null; for (const r of rows){ const n = r.b.reduce((m, b) => m + (b.p || [b]).filter(p => p.s).length, 0); if (!g.includes(r) && acc >= cv.qa && !mark) mark = r; acc += n; }
-  const secOf = r => cv.sections.find(sec => sec.rows.includes(r)), tsec = secOf(tg); g.forEach(r => { const sc = secOf(r); sc.rows.splice(sc.rows.indexOf(r), 1); });
+  const secOf = r => cv.sections.find(sec => sec.rows.includes(r)), tsec = secOf(tg); const srcSecs = new Set(); g.forEach(r => { const sc = secOf(r); srcSecs.add(sc); sc.rows.splice(sc.rows.indexOf(r), 1); });
   const ti = tsec.rows.indexOf(tg) + (after ? 1 : 0); tsec.rows.splice(ti, 0, ...g);
-  cv.sections = cv.sections.filter(sec => sec.rows.length || sec === tsec); g.forEach(r => { if (secOf(r).rows[0] === r) delete r.via; });
+  cv.sections = cv.sections.filter(sec => sec.rows.length || sec === tsec || !srcSecs.has(sec));      /* g202612051120: 見出しだけの帰結（直下に連続）は、動かした行の元の区切りでなければ消さない */ g.forEach(r => { if (secOf(r).rows[0] === r) delete r.via; });
   if (!frContig(cv.sections)){ const o = JSON.parse(bak); cv.sections = o[0]; cv.qa = o[1]; render(); return "frame"; }
   let q = 0, all2 = flatRows(cv.sections); if (mark){ for (const r of all2){ if (r === mark) break; q += r.b.reduce((m, b) => m + (b.p || [b]).filter(p => p.s).length, 0); } } else q = all2.reduce((m, r) => m + r.b.reduce((m2, b) => m2 + (b.p || [b]).filter(p => p.s).length, 0), 0);
   cv.qa = q; touch(); render(); return "ok";
@@ -1849,10 +1864,27 @@ function frontHeadInfo(c){
   for (let i = 0; i < s0.rows.length; i++){ if (w >= qa){ inside = i > 0; break; } w += s0.rows[i].b.reduce((n, b) => n + (b.p || [b]).filter(p => p.s).length, 0); }
   return { on: true, inside };
 }
-function secNumText(c, si, FH){
-  const secs = c.sections, sec = secs[si];
-  if (sec.sm){ let k = 0; for (let j = si; j >= 0; j--){ const x = secs[j]; if (x.nn) continue; if (!x.sm) break; k++; } return "小帰結 " + k; }
-  return "帰結 " + secs.slice(0, si + 1).filter((x, j) => !x.nn && !x.sm && !(FH && FH.on && !FH.inside && j === 0)).length;
+/* g202612051120: 帰結のレベル。sections[i].lv=1〜（足すだけの欄。無ければ、旧『小帰結』sm は2、ほかは1）。lv>=2 のとき、古い版の画面向けに sm:1 も付ける。
+   表示・番号・線の幅は『実効レベル』（直前の帰結の実効レベル+1 を超えない。最初は1）で決める。『横線だけ』nn は番号を数えず、幅だけ従う */
+function secLvRaw(sec){ const v = Math.floor(+sec.lv); return v >= 1 ? v : (sec.sm ? 2 : 1); }
+function secSetLv(sec, L){ L = Math.max(1, Math.min(9, L)); if (L >= 2){ sec.lv = L; sec.sm = 1; } else { delete sec.lv; delete sec.sm; } }
+function secW(L){ return Math.max(34, 100 - 18 * (L - 1)); }
+function secLevels(c, FH){
+  const secs = c.sections, out = [], cnt = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]; let prev = 0;
+  secs.forEach((sec, j) => {
+    if (c.kind === "yk"){ out.push({ lv: 1, num: "" }); return; }
+    const eff = Math.max(1, Math.min(secLvRaw(sec), prev + 1, 9)), hid = !!(FH && FH.on && !FH.inside && j === 0);
+    if (sec.nn || hid){ out.push({ lv: hid ? 1 : eff, num: "" }); return; }
+    cnt[eff]++; for (let k = eff + 1; k < cnt.length; k++) cnt[k] = 0; prev = eff;
+    const parts = []; for (let k = 1; k <= eff; k++) parts.push(Math.max(cnt[k], 1));
+    out.push({ lv: eff, num: "帰結 " + parts.join("-") });
+  });
+  return out;
+}
+function secNumText(c, si, FH){ return secLevels(c, FH)[si].num; }
+function secShift(arr, si, L){
+  const c = ecard(), cc = Object.assign({}, c, { sections: arr }), LV = secLevels(cc, frontHeadInfo(cc)), old = LV[si].lv, d = L - old;
+  for (let j = si; j < arr.length; j++){ if (j > si && LV[j].lv <= old) break; secSetLv(arr[j], LV[j].lv + d); }
 }
 function render(){
   txMode = editOn(); lockWas = isLocked(); { const bb = $("blkBar"); if (bb) bb.hidden = !txMode; document.body.classList.toggle("txon", txMode); document.body.classList.toggle("locked", lockWas); }
@@ -1871,11 +1903,12 @@ function render(){
   const top = el("div", "row one top"); top.append(makeBlock({ t:"subj", h:deckOf(c), s:deckOf(c) + "。" })); board.append(top);
   if (c.flow) board.append(makeFlow(c.flow));
   const FH = frontHeadInfo(c), FHqa = qaOf(c);      /* g202612041659 (1): 表面に帰結の見出しを出さない（裏面から始める）。見出しに名前を入れてあるカード・見出しなしの区切りにしてあるカードは、今までどおり */
+  const LV = secLevels(c, FH);
   c.sections.forEach((sec, si) => {
-    let s = el("section", "sec" + (sec.sm && c.kind !== "yk" ? " sm" : ""));
+    const Lx = LV[si].lv; let s = el("section", "sec" + (Lx > 1 ? " nest" : "")); s.dataset.lv = Lx; if (Lx > 1) s.style.setProperty("--w", secW(Lx) + "%");
     const mkHd = sx => {
-      const hd = el("div", "sec-hd");
-      if (c.kind !== "yk" && !sec.nn){ const n = el("span"); n.textContent = secNumText(c, si, FH); hd.append(n); }
+      const hd = el("div", "sec-hd"); if (Lx > 1) hd.style.marginLeft = ((100 - secW(Lx)) / 2) + "%";
+      if (c.kind !== "yk" && !sec.nn){ const n = el("span"); n.textContent = LV[si].num; hd.append(n); }
       if (sec.label){ const lb = el("b"); lb.textContent = sec.label; hd.append(lb); }
       if (txMode){ if (!hd.childNodes.length){ const e = el("span"); e.textContent = "（見出しなし。タップして直す）"; hd.append(e); }
         hd.onclick = () => { if (edEl && !commit()) return; secEd = si; render(); }; }
@@ -1885,7 +1918,7 @@ function render(){
     const frontOnly = FH.on && si === 0; let split = false;
     if (!frontOnly) mkHd(s);
     sec.rows.forEach((row, ri) => {
-      if (frontOnly && FH.inside && !split && ri > 0 && utts.length >= FHqa){ board.append(s); s = el("section", "sec"); mkHd(s); split = true; }
+      if (frontOnly && FH.inside && !split && ri > 0 && utts.length >= FHqa){ board.append(s); s = el("section", "sec"); s.dataset.lv = Lx; mkHd(s); split = true; }
       else if (ri > 0){ const w = el("div", "wire" + (row.via ? " via" : "") + (sec.rows[ri - 1].lo && sec.rows[ri - 1].k === "ladder" ? " lof" : "")); w.dataset.w = utts.length;
         if (row.via){ const l = el("span", "lbl"); l.textContent = row.via; w.append(l); } s.append(w); }
       const r = el("div", "row " + (row.k || "one")); r._row = row; r.style.setProperty("--n", row.b.length); r.dataset.w = utts.length;
@@ -2483,16 +2516,25 @@ function ctxCats(u){
     save: v => { pre(); lnOp(x => { if (v) x.row.via = v; else delete x.row.via; }, v ? "矢印の文字を入れました。" : "矢印の文字を消しました。", "0"); } });
   if (R.row && R.row.b.length > 1 && bi1 >= 0 && bi1 < R.row.b.length - 1) lnFields.push({ id: "ctxJl", lab: "次のブロックとの間の線の文字", val: (R.row.jl || [])[bi1] || "", ph: "線の文字（空で消す）", quick: ["又は", "かつ", "そして"],
     save: v => { pre(); lnOp(x => { const a = (x.row.jl || []).slice(); while (a.length < x.row.b.length - 1) a.push(""); a[x.row.b.indexOf(x.b)] = v; x.row.jl = a.some(Boolean) ? a : undefined; if (!x.row.jl) delete x.row.jl; }, v ? "線の文字を入れました。" : "線の文字を消しました。", "0"); } });
+  /* g202612051120: 『この行から帰結』＝大・並列・小。基準はこの行がいる帰結のレベル。並列=同じレベル、大=それより浅いレベル、小=1つ深いレベル。候補が1つなら選ばせない */
+  const cc0 = ecard(), LV0 = secLevels(cc0, frontHeadInfo(cc0)), si0 = R.sec ? cc0.sections.indexOf(R.sec) : -1, Lref = si0 >= 0 && LV0[si0] ? LV0[si0].lv : 1;
+  const bigC = []; for (let l = 1; l < Lref; l++) bigC.push(l);
+  const lvAct = L => act2("hrlv:" + L), hrItems = [
+    bigC.length === 0 ? ["大（これより大きい帰結はありません）", () => {}, "", "hr:big", true] : bigC.length === 1 ? ["大（レベル " + bigC[0] + "）", lvAct(bigC[0]), "", "hr:big"] : ["大  ›", () => {}, "", "hr:big", false, "hrbig"],
+    ["並列（レベル " + Lref + "）", lvAct(Lref), "", "hr:par"],
+    Lref >= 9 ? ["小（これより深くはできません）", () => {}, "", "hr:small", true] : ["小（レベル " + (Lref + 1) + "）", lvAct(Lref + 1), "", "hr:small"] ];
   const cats = [
     { k: "blk", t: "ブロック", items: blkItems },
     { k: "str", t: "構造", items: [
       ["枠でまとめる", act(() => blkGo("frame")), ""],
       ["対応づけ", act(() => blkGo("pair")), ""] ].concat(yk0 ? [["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]
-        : [["この行から新しい帰結", act2("hr"), "", "str:hr"], ["この行から小帰結", act2("hr2"), "", "str:hr2"], ["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]) },   /* g202612050948 ②: 帰結を足すボタンは『構造』に置く（ブロックの『連結』からは外した） */
+        : [["この行から帰結  ›", () => {}, "", "str:hr", false, "hrgrp"], ["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]) },   /* g202612050948 ②: 帰結を足すボタンは『構造』に置く（ブロックの『連結』からは外した） */
     { k: "mk", t: "バッジ", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線", items: relItems, fields: lnFields }
   ];
+  cats.push({ k: "hrgrp", hid: true, up: "str", t: "構造 ＞ この行から帰結", items: hrItems });
+  if (bigC.length > 1) cats.push({ k: "hrbig", hid: true, up: "hrgrp", t: "この行から帰結 ＞ 大", items: bigC.map(l => ["レベル " + l, lvAct(l), "", "hr:big:" + l]) });
   cats.push({ k: "fadd", hid: true, up: "blk", t: "ブロック ＞ 追加", items: [], form: { ok: v => act2("addx:" + v.pos + ":" + v.edge + ":" + v.arr)(), groups: [
       { k: "pos", lab: "どこに足す？", def: "dn", opts: [["dn", "下"], ["up", "上"]] },
       { k: "edge", lab: "縁", def: "b", opts: [["b", "縁あり"], ["n", "縁なし"]] },
@@ -3046,7 +3088,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612051054";
+const VER = "版 202612051131";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
