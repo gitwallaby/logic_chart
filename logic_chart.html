@@ -162,7 +162,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .pt.q{font-size:13px}
 .c{color:var(--cyan)} .y{color:var(--yellow)}
 .recline{margin:2px 0}
-.ktop{margin:6px 0 2px;font-size:13px;line-height:1.7}.ktop .kyr{display:inline-block;background:#3a4a35;border:1px solid #5c7a52;border-radius:99px;padding:1px 10px;margin:0 6px 4px 0;font-size:12px}.ktop .kh{display:block;margin:2px 0}.ktop a{color:#8fc1ff}.ktop button{font:inherit;font-size:11.5px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.ktop .khn{font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border-radius:99px}.ktop .khx{display:inline-block;font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border:1px dashed var(--btnline);border-radius:99px;color:var(--gray)}
+.ktop{margin:6px 0 2px;font-size:13px;line-height:1.7}.ktop .kyr{display:inline-block;background:#3a4a35;border:1px solid #5c7a52;border-radius:99px;padding:1px 10px;margin:0 6px 4px 0;font-size:12px}.ktop .kh{display:block;margin:2px 0}.ktop a{color:#8fc1ff}.ktop button{font:inherit;font-size:11.5px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.ktop .khn{font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border-radius:99px}.ktop .hxc{display:inline-block;margin:0 6px 4px 0}.ktop .hxc .khn,.ktop .hxc .khx{margin:0}.ktop .hxc a,.ktop .hxc .hxd{font-size:11px;margin-left:3px;color:#8fc1ff;text-decoration:none;cursor:pointer;background:none;border:0;padding:0 2px}.hxres{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.hxres button{font:inherit;font-size:12.5px;padding:3px 10px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}.ktop .khx{display:inline-block;font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border:1px dashed var(--btnline);border-radius:99px;color:var(--gray)}
 .memo h3{margin:0 0 6px;font-size:14px}.memo textarea{width:100%;box-sizing:border-box;min-height:64px;font:inherit;font-size:14px;line-height:1.6;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:6px 8px;resize:vertical}.memo .small{margin-top:2px;min-height:1em}
 .tabs{display:flex;gap:6px;margin:8px 0 0}.tabs button{flex:1;font:inherit;padding:8px 6px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:#3a4a35;border-color:#5c7a52;font-weight:bold}
 #app.cb > *:not(.tabs):not(#cbTab){display:none!important}#app:not(.cb) #cbTab{display:none}
@@ -498,6 +498,9 @@ body{padding-bottom:215px}
       <h3>起案チェック（CSV）</h3>
       <div class="act"><button class="grad" id="kIn">起案チェックのCSVを選ぶ</button> <button class="grad" id="kClr">起案チェックのデータを全部消す</button><input type="file" id="kFile" accept=".csv,.tsv,.txt,text/csv" multiple hidden></div>
       <p class="small" id="kMsg"></p>
+      <h3>判例の一覧（CSV）</h3>
+      <div class="act"><button class="grad" id="hxIn">判例の一覧のCSVを選ぶ</button><input type="file" id="hxFile" accept=".csv,.txt,text/csv" hidden></div>
+      <p class="small" id="hxMsg"></p>
     </details>
     <details class="panel" id="expTop" hidden><summary>📤 エクスポート</summary>
       <h3>直した内容（PC用）</h3>
@@ -680,7 +683,7 @@ const lrCache = new Map();   /* 後で確認の一覧：元のカードごとの
 let DATA = null, CARDS = [], list = [], pi = 0, cur = -1, playing = false, utts = [], hasAudio = false, synced = false, tok = 0, objUrl = null;
 
 /* ---------- 設定（この端末に保存） ---------- */
-let S = { decks:{}, imps:[1,2,3], shuffle:true, rate:1, grad:{}, last:null, ord:{}, heard:{}, mode:"imp", edits:[], imp:{}, deckOv:{}, hide:"all", hideDef:0, think:0, tx:{}, cv:{}, edAu:"vv", rd:{}, kian:{}, memo:{}, kov:{}, kx:{}, pl:{}, cs:{}, scope:"filter", csSel:[], tags:{}, tagSel:[], tagMode:"any", q:"", rev:{}, pg:{}, pgSel:[], pgBak:null, tagQ:"", cdel:{}, delBak:{}, log:{}, auto:true, weak:false, ts:{}, gcid:"", gLast:0, newCards:{}, gate:false, dbq:{}, tree:{}, dbPlace:null };
+let S = { decks:{}, imps:[1,2,3], shuffle:true, rate:1, grad:{}, last:null, ord:{}, heard:{}, mode:"imp", edits:[], imp:{}, deckOv:{}, hide:"all", hideDef:0, think:0, tx:{}, cv:{}, edAu:"vv", rd:{}, kian:{}, memo:{}, kov:{}, kx:{}, cj:{}, hx:null, pl:{}, cs:{}, scope:"filter", csSel:[], tags:{}, tagSel:[], tagMode:"any", q:"", rev:{}, pg:{}, pgSel:[], pgBak:null, tagQ:"", cdel:{}, delBak:{}, log:{}, auto:true, weak:false, ts:{}, gcid:"", gLast:0, newCards:{}, gate:false, dbq:{}, tree:{}, dbPlace:null };
 try { const _raw = JSON.parse(localStorage.getItem("rp_set") || "{}"); Object.assign(S, _raw); if (_raw.plOn && !_raw.scope) S.scope = "pl"; } catch(e){}
 /* タグの条件（g202611271821）: S.tagRule = "auto"(種類ごと。既定) | "any"(どれか1つ) | "all"(全部含む)。前の S.tagMode の "all" は "all" に引き継ぐ。S.plCur = いま使うプレイリストの名前（端末ごと。"main" は前からある再生順＝『メイン』） */
 if (!["auto", "any", "all"].includes(S.tagRule)) S.tagRule = S.tagMode === "all" ? "all" : "auto";
@@ -776,6 +779,7 @@ async function importFiles(files){
           Object.keys(o.memo || {}).forEach(id => { if (!S.memo[id]) S.memo[id] = o.memo[id]; });
           Object.keys(o.kov || {}).forEach(id => { if (!S.kov[id]) S.kov[id] = o.kov[id]; });
           Object.keys(o.kx || {}).forEach(id => { if (!S.kx[id]) S.kx[id] = o.kx[id]; });
+          Object.keys(o.cj || {}).forEach(id => { if (!S.cj[id]) S.cj[id] = o.cj[id]; });
           Object.keys(o.pl || {}).forEach(id => { if (!S.pl[id]) S.pl[id] = o.pl[id]; });
           Object.keys(o.cs || {}).forEach(id => { if (!S.cs[id]) S.cs[id] = o.cs[id]; });
           Object.keys(o.pg || {}).forEach(id => { if (!S.pg[id]) S.pg[id] = o.pg[id]; });
@@ -1807,10 +1811,10 @@ function setEditing(v){ if (v && isLocked()){ lockMsg(); return; } if (v && dbMo
   $("editBox").hidden = !v; if (v && txMode){ setTx(false); } if (v && playing) stop(); render(); }
 $("edit").onclick = () => setEditing(!editing);
 $("editOut").onclick = async () => {
-  if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
+  if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.cj).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
   const d = new Date(), z = n => String(n).padStart(2, "0");
   const name = "編集_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + ".json";
-  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
+  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
   /* claude.ai の中では保存の確認が出る。PCで再生ページ.htmlを直接開いたときは、そのままダウンロードする */
   let dl = null;
   try { if (window.claude && window.claude.use) dl = await window.claude.use("downloads"); } catch(e){}
@@ -2917,10 +2921,10 @@ $("txtAll").onclick = () => exportCards(false); $("txtChg").onclick = () => expo
 const G_FOLDER = "logic_chart_sync", G_FOLDER_OLD = "論証フローチャート同期", G_FILE = "編集データ.json", G_SCOPE = "https://www.googleapis.com/auth/drive.file";
 /* 名前を英語にそろえる前の名前。見つからないときは前の名前で探し、見つかったら新しい名前に直す（ドライブ側を先に直していなくても動く） */
 const OLD_NAME = { "decision_tree_inbox.json": "DB送信.json", "decision_tree_placement.json": "DB配置.json" };
-const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian]];
+const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian]];
 let gTok = "", gExp = 0, gBusy = false;
 function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S.newCards[k] && S.newCards[k].pend); if (!pend.length) return o; const r = Object.assign({}, o); pend.forEach(k => delete r[k]); return r; }   /* 保存していない新しいカードは同期しない */
-function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, study: { rev: S.rev, log: S.log } }; }
+function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
 function mergeSnap(o){
@@ -3042,7 +3046,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612050957";
+const VER = "版 202612051054";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3691,6 +3695,42 @@ function kEditor(c, e){
 }
 /* 自分で足した補足の項目: S.kx[カードid] = [{ id, n:名前, t:文章 }]。CSVとは関係なく残り、CSVを取り込み直しても消えない。同期あり(kind kx。カード1枚ごとに、新しい方の全体を採用) */
 let kxEd = null;
+/* 判例の一覧（g202612051047）: S.hx = { at, src, base(PDFの置き場のパス前半), sheet(判例スプシのURL。#gid つき), rows:{ 区分コード:番号 : [事件名, フォルダ, ファイル名, 判例スプシの行] } }。端末ごと（同期しない。CSVを取り込む）。PCのパス・スプシのURLはCSVにだけあり、このページのコードには入れない。
+   カードごとの関連判例 S.cj[カードid] = [区分コード:番号, …]（自分で足した分。同期あり。kind cj）。起案チェック由来の関連判例（S.kian）とあわせて、カードの上に出す。 */
+function hxKeyOf(s){ const m = String(s || "").normalize("NFKC").match(/^\s*(\d{2}[a-z]?:[\w.]+)/i); return m ? m[1] : ""; }
+function hxRow(k){ return (S.hx && S.hx.rows && S.hx.rows[k]) || null; }
+function hxName(k){ const h = hxRow(k); return h ? k + " " + h[0] : k; }
+function hxPath(k){ const h = hxRow(k); if (!h || !h[2]) return ""; return (S.hx.base || "") + (h[1] ? h[1] + "\\" : "") + h[2]; }
+function hxSheetUrl(k){ const h = hxRow(k); return h && h[3] && S.hx.sheet ? S.hx.sheet + "&range=A" + h[3] : ""; }
+function hxImport(text, fname){
+  const rows = csvParse(text), o = { at: Date.now(), src: fname, base: "", sheet: "", rows: {} }; let n = 0;
+  rows.forEach(r => { const a = String(r[0] == null ? "" : r[0]).replace(/^﻿/, "").trim(); if (!a) return;
+    if (a === "#base"){ o.base = String(r[1] || ""); return; } if (a === "#sheet"){ o.sheet = String(r[1] || ""); return; }
+    if (a[0] === "#" || a === "key") return;
+    o.rows[a] = [String(r[1] || ""), String(r[2] || ""), String(r[3] || ""), String(r[4] || "")]; n++; });
+  if (!n) throw new Error("判例の行がありません");
+  S.hx = o; save(); return n;
+}
+function hxChip(c, h){
+  const w = el("span", "hxc"); w.append(kCase(h.n, h.p));
+  const u = h.k ? hxSheetUrl(h.k) : ""; if (u){ const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗表"; a.title = "判例スプシのこの判例の行を開きます"; w.append(a); }
+  if (h.man){ const x = el("button", "hxd"); x.type = "button"; x.textContent = "×"; x.title = "この関連判例を外します"; x.onclick = () => { const arr = ((S.cj && S.cj[c.id]) || []).filter(k => k !== h.k); if (arr.length) S.cj[c.id] = arr; else delete S.cj[c.id]; st("cj", c.id); save(); renderKian(); }; w.append(x); }
+  return w;
+}
+function cjForm(c){
+  const w = el("div", "kedit"), inp = el("input"); inp.placeholder = "判例の名前か番号で探す"; w.append(inp);
+  const res = el("div", "hxres"); w.append(res);
+  const draw = () => { res.innerHTML = ""; const q = normQ(inp.value).replace(/\s+/g, ""); if (!q) return;
+    if (!S.hx){ res.textContent = "判例の一覧が取り込まれていません"; return; }
+    const have = new Set((S.cj && S.cj[c.id]) || []); let n = 0;
+    for (const k in S.hx.rows){ if (have.has(k)) continue; const t = normQ(k + S.hx.rows[k][0]).replace(/\s+/g, ""); if (!t.includes(q)) continue;
+      const b = el("button"); b.type = "button"; b.textContent = hxName(k); b.onclick = () => { const arr = ((S.cj && S.cj[c.id]) || []).slice(); arr.push(k); S.cj[c.id] = arr; st("cj", c.id); save(); renderKian(); };
+      res.append(b); if (++n >= 15) break; }
+    if (!n) res.textContent = "見つかりません"; };
+  inp.oninput = draw;
+  const row = el("div", "act"), cn = el("button", "grad"); cn.type = "button"; cn.textContent = "閉じる"; cn.onclick = () => { kxEd = null; renderKian(); }; row.append(cn); w.append(row);
+  setTimeout(() => inp.focus(), 0); return w;
+}
 function kxList(c){ return (S.kx && S.kx[c.id]) || []; }
 function kxPut(c, arr){ if (!S.kx) S.kx = {}; if (arr.length) S.kx[c.id] = arr; else delete S.kx[c.id]; st("kx", c.id); save(); kxEd = null; renderKian(); }
 function kxForm(c, it){
@@ -3714,7 +3754,9 @@ function renderKian(){
   ents.forEach(e => { const y = (e.yr || "") ? (e.yr.includes(deckOf(c)) ? e.yr : e.yr + "(" + deckOf(c) + ")") : ""; if (y && !yrs.includes(y)) yrs.push(y);
     (e.r.hj || []).forEach(h => { const k = h.n || h.p; if (k && !hj.has(k)) hj.set(k, h); else if (k && h.p && !hj.get(k).p) hj.get(k).p = h.p; }); if (e.gone) goneL.push(e); else qs.push(e); });
   if (yrs.length){ const l = el("span", "kh"); l.append(document.createTextNode("出題：")); yrs.forEach(y => { const b = el("span", "kyr"); b.textContent = y; l.append(b); }); top.append(l); }
-  if (hj.size){ const l = el("span", "kh"); l.append(document.createTextNode("関連判例：")); [...hj.values()].forEach(h => { const nm = h.n || "判例"; l.append(kCase(nm, h.p)); }); top.append(l); }
+  const hjAll = new Map(); [...hj.values()].forEach(h => { const k = hxKeyOf(h.n || ""); const id = k || h.n || h.p; if (id && !hjAll.has(id)) hjAll.set(id, { k, n: h.n || "判例", p: h.p || hxPath(k), man: false }); });
+  ((S.cj && S.cj[c.id]) || []).forEach(k => { if (hjAll.has(k)){ hjAll.get(k).man = true; return; } hjAll.set(k, { k, n: hxName(k), p: hxPath(k), man: true }); });
+  if (hjAll.size){ const l = el("span", "kh"); l.append(document.createTextNode("関連判例：")); [...hjAll.values()].forEach(h => l.append(hxChip(c, h))); top.append(l); }
   if (qs.length){ const l = el("span", "kh"); const b = el("button"); b.type = "button"; b.textContent = "✎ 出題・判例・補足を直す"; b.onclick = () => { kEd = qs[0].ek; renderKian(); const k = $("kBot"); if (k.scrollIntoView) k.scrollIntoView({ block: "center" }); }; l.append(b); top.append(l); }
   top.hidden = !top.childNodes.length;
   const h3 = el("h3"); h3.textContent = "📎 補足（読み上げません）"; bot.append(h3);
@@ -3731,10 +3773,17 @@ function renderKian(){
     const b = el("b"); b.textContent = it.n; const pre = el("pre"); pre.append(kFmt(it.t)); d.append(b, pre);
     const f = el("div", "small"); f.textContent = "（自分で足した項目） "; const eb = el("button", "grad"); eb.type = "button"; eb.textContent = "✎ 直す"; eb.onclick = () => { kxEd = it.id; renderKian(); }; f.append(eb); d.append(f); bot.append(d); });
   if (kxEd === "new"){ const d = el("div", "kq"); d.append(kxForm(c, null)); bot.append(d); }
-  else { const d = el("div", "act"); const ab = el("button", "grad"); ab.type = "button"; ab.id = "kxAdd"; ab.textContent = "＋補足の項目を足す"; ab.onclick = () => { kxEd = "new"; renderKian(); }; d.append(ab); bot.append(d); }
+  else { const d = el("div", "act"); const ab = el("button", "grad"); ab.type = "button"; ab.id = "kxAdd"; ab.textContent = "＋補足の項目を足す"; ab.onclick = () => { kxEd = "new"; renderKian(); }; d.append(ab);
+    const jb = el("button", "grad"); jb.type = "button"; jb.id = "cjAdd"; jb.textContent = "＋関連判例を足す"; jb.onclick = () => { kxEd = "cj"; renderKian(); }; d.append(jb); bot.append(d); }
+  if (kxEd === "cj"){ const d = el("div", "kq"); d.append(cjForm(c)); bot.append(d); }
   bot.hidden = false;
 }
 $("kIn").onclick = () => $("kFile").click();
+$("hxIn").onclick = () => $("hxFile").click();
+$("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.target.value = ""; if (!f) return; const out = $("hxMsg");
+  try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
+    const n = hxImport(text, f.name); out.textContent = "✔ 判例 " + n + " 件を取り込みました。"; toast("判例の一覧を取り込みました", "ok"); renderKian(); }
+  catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
 $("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; const out = $("kMsg"); out.textContent = "読み込み中…";
   /* g202612030927 ⑦: 複数のCSVを一度に選べる(Apps Script が1つのフォルダに出した起案チェックのCSVをまとめて取り込むため) */
   const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, ng = [], rs = [];
@@ -3825,14 +3874,14 @@ function bulkChange(cs, o){ let n = 0;
 function bulkCardDel(cs){
   const at = Date.now(), keepId = (() => { try { const k = card().id; return cs.some(c => c.id === k) ? null : k; } catch(e){ return null; } })();
   cs.forEach(c => { const id = c.id, bak = { at, title: c.title, deck: deckOf(c) };
-    ["cv", "tags", "imp", "deckOv", "cs", "pg", "rev", "memo", "kov", "kx", "tree", "newCards"].forEach(k => { if (S[k] && S[k][id] !== undefined) bak[k] = JSON.parse(JSON.stringify(S[k][id])); });
+    ["cv", "tags", "imp", "deckOv", "cs", "pg", "rev", "memo", "kov", "kx", "cj", "tree", "newCards"].forEach(k => { if (S[k] && S[k][id] !== undefined) bak[k] = JSON.parse(JSON.stringify(S[k][id])); });
     S.delBak[id] = bak; S.cdel[id] = { on: 1, ts: at, title: c.title }; st("cdel", id); });
   CB.sel.clear(); save(); CARDS = liveCards(); stop(); list = []; pi = 0; buildList(keepId); fillPick(); renderTagFilter(); load(false); renderCb(); toast(cs.length + " 枚を削除しました（『🗑 ゴミ箱』から戻せます）", "ok", 4000); }
 /* ゴミ箱：S.cdel[id] = { on:1, ts, title, gone? }。戻す＝on:0（控え S.delBak で足りないデータを戻す）。完全に消す＝gone:1（控えを消す。data.json のカード自体は物理的に消せないので、見えないままになるだけ）。同期は cdel の新しい方が勝つ */
 function trashList(){ return Object.keys(S.cdel).filter(id => S.cdel[id] && S.cdel[id].on && !S.cdel[id].gone).map(id => Object.assign({ id }, S.cdel[id])).sort((a, b) => (b.ts || 0) - (a.ts || 0)); }
 function trashReload(){ let keep = null; try { keep = card().id; } catch(e){} CARDS = liveCards(); stop(); list = []; pi = 0; buildList(keep); fillPick(); renderTagFilter(); load(false); renderCb(); }
 function trashRestore(ids){ const at = Date.now();
-  ids.forEach(id => { const b = S.delBak[id]; if (b) ["cv", "tags", "imp", "deckOv", "cs", "pg", "rev", "memo", "kov", "kx", "tree", "newCards"].forEach(k => { if (b[k] !== undefined && S[k] && S[k][id] === undefined) S[k][id] = JSON.parse(JSON.stringify(b[k])); });
+  ids.forEach(id => { const b = S.delBak[id]; if (b) ["cv", "tags", "imp", "deckOv", "cs", "pg", "rev", "memo", "kov", "kx", "cj", "tree", "newCards"].forEach(k => { if (b[k] !== undefined && S[k] && S[k][id] === undefined) S[k][id] = JSON.parse(JSON.stringify(b[k])); });
     S.cdel[id] = { on: 0, ts: at, title: (S.cdel[id] || {}).title }; st("cdel", id); delete S.delBak[id]; });
   save(); trashReload(); }
 function trashGone(ids){ const at = Date.now(); ids.forEach(id => { S.cdel[id] = { on: 1, ts: at, title: (S.cdel[id] || {}).title, gone: 1 }; st("cdel", id); delete S.delBak[id]; }); save(); renderCb(); }
