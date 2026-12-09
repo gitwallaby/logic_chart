@@ -524,6 +524,7 @@ body{padding-bottom:215px}
         <label><input type="checkbox" id="fChime">待っているとき、20秒ごとに音で知らせる</label>
         <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
       </div>
+      <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ（Microsoft）</option><option value="vv">VOICEVOX</option></select></label>
     </details>
     <div class="gsync"><button class="grad" id="gBtn">☁ Googleドライブと同期</button><button class="grad" id="ncBtn">＋新しいカード</button><button class="grad" id="treeTop">🌳 ツリー</button><span class="small" id="verTag"></span><span class="small" id="gMsg"></span></div>
     <div class="panel rec" id="rec">
@@ -576,7 +577,7 @@ body{padding-bottom:215px}
         <div id="tgSug"></div>
       </div>
       <select class="pick" id="pick" aria-label="カードを選ぶ"></select>
-      <select class="pick rdsel" id="selRd" aria-label="このカードの読み手"><option value="vv">読み手：VOICEVOX（PCで作った音声）</option><option value="tts">読み手：端末の読み上げ（Edge なら Microsoft の声）</option></select>
+      <select class="pick rdsel" id="selRd" aria-label="このカードの読み手"><option value="vv">読み手：VOICEVOX（PCで作った音声）</option><option value="tts">読み手：端末の読み上げ（Microsoft）</option></select>
       <div class="flag" id="flag" hidden></div>
       <div class="small" id="src"></div>
       <div class="ktop" id="kTop" hidden></div>
@@ -910,8 +911,8 @@ function mergeStudy(st){
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const MKS = { "+": ["⊕", "mkp"], "p": ["⊕", "mkp"], "⊕": ["⊕", "mkp"], "-": ["⊖", "mkm"], "m": ["⊖", "mkm"], "⊖": ["⊖", "mkm"], "▲": ["▲", "mkt"], "t": ["▲", "mkt"] };
 /* g202611302119 (b)(c): 原則・例外バッジ。ブロックは b.bd、枠は cv.fp[枠のid].bd に "R"|"E"|"RE"|"RRE"|"RRRE"。枠の横の図形記号は cv.fp[枠のid].sy に "+"|"-"|"▲"（枠の左上のラベルに、番号と同じ位置で出る）。どちらも図の直し(S.cv)に入るので同期・取り消しに乗る。知らない値は無視 */
-const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"], GU: ["具", "具体化", "#8fd36b"], GN: ["限", "限定", "#e86a92"], Y: ["要", "要件", "#f2c94c"] };   /* g202612082333 (6): 『要件』のバッジ（試作）。Y＝要件 */
-const BD_RE = ["R", "E", "RE", "RRE", "RRRE"], BD_GL = ["GU", "GN", "Y"];   /* g202612051752: 具体化(具)・限定(限)も b.bd / cv.fp[枠].bd に入る(原則・例外と同じ欄。1つだけ) */
+const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"], GU: ["具", "具体化", "#8fd36b"], GN: ["限", "限定", "#e86a92"], KA: ["緩", "緩和・拡張", "#4dd0e1"], Y: ["要", "要件", "#f2c94c"] };   /* g202612082333 (6): 『要件』のバッジ（試作）。Y＝要件 */
+const BD_RE = ["R", "E", "RE", "RRE", "RRRE"], BD_GL = ["GU", "GN", "KA", "Y"];   /* g202612100551 (2): 『緩和・拡張』(緩)＝『限定』の対。同じ欄(b.bd / cv.fp[枠].bd)に入るのでデータの形・同期は変わらない */   /* g202612051752: 具体化(具)・限定(限)も b.bd / cv.fp[枠].bd に入る(原則・例外と同じ欄。1つだけ) */
 const SY = { "+": "＋", "-": "－", "▲": "▲" };
 function bdBadge(k, cls){ const b = BD[k]; if (!b) return null; const e = el("span", cls + (b[0].length === 1 ? " c1" : ""), b[0]); e.title = b[1]; e.style.background = b[2]; e.setAttribute("aria-label", b[1]); return e; }
 function bdSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; if (k) R.b.bd = k; else delete R.b.bd; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = k ? "✔ バッジ（" + BD[k][1] + "）をつけました。" : "✔ バッジを外しました。"; }
@@ -1020,7 +1021,9 @@ let edPt = null;   /* ④-2(c): 最後にブロックを押した位置。文字
 let txMode = true, edEl = null, edU = -1, lastSel = null, refs = [], curRow = null, curSec = null;
 function edited(c){ return !!S.cv[c.id]; }
 /* 読み手：vv＝PCで作ったVOICEVOXの音声、tts＝端末の読み上げ（Edgeなら Microsoft の声）。カードごとに選べる。選んでいなければ、文言を直したカードは tts、そのほかは vv */
-function reader(c){ const r = S.rd && S.rd[c.id]; return r === "vv" || r === "tts" ? r : (edited(c) ? "tts" : "vv"); }
+/* g202612100551 (3): 端末の既定の読み手 S.rdDef（'tts'＝端末の読み上げ〈Microsoft〉・'vv'＝VOICEVOX）。選んだことがない端末は 'tts'。カードごとに選んだ読み手(S.rd)はそのまま優先（上書きしない）。既定を VOICEVOX にした端末では、前と同じく文言を直したカードだけ端末の読み上げ */
+function rdDef(){ return S.rdDef === "vv" ? "vv" : "tts"; }
+function reader(c){ const r = S.rd && S.rd[c.id]; return r === "vv" || r === "tts" ? r : (rdDef() === "tts" ? "tts" : (edited(c) ? "tts" : "vv")); }
 function sigOf(sections){ const out = []; sections.forEach(sec => sec.rows.forEach(row => row.b.forEach(b => (b.p || [b]).forEach(p => { if (p.s) out.push(nows(plainOf(p.h))); })))); return out.join("|"); }
 function ensureCv(){ const c = card();
   if (!S.cv[c.id]){ S.cv[c.id] = { sig: sigOf(c.sections), qa: qaOf(c), sections: JSON.parse(JSON.stringify(c.sections)) }; if (c.fp && Object.keys(c.fp).length) S.cv[c.id].fp = JSON.parse(JSON.stringify(c.fp)); render(); }
@@ -1457,7 +1460,7 @@ function blkDraw(){
       grp("re", "R・E…", BD_RE.includes(fo.bd), () => BD_RE.forEach(bdb));
       add((fo.n ? "✔ " : "") + (fo.n ? "1.2.3…：" + numLabel(fo.n) : "1.2.3…  ›"), () => frNumOpen(frSelId)).dataset.a = "fn:open";
       grp("sy", "＋－▲", !!fo.sy, () => Object.keys(SY).forEach(k => { const b = add((fo.sy === k ? "✔ " : "") + SY[k] + (k === "+" ? " プラス面" : k === "-" ? " マイナス面" : " 批判"), () => frProp(frSelId, o => { if (o.sy === k) delete o.sy; else o.sy = k; })); b.dataset.a = "fsy:" + k; }));
-      grp("gl", "具体化・限定・要件", BD_GL.includes(fo.bd), () => BD_GL.forEach(bdb));
+      grp("gl", "具体化・限定・緩和・要件", BD_GL.includes(fo.bd), () => BD_GL.forEach(bdb));
       if (fo.n || fo.sy || fo.bd) add("バッジを外す", () => frProp(frSelId, o => { delete o.n; delete o.sy; delete o.bd; }), "dng").dataset.a = "fbadge:rm";
       H("名前"); add((fo.ct ? "✔ " : "") + "名前を中央揃え", () => frProp(frSelId, o => { if (o.ct) delete o.ct; else o.ct = 1; })).dataset.a = "fct";
       H("その他"); add((fo.pr ? "✔ " : "") + "対応づけ", () => frPairStart(frSelId)).dataset.a = "fpr"; }
@@ -1889,14 +1892,14 @@ function frAutoCol(f){
   return "";
 }
 let AUTO_N = 0;
-function funnelOn(w){ if (w.classList.contains("funnel")) return; w.classList.add("funnel"); const f = el("span", "fun", "＼\u00a0\u00a0\u00a0\u00a0／"); f.setAttribute("aria-hidden", "true"); w.prepend(f); }
+function funnelOn(w, wide){ if (w.classList.contains("funnel")) return; w.classList.add("funnel"); if (wide) w.classList.add("wide"); const f = el("span", "fun", wide ? "／\u00a0\u00a0\u00a0\u00a0＼" : "＼\u00a0\u00a0\u00a0\u00a0／"); f.setAttribute("aria-hidden", "true"); w.prepend(f); }
 function drawFrames(){
   if (!card()) return;
-  board.querySelectorAll(".frm,.mkf,.frb").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih", "wnb", "funnel"); w.querySelectorAll(".fun").forEach(x => x.remove()); });
+  board.querySelectorAll(".frm,.mkf,.frb").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih", "wnb", "funnel", "wide"); w.querySelectorAll(".fun").forEach(x => x.remove()); });
   /* g202612082333 (4)(3): 縁なしブロックだけの行の上下の矢印は出さない。『限定』バッジの付いたブロックへ入る矢印は漏斗の形（＼↓／） */
   board.querySelectorAll(".wire").forEach(w => { const a = w.previousElementSibling, b = w.nextElementSibling; const allNb = (r, side) => { if (!r || !r.classList || !r.classList.contains("row")) return false; const bs = r.querySelectorAll(":scope > .blk"); if (!(bs.length > 0 && [...bs].every(x => x.classList.contains("nb")))) return false; const m = bs[0].dataset.nw || "b"; return m === "b" || m === side; };
     const fb = b && b.classList && b.classList.contains("row") ? b.querySelector(":scope > .blk") : null, na = fb && fb._b ? fb._b.na : undefined;   /* g202612091651 ②: 下の行の最初のブロックの na=1＝上からの矢印なし、na=0＝矢印あり（前の版の縁なしの矢印の値より優先）。na が無ければ前の版の値（縁なし＋nw）どおり */
-    if (na === 1 || (na !== 0 && (allNb(a, "d") || allNb(b, "u")))) w.classList.add("wnb"); else if (b && b._row && (b._row.b || []).some(x => x.bd === "GN")) funnelOn(w); });
+    if (na === 1 || (na !== 0 && (allNb(a, "d") || allNb(b, "u")))) w.classList.add("wnb"); else if (b && b._row && (b._row.b || []).some(x => x.bd === "GN")) funnelOn(w); else if (b && b._row && (b._row.b || []).some(x => x.bd === "KA")) funnelOn(w, true); });   /* 『緩和・拡張』へ入る矢印は逆の漏斗（／↓＼） */
   board.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { x.style.left = ""; x.style.right = ""; x.style.top = ""; x.style.transform = ""; });
   /* g202612050948 ①: 同じブロックにバッジと左の印(⊕⊖▲・番号)が重なって付くときは、ブロックの左の外側で縦に並べる（上から バッジ→左の印。ブロックの上下の真ん中に揃える） */
   board.querySelectorAll(".blk.hasbd").forEach(k => { const it = [...k.children].filter(x => x.classList && (x.classList.contains("bdg") || x.classList.contains("mkg"))); if (it.length < 2) return;
@@ -1971,7 +1974,7 @@ function drawFrames(){
       for (let k = 0; k < 20; k++){ const hit = others().find(r => left < r.right + 3 && left + w > r.left - 3 && top < r.bottom + 2 && top + tot > r.top - 2); if (!hit) break; left = hit.left - 4 - w; }
       let y = top; its.forEach((g, i) => { g.style.left = (left + (w - ws[i]) - br.left + board.scrollLeft) + "px"; g.style.top = (y - br.top + board.scrollTop) + "px"; y += hs[i] + 4; fb.push(g); });
       /* 『限定』の枠へ入る矢印は漏斗の形 */
-      if (f.bd === "GN"){ const first = f.els.reduce((a, e) => !a || (a.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING) ? e : a, null), w0 = first && first.previousElementSibling; if (w0 && w0.classList.contains("wire") && !w0.classList.contains("wnb")) funnelOn(w0); } }); } catch(e){}
+      if (f.bd === "GN" || f.bd === "KA"){ const first = f.els.reduce((a, e) => !a || (a.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_PRECEDING) ? e : a, null), w0 = first && first.previousElementSibling; if (w0 && w0.classList.contains("wire") && !w0.classList.contains("wnb")) funnelOn(w0, f.bd === "KA"); } }); } catch(e){}
   fpLit();
 }
 try { new ResizeObserver(() => requestAnimationFrame(drawFrames)).observe(board); } catch(e){}
@@ -1989,6 +1992,7 @@ function selShowUpdate(){
 }
 $("selRd").onchange = e => { const c = card(); if (!c) return; if (!S.rd) S.rd = {}; S.rd[c.id] = e.target.value; save(); if (playing) stop(); load(false, true); };
 $("selEdAu").onchange = e => { S.edAu = e.target.value; save(); load(false, true); };
+$("selRdDef").onchange = e => { S.rdDef = e.target.value; save(); if (playing) stop(); load(false, true); };
 /* 取り込み直したとき：PCに入った直しは片付ける。前の版の「文字の直し」（S.tx）は、新しい形（S.cv）に移す */
 function tidyTx(){
   const byId = {}; CARDS.forEach(c => byId[c.id] = c);
@@ -2617,7 +2621,7 @@ async function load(autoplay, keep, pre){
   hasAudio = false; curBlob = null; triedData = false; let why = "";
   try {
     if (pre){ objUrl = pre.url; curBlob = pre.blob; hasAudio = true; au.defaultPlaybackRate = S.rate; au.playbackRate = S.rate; }
-    else if (reader(c) === "tts") why = edited(c) ? "直したカードなので、直した文を端末の読み上げ（Microsoft など）で読んでいます（PCで「作る.bat」を実行すると、VOICEVOXの声に戻せます）" : "読み手で、端末の読み上げ（Microsoft など）を選んでいます";
+    else if (reader(c) === "tts") why = (S.rd && S.rd[c.id] === "tts") ? "このカードの読み手を端末の読み上げにしています" : rdDef() === "tts" ? "読み手の既定が端末の読み上げです" : "直したカードなので、直した文を端末の読み上げで読んでいます";
     else if (!c.au || !DATA.bundles) why = "このカードの音声は、まだPCで作られていません";
     else { const b = await bundle(c.au.b);
       if (!b) why = "音声ファイル「" + DATA.bundles[c.au.b] + "」が取り込まれていません（「カードと音声を取り込み直す」で audio_○○.bin も全部選んでください）";
@@ -2759,6 +2763,11 @@ function go(d, autoplay){
   if (d > 0 && pi === 0 && S.shuffle) buildList(null, true);
   load(autoplay === undefined ? playing : autoplay);
 }
+/* g202612100551 (3): 端末の読み上げは、日本語の Microsoft の声があればそれを使う（Nanami など自然な声を優先）。無ければ端末の既定の声 */
+let _msv;
+function msVoice(){ if (_msv !== undefined && _msv) return _msv; try { const vs = (speechSynthesis.getVoices() || []).filter(v => /^ja/i.test(v.lang || "") && /microsoft/i.test(v.name || ""));
+  _msv = vs.find(v => /nanami/i.test(v.name) && /online|natural/i.test(v.name)) || vs.find(v => /online|natural/i.test(v.name)) || vs.find(v => /nanami/i.test(v.name)) || vs[0] || null; } catch(e){ _msv = null; } return _msv; }
+try { speechSynthesis.addEventListener("voiceschanged", () => { _msv = undefined; }); } catch(e){}
 /* 音声がまだ入っていないときは、端末の読み上げで代用する */
 function speak(i){
   const my = ++tok; if (!window.speechSynthesis) return;
@@ -2767,7 +2776,7 @@ function speak(i){
   /* g202612092124 ④: 文ごとの切り替えのすき間をなくすため、考える時間の手前(なければ最後)までの文を、先にまとめて読み上げの待ち行列へ入れる。最後の文が終わったら、これまでどおり考える時間→次へ */
   const last = (i < qaIdx && qaIdx > 0 && qaIdx < utts.length) ? qaIdx - 1 : utts.length - 1;
   for (let k = i; k <= last; k++){
-    const u = new SpeechSynthesisUtterance(sayFix(utts[k].text)); u.lang = "ja-JP"; u.rate = S.rate;
+    const u = new SpeechSynthesisUtterance(sayFix(utts[k].text)); u.lang = "ja-JP"; u.rate = S.rate; const mv = msVoice(); if (mv) u.voice = mv;
     if (k > i) u.onstart = () => { if (my === tok && playing){ cur = k; update(); show(k); } };
     if (k === last) u.onend = () => { if (my === tok && playing){ if (k + 1 === qaIdx && think()) return; speak(k + 1); } };
     speechSynthesis.speak(u);
@@ -2866,10 +2875,10 @@ function ctxCats(u){
   mk.push([(BD_RE.includes(bdv) ? "✔ " : "") + "R・E…  ›", () => {}, "", "cat:bd", false, "bd"]);
   mk.push([(hasN ? "✔ " : "") + "1.2.3…  ›", () => {}, "", "cat:num", false, "num"]);
   mk.push([(hasSy ? "✔ " : "") + "＋－▲  ›", () => {}, "", "cat:sy", false, "sy"]);
-  mk.push([(BD_GL.includes(bdv) ? "✔ " : "") + "具体化・限定・要件  ›", () => {}, "", "cat:gl", false, "gl"]);
+  mk.push([(BD_GL.includes(bdv) ? "✔ " : "") + "具体化・限定・緩和・要件  ›", () => {}, "", "cat:gl", false, "gl"]);
   if (cmk || bdv) mk.push(["バッジを外す", act(() => badgeOff(u)), "dng", "mk:"]);
   cats.push({ k: "sy", hid: true, up: "mk", t: "バッジ ＞ ＋－▲", items: [["+", "⊕ プラス面"], ["-", "⊖ マイナス面"], ["▲", "▲ 批判"]].map(([k, t]) => [(MKS[cmk] && MKS[cmk][0] === MKS[k][0] ? "✔ " : "") + t, act(() => mkSet(u, k)), "", "mk:" + k]) });
-  cats.push({ k: "gl", hid: true, up: "mk", t: "バッジ ＞ 具体化・限定・要件", items: BD_GL.map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]) });
+  cats.push({ k: "gl", hid: true, up: "mk", t: "バッジ ＞ 具体化・限定・緩和・要件", items: BD_GL.map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]) });
   cats.push({ k: "bd", hid: true, up: "mk", t: "バッジ ＞ R・E…", items: BD_RE.map(k => [(R.b.bd === k ? "✔ " : "") + BD[k][0] + "　" + BD[k][1], act(() => bdSet(u, k)), "", "bd:" + k]).concat(BD_RE.includes(R.b.bd) ? [["バッジを外す", act(() => bdSet(u, "")), "dng", "bd:rm"]] : []) });
   if (R.row && R.row.sg) mk.push(["このまとまりの左の線と矢印を消す", act(() => sgRemove(u)), "dng", "sg:rm"]);
   /* 番号（g202611281525 (2)）: ブロックの左の印の位置、または枠のラベル */
@@ -3457,7 +3466,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612092316";
+const VER = "版 202612100842";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3870,7 +3879,7 @@ async function init(){
     i.onchange = () => { S.decks[d] = i.checked; save(); relist(); }; l.append(i, document.createTextNode(d)); fd.append(l); });
   $("fImp").querySelectorAll("input").forEach(x => x.checked = S.imps.includes(+x.value));
   $("fShuf").checked = !!S.shuffle; $("fMode").value = S.mode || "imp";
-  renderCsFilter(); renderPgFilter(); $("scopeSel").value = scopeOf(); $("fWeak").checked = !!S.weak; $("fNoG").checked = noG(); $("qIn").value = S.q || ""; $("tagMode").value = tagRule(); renderTagFilter(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !!S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
+  renderCsFilter(); renderPgFilter(); $("scopeSel").value = scopeOf(); $("fWeak").checked = !!S.weak; $("fNoG").checked = noG(); $("qIn").value = S.q || ""; $("tagMode").value = tagRule(); renderTagFilter(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !!S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
   Object.keys(S.log).sort().slice(0, -120).forEach(k => delete S.log[k]);            /* 日ごとの記録は直近120日ぶんだけ残す */
   let have = 0; for (const n of (DATA.bundles || [])) { try { if (await get(n)) have++; } catch(e){} }
   $("info").textContent = "カード " + CARDS.length + "枚（" + (DATA.made || "") + " 作成）／音声ファイル " + have + " / " + (DATA.bundles || []).length + " 個" + (have < (DATA.bundles || []).length ? "　※足りない分は端末の読み上げで代用します" : "");
@@ -4135,7 +4144,7 @@ function hxName(k){ const h = hxRow(k); return h ? k + " " + h[0] : k; }
 function hxPath(k){ const h = hxRow(k); if (!h || !h[2]) return ""; return (S.hx.base || "") + (h[1] ? h[1] + "\\" : "") + h[2]; }
 function hxSheetUrl(k){ const h = hxRow(k); return h && h[3] && S.hx.sheet ? S.hx.sheet + "&range=A" + h[3] : ""; }
 function hxImport(text, fname){
-  const rows = csvParse(text), o = S.hx ? { at: Date.now(), src: S.hx.src, base: S.hx.base, sheet: S.hx.sheet, rows: S.hx.rows, hold: S.hx.hold } : { at: Date.now(), src: fname, base: "", sheet: "", rows: {}, hold: {} }; let n = 0, hd = null;
+  const rows = csvParse(text), o = S.hx ? { at: Date.now(), src: S.hx.src, base: S.hx.base, sheet: S.hx.sheet, rows: S.hx.rows, hold: S.hx.hold } : { at: Date.now(), src: fname, base: "", sheet: "", rows: {}, hold: {} }; let n = 0, hd = null, kind = "一覧", miss = 0;
   const fresh = rows.some(r => String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim() === "key" && r.some(x => String(x || "").trim() === "name"));   /* g202612092124 ⑤: 特徴CSVにも『事件名』の列があるので、『name』という列があるときだけ一覧の取り込みとみなす（以前は特徴CSVも一覧の取り込みと取り違えて失敗した） */
   if (fresh){ o.rows = {}; o.src = fname; }
   rows.forEach(r => { const a = String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim(); if (!a) return;
@@ -4143,14 +4152,15 @@ function hxImport(text, fname){
     if (a === "key" || a === "判例キー"){ hd = r.map(x => String(x || "").trim()); hd[0] = "key"; return; } if (a[0] === "#") return;
     const ix = nm => hd ? hd.indexOf(nm) : -1;
     if (hd && ix("判旨") >= 0 && ix("name") < 0){ /* g202612092124 ⑤: 判旨のCSV（判例キー・事件名・判旨…）。キーごとに判旨を端末にだけ置く（同期しない・コードに入れない） */
-      const t = String(r[ix("判旨")] || "").trim(); o.hold = o.hold || {}; if (t){ o.hold[a] = t; n++; } return; }
+      kind = "判旨"; const t = String(r[ix("判旨")] || "").trim(); o.hold = o.hold || {}; if (t){ o.hold[a] = t; n++; } return; }
     if (hd && ix("name") < 0){ /* 判例の特徴CSV: key + 論点・規範・特徴・要旨・争点・語 の列。あれば候補の点に使う */
       const ft = hd.map((h, i) => /論点|規範|特徴|要旨|争点|語|feat/.test(h) ? String(r[i] || "") : "").filter(Boolean).join(" ");
-      if (o.rows[a] && ft){ o.rows[a][4] = ft; n++; } return; }
+      kind = "特徴"; if (o.rows[a] && ft){ o.rows[a][4] = ft; n++; } else if (ft) miss++; return; }
     const old = o.rows[a];
     o.rows[a] = [String(r[1] || ""), String(r[2] || ""), String(r[3] || ""), String(r[4] || ""), old && old[4] || ""]; n++; });
+  if (!n && kind === "特徴" && miss) throw new Error(Object.keys(o.rows || {}).length ? "特徴CSVの判例キーが判例の一覧に見つかりません" : "先に判例の一覧のCSV（hanrei_index…）を取り込んでください。順番＝判例の一覧→特徴→判旨");
   if (!n) throw new Error("判例の行がありません");
-  S.hx = o; hxCandReset(); save(); return n;
+  S.hx = o; hxCandReset(); save(); hxImport.kind = kind; return n;
 }
 /* 関連判例の候補（g202612051657）: カードの中身から画面の中だけで逆算する。AI・外部への送信なし。判例の本文・特徴はこのページのコードに入れない（端末ごとに取り込んだ判例の一覧だけを使う）。
    点=区分コードが合う(必須)＋判例名とカードの題名・問題提起・規範の語の重なり(2文字の組み。よく出る組は軽く)＋条文番号の一致＋(あれば)判例の特徴CSVの語。 */
@@ -4332,7 +4342,7 @@ $("hdClose").onclick = hdClose; $("hdDlg").addEventListener("click", e => { if (
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("hdDlg").hidden) hdClose(); });
 $("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.target.value = ""; if (!f) return; const out = $("hxMsg");
   try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
-    const n = hxImport(text, f.name); out.textContent = "✔ 判例 " + n + " 件を取り込みました。"; toast("判例の一覧を取り込みました", "ok"); renderKian(); }
+    const n = hxImport(text, f.name), kd = hxImport.kind || "一覧"; out.textContent = "✔ 判例の" + kd + " " + n + " 件を取り込みました。"; toast("判例の" + kd + "を取り込みました", "ok"); renderKian(); }
   catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
 $("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; const out = $("kMsg"); out.textContent = "読み込み中…";
   /* g202612030927 ⑦: 複数のCSVを一度に選べる(Apps Script が1つのフォルダに出した起案チェックのCSVをまとめて取り込むため) */
