@@ -809,8 +809,9 @@ async function importFiles(files){
   const msg = t => { $("impMsg").textContent = t; $("info").textContent = t; toast(t, /できません|失敗|エラー|足りません/.test(t) ? "ng" : "", /終わ|完了|できません|失敗|エラー|足りません/.test(t) ? 9000 : 0); };
   try {
     let n = 0;
-    let back = 0;
+    let back = 0, jbn = 0;
     for (const f of files){ n++; msg("取り込み中… " + n + " / " + files.length + "（" + f.name + "）");
+      if (/^条文.*\.json$/i.test(f.name)){ try { if (await jbxAccept(await f.text())) jbn++; } catch(e){} continue; }      /* g202612090918 PC が作った『条文.json』 */
       if (f.name !== "data.json" && /\.json$/i.test(f.name)){            /* 「編集_日時.json」＝学習の記録の控え */
         try { const o = JSON.parse(await f.text()); if (o && (o.study || o.figs || o.tags || o.memo || o.cs || o.cdel || o.kian || o.newcards)){ mergeStudy(o.study || {});
           Object.keys(o.memo || {}).forEach(id => { if (!S.memo[id]) S.memo[id] = o.memo[id]; });
@@ -838,6 +839,7 @@ async function importFiles(files){
     /* 新しいカードを取り込んだら、書き出し済みの直しは（カードに入ったはずなので）片付ける */
     if (files.some(f => f.name === "data.json")){ S.edits = S.edits.filter(e => !e.sent); save(); }
     const ok = await init();
+    if (jbn && ok && jbn + back === files.length){ msg("条文を取り込みました（" + Object.keys(JBX).length + " 条）。"); try { renderKian(); } catch(e){} return; }
     if (back){ $("recMsg").textContent = "学習の記録と、まだPCに入れていない直しを戻しました。"; if (ok && back === files.length){ msg("学習の記録と、まだPCに入れていない直しを戻しました。"); return; } }
     msg(ok ? "取り込みが終わりました。" : "data.json が見つかりません。「スマホに入れるファイル」の中身を全部選んでください。");
   } catch(e){ msg("取り込みに失敗しました。空き容量を確認してください。（" + e + "）"); }
@@ -3282,6 +3284,7 @@ async function gSync(){
     if (n){ const keepId = curIdBefore; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); buildList(keepId); renderTagFilter(); reloadKeep(); } catch(e){} }
     S.gLast = dirtyDuring ? mxSnap : Date.now(); save(); unsPaint(); if (!dirtyDuring) baseTake();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
+    try { const t = await gGet("条文.json"); if (t && await jbxAccept(t)) renderKian(); } catch(e){}
     gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。");
     gQuiet = true; try { gMsg(doneTxt); } finally { gQuiet = false; }
     if (dirtyDuring){ again = true; toast("同期の最中に直した分があります。もう一度同期します…", "", 3500); }
@@ -3305,7 +3308,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612090906";
+const VER = "版 202612090933";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3697,7 +3700,7 @@ async function init(){
   let blob = null;
   try { blob = await get("data.json"); } catch(e){}
   if (!blob){ $("empty").hidden = false; $("app").hidden = true; $("ctl").hidden = true; return false; }
-  DATA = JSON.parse(await blob.text()); ncPurge(); CARDS = liveCards();          /* 保存しないで終わった新しいカードは、ここで消える */
+  DATA = JSON.parse(await blob.text()); ncPurge(); CARDS = liveCards(); await jbxLoad();          /* 保存しないで終わった新しいカードは、ここで消える */
   $("empty").hidden = true; $("app").hidden = false; $("ctl").hidden = false;
   /* 前の版の「卒業」の記録を引き継ぎ、PCのデータに入った直しは片付ける */
   const byId = {}; CARDS.forEach(c => byId[c.id] = c);
@@ -4067,14 +4070,52 @@ function jbRefs(c){ const v = S.cv[c.id], secs = (v && v.sections) || c.sections
   while ((m = re.exec(T))){ if (m[1]) last = JB_ALIAS[m[1]] || m[1]; const law = m[1] ? (JB_ALIAS[m[1]] || m[1]) : (JB_DECK[deckOf(c)] || last); if (!law) continue; const k = law + m[2] + "条" + (m[4] ? "の" + m[4] : ""); if (!out.includes(k)) out.push(k); if (out.length >= 12) break; }
   return out; }
 function jbQuotes(c){ const v = S.cv[c.id], secs = (v && v.sections) || c.sections || [], out = []; secs.forEach(sc => sc.rows.forEach(r => r.b.forEach(b => (b.p || [b]).forEach(p => { String(plainQuick(p.h || "")).replace(/「([^「」]{2,80})」/g, (m, x) => { x.split(/…|・・・|\.\.\./).map(y => y.trim()).filter(y => y.length >= 3).forEach(y => { if (!out.includes(y)) out.push(y); }); return m; }); })))); return out; }
-function jbOpen(c, k){ const d = $("jbDlg"), body = $("jbBody"); $("jbT").textContent = "📜 " + k; body.innerHTML = ""; const o = S.jb && S.jb[k];
-  const draw = edit => { body.innerHTML = "";
+/* g202612090918 条文の文章（案B）。表示の順：①S.jb（貼り付け＝案A、またはこのページが e-Gov から取った文章 src:"egov"。同期あり）②data.json の jb（PC の『条文を取ってくる.py』が e-Gov 法令API から取った文章）③『条文.json』（logic_chart_sync。☁ の同期で見つかったとき、または取り込みで選んだとき。端末ごと＝IndexedDB jobun.json）。
+   どれにも無いときは、小窓を開いたときにこのページから e-Gov 法令API（v1 の法令全文 XML。だめなら v2 の JSON）を直接読み、このカードの同じ法令の条をまとめて S.jb に入れる。取れなければ貼り付け（案A）。推測で条文は作らない */
+let JBX = {};
+const JB_ID = { "民法": "129AC0000000089", "商法": "132AC0000000048", "会社法": "417AC0000000086", "民事訴訟法": "408AC0000000109", "刑法": "140AC0000000045", "刑事訴訟法": "323AC0000000131", "憲法": "321CONSTITUTION", "行政事件訴訟法": "337AC0000000139", "行政手続法": "405AC0000000088", "国家賠償法": "322AC0000000125", "借地借家法": "403AC0000000090", "民事執行法": "354AC0000000004", "民事保全法": "401AC0000000091", "裁判所法": "322AC0000000059", "労働基準法": "322AC0000000049", "労働契約法": "419AC0000000128", "労働組合法": "324AC0000000174", "手形法": "107AC0000000020", "小切手法": "108AC0000000057", "一般法人法": "418AC0000000048", "不動産登記法": "416AC0000000123", "破産法": "416AC0000000075", "地方自治法": "322AC0000000067", "行政不服審査法": "426AC0000000068" };
+function jbGet(k){ const a = S.jb && S.jb[k]; if (a && a.t) return a; const b = typeof DATA !== "undefined" && DATA && DATA.jb && DATA.jb[k]; if (b && b.t) return b; const x = JBX[k]; return x && x.t ? x : null; }
+async function jbxLoad(){ try { const b = await get("jobun.json"); JBX = b ? ((JSON.parse(await b.text()) || {}).jb || {}) : {}; } catch(e){ JBX = {}; } }
+async function jbxAccept(txt){ let o = null; try { o = JSON.parse(txt); } catch(e){ return false; } if (!o || o.format !== "jobun" || !o.jb || typeof o.jb !== "object") return false; await put("jobun.json", new Blob([JSON.stringify(o)], { type: "application/json" })); JBX = o.jb; return true; }
+function jbSplit(k){ const m = /^(.+?)(\d+)条(?:の(\d+))?$/.exec(k); return m ? { law: m[1], num: m[2] + (m[3] ? "_" + m[3] : "") } : null; }
+const JB_LAWS = new Map();
+function jbKids(e, tag){ return e ? [...e.children].filter(x => x.tagName === tag) : []; }
+function jbKid(e, tag){ return jbKids(e, tag)[0] || null; }
+function jbTx(e){ if (!e) return ""; const x = e.cloneNode(true); [...x.getElementsByTagName("Rt")].forEach(r => r.remove()); return x.textContent.trim(); }
+function jbSent(e){ if (!e) return ""; const cols = jbKids(e, "Column"); if (cols.length) return cols.map(c => jbKids(c, "Sentence").map(jbTx).join("") || jbTx(c)).join("　"); const ss = jbKids(e, "Sentence"); return ss.length ? ss.map(jbTx).join("") : jbTx(e); }
+function jbSub(e, lv, L){ jbKids(e, "Subitem" + lv).forEach(s => { L.push("　".repeat(lv) + (jbTx(jbKid(s, "Subitem" + lv + "Title")) + "　" + jbSent(jbKid(s, "Subitem" + lv + "Sentence"))).trim()); jbSub(s, lv + 1, L); }); }
+function jbArtText(a){ const L = [], cap = jbTx(jbKid(a, "ArticleCaption")), title = jbTx(jbKid(a, "ArticleTitle")), ps = jbKids(a, "Paragraph"); if (cap) L.push(cap); if (!ps.length) L.push(title);
+  ps.forEach((p, i) => { const cp = jbTx(jbKid(p, "ParagraphCaption")); if (cp && i) L.push(cp); L.push(((i ? jbTx(jbKid(p, "ParagraphNum")) : title) + "　" + jbSent(jbKid(p, "ParagraphSentence"))).trim());
+    jbKids(p, "Item").forEach(it => { L.push((jbTx(jbKid(it, "ItemTitle")) + "　" + jbSent(jbKid(it, "ItemSentence"))).trim()); jbSub(it, 1, L); }); });
+  return L.filter(Boolean).join("\n"); }
+function jbFindArt(law, num){ const mains = [...law.getElementsByTagName("MainProvision")], pool = (mains.length ? mains : [law]).flatMap(m => [...m.getElementsByTagName("Article")]);
+  const a = pool.find(x => x.getAttribute("Num") === num); if (a) return a; if (num.includes("_")) return null; const n = +num;
+  return pool.find(x => { const r = x.getAttribute("Num") || ""; if (!r.includes(":")) return false; const [lo, hi] = r.split(":").map(y => parseInt(y, 10)); return lo <= n && n <= hi; }) || null; }
+function jbJsonToXml(doc, n){ const e = doc.createElement(n.tag || "x"); Object.entries(n.attr || {}).forEach(([k, v]) => e.setAttribute(k, String(v))); (n.children || []).forEach(ch => { if (typeof ch === "string") e.append(doc.createTextNode(ch)); else if (ch && typeof ch === "object") e.append(jbJsonToXml(doc, ch)); }); return e; }
+async function jbLaw(name){ const id = JB_ID[name]; if (!id) throw new Error(name + " は未対応"); if (JB_LAWS.has(id)) return JB_LAWS.get(id); let law = null, err = "";
+  try { const r = await fetch("https://laws.e-gov.go.jp/api/1/lawdata/" + id); if (!r.ok) throw new Error("e-Gov " + r.status); const d = new DOMParser().parseFromString(await r.text(), "application/xml"); const code = d.getElementsByTagName("Code")[0];
+    if (code && code.textContent.trim() !== "0") throw new Error("e-Gov コード " + code.textContent.trim()); law = d.getElementsByTagName("LawFullText")[0] || d.getElementsByTagName("Law")[0] || null; } catch(e){ err = e && e.message || String(e); }
+  if (!law){ try { const r = await fetch("https://laws.e-gov.go.jp/api/2/law_data/" + id + "?response_format=json"); if (!r.ok) throw new Error("e-Gov " + r.status); const j = await r.json(); if (!j || !j.law_full_text) throw new Error("本文なし");
+      const doc = document.implementation.createDocument(null, "LawFullText", null); doc.documentElement.append(jbJsonToXml(doc, j.law_full_text)); law = doc.documentElement; } catch(e){ err += (err ? " / " : "") + (e && e.message || String(e)); } }
+  if (!law) throw new Error(err || "取れませんでした"); JB_LAWS.set(id, law); return law; }
+async function jbFetch(c, k, force){ const sp = jbSplit(k); if (!sp) throw new Error("形が読めない"); const law = await jbLaw(sp.law); let ok = false;
+  const keys = [k].concat(jbRefs(c).filter(r => r !== k && (jbSplit(r) || {}).law === sp.law && !jbGet(r)));
+  keys.forEach(r => { const a = jbFindArt(law, jbSplit(r).num); if (!a) return; const t = jbArtText(a); if (!t) return; const cur = S.jb && S.jb[r]; if (r !== k && cur && cur.t) return; if (r === k && cur && cur.t && !cur.src && !force) return;
+    if (!S.jb) S.jb = {}; S.jb[r] = { t, ts: Date.now(), src: "egov" }; st("jb", r); if (r === k) ok = true; });
+  save(); if (!ok && !(S.jb && S.jb[k] && S.jb[k].t)) throw new Error("この番号の条が見つかりません"); return ok; }
+const jbTried = new Set();
+function jbOpen(c, k){ const d = $("jbDlg"), body = $("jbBody"); $("jbT").textContent = "📜 " + k; body.innerHTML = ""; const o = jbGet(k);
+  const draw = (edit, why) => { body.innerHTML = "";
+    if (!(o && o.t) && !edit && !why && !jbTried.has(k)){ jbTried.add(k); const w = el("div", "small"); w.textContent = "e-Gov から取得中…"; body.append(w);
+      jbFetch(c, k).then(() => { if (!$("jbDlg").hidden && $("jbT").textContent === "📜 " + k) jbOpen(c, k); renderKian(); }).catch(e => { if (!$("jbDlg").hidden && $("jbT").textContent === "📜 " + k) draw(false, "e-Gov から取れませんでした（" + (e && e.message || e) + "）"); }); return; }
     if (o && o.t && !edit){ const qs = jbQuotes(c); let h = esc(o.t).replace(/\n/g, "<br>"); let hit = 0; qs.sort((a, b) => b.length - a.length).forEach(q => { const e = esc(q); if (h.includes(e)){ h = h.split(e).join("<span class='jbm'>" + e + "</span>"); hit++; } });
       const p = el("div", "jbtx"); p.innerHTML = h; body.append(p); const f = el("div", "small"); f.textContent = hit ? "黄色＝このカードの「」の文言" : ""; body.append(f);
       const row = el("div", "act"); const eb = el("button", "grad"); eb.type = "button"; eb.textContent = "✎ 条文を貼り直す"; eb.onclick = () => draw(true); row.append(eb);
+      const rf = el("button", "grad"); rf.type = "button"; rf.textContent = "↻ e-Gov"; rf.onclick = () => { rf.disabled = true; rf.textContent = "取得中…"; jbFetch(c, k, true).then(() => { jbOpen(c, k); renderKian(); }).catch(e => { rf.disabled = false; rf.textContent = "↻ e-Gov"; toast("e-Gov から取れませんでした（" + (e && e.message || e) + "）", "ng", 6000); }); }; row.append(rf);
       const tg = "条文:" + k, has = tagsOf(c).includes(tg); const tb = el("button", "grad"); tb.type = "button"; tb.textContent = has ? "条文タグを外す" : "条文タグを付ける"; tb.onclick = () => { const t = tagsOf(c).slice(); if (has) t.splice(t.indexOf(tg), 1); else t.push(tg); S.tags[c.id] = t; st("tag", c.id); save(); renderTags(true); renderTagFilter(); draw(false); }; row.append(tb); body.append(row); return; }
-    const ta = el("textarea"); ta.rows = 8; ta.placeholder = "e-Gov法令検索などから、この条の文章を貼り付けてください"; ta.value = o && o.t || ""; ta.style.width = "100%"; body.append(ta);
-    const row = el("div", "act"); const go = el("a", "grad"); go.href = "https://laws.e-gov.go.jp/"; go.target = "_blank"; go.rel = "noopener"; go.textContent = "e-Gov法令検索を開く ↗"; row.append(go);
+    if (why){ const w = el("div", "small"); w.textContent = why; body.append(w); }
+    const ta = el("textarea"); ta.rows = 8; ta.placeholder = "e-Gov法令検索などから、この条の文章を貼り付けてください"; ta.value = (S.jb && S.jb[k] && S.jb[k].t) || o && o.t || ""; ta.style.width = "100%"; body.append(ta);
+    const row = el("div", "act"); const go = el("a", "grad"); go.href = "https://laws.e-gov.go.jp/"; go.target = "_blank"; go.rel = "noopener"; go.textContent = "e-Gov法令検索を開く ↗"; row.append(go); const rt = el("button", "grad"); rt.type = "button"; rt.textContent = "↻ e-Gov"; rt.onclick = () => { jbTried.delete(k); draw(false); }; row.append(rt);
     const sv = el("button", "grad"); sv.type = "button"; sv.textContent = "保存"; sv.onclick = () => { const t = ta.value.trim(); if (!S.jb) S.jb = {}; if (t) S.jb[k] = { t, ts: Date.now() }; else delete S.jb[k]; st("jb", k); save(); jbOpen(c, k); renderKian(); }; row.append(sv); body.append(row); };
   draw(false); d.hidden = false; }
 function renderKian(){
@@ -4089,7 +4130,7 @@ function renderKian(){
   const hjAll = new Map(); [...hj.values()].forEach(h => { const k = hxKeyOf(h.n || ""); const id = k || h.n || h.p; if (id && !hjAll.has(id)) hjAll.set(id, { k, n: h.n || "判例", p: h.p || hxPath(k), man: false }); });
   ((S.cj && S.cj[c.id]) || []).forEach(k => { if (hjAll.has(k)){ hjAll.get(k).man = true; return; } hjAll.set(k, { k, n: hxName(k), p: hxPath(k), man: true }); });
   if (hjAll.size){ const l = el("span", "kh"); l.append(document.createTextNode("関連判例：")); [...hjAll.values()].forEach(h => l.append(hxChip(c, h))); top.append(l); }
-  { const js = jbRefs(c); if (js.length){ const l = el("span", "kh"); l.append(document.createTextNode("条文：")); js.forEach(k => { const b = el("button", "kyr jbc" + (S.jb && S.jb[k] ? " on" : "")); b.type = "button"; b.textContent = k; b.onclick = () => jbOpen(c, k); l.append(b); }); top.append(l); } }
+  { const js = jbRefs(c); if (js.length){ const l = el("span", "kh"); l.append(document.createTextNode("条文：")); js.forEach(k => { const b = el("button", "kyr jbc" + (jbGet(k) ? " on" : "")); b.type = "button"; b.textContent = k; b.onclick = () => jbOpen(c, k); l.append(b); }); top.append(l); } }
   const cand = hxCand(c); if (cand.length){ const l = el("span", "kh"); l.append(document.createTextNode("候補(自動)：")); cand.forEach(x => l.append(hcChip(c, x))); top.append(l); }
   if (qs.length){ const l = el("span", "kh"); const b = el("button"); b.type = "button"; b.textContent = "✎ 出題・判例・補足を直す"; b.onclick = () => { kEd = qs[0].ek; renderKian(); const k = $("kBot"); if (k.scrollIntoView) k.scrollIntoView({ block: "center" }); }; l.append(b); top.append(l); }
   top.hidden = !top.childNodes.length;
