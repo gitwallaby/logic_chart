@@ -12,7 +12,7 @@
   --page:#e6e8ec; --ink:#1f2328; --sub:#5d6470; --bar:#f7f8fa; --barline:#cfd3da; --btn:#ffffff; --btnline:#c5cad2;
   /* 図解の盤面はAnkiと同じ暗い背景で固定（シアン・黄色を読めるようにするため） */
   --board:#262a31; --cell:#2e333b; --edge:#4a525e; --trace:#56606e; --current:#f3ecd2;
-  --w:#ecebe6; --gray:#aeb3bb; --outbg:#3d3449; --cyan:#55ffff; --yellow:#ffff7f; --m1:#550000; --m2:#005500; --rule:#5b6472;
+  --w:#ecebe6; --gray:#aeb3bb; --outbg:#4a3622; --needbg:#4f2c33; --cyan:#55ffff; --yellow:#ffff7f; --m1:#550000; --m2:#005500; --rule:#5b6472;
   --g:8px;
   color-scheme:light;
   box-sizing:border-box;
@@ -434,6 +434,18 @@ body{padding-bottom:215px}
 .scopelab{font-size:13px;margin-right:8px}.plask{margin:8px 0;padding:8px;border:1px solid #c99a00;border-radius:8px;font-size:13px}.plask button{margin-left:6px}
 .tgchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tgchip{border:1px solid #5c7a52;background:#3a4a35;color:#fff;border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 .taglist{max-height:240px;overflow:auto;border:1px solid var(--barline);border-radius:8px;padding:6px 8px;margin:6px 0}.taglist .tgi{display:block;padding:4px 0;font-size:13.5px;cursor:pointer}.taglist .tgh{font-weight:bold;font-size:12.5px;margin:8px 0 2px;color:var(--sub)}
+
+/* g202612091246: デカ文字（太字と少し大きくを1つに）・要件事実の背景・親子・修正内容・タグの種類の窓・下部の切り替え */
+.blk b{font-size:1.2em;font-weight:800}.blk b .rq{font-size:1em}.rq{font-weight:800}
+.blk.out{background:var(--outbg)}.blk.need{background:var(--needbg);box-shadow:inset 3px 0 0 #d98a96}
+.blkbar #blkEndSync{padding:8px 14px}.blkbar #blkRevert{margin-left:28px}
+.cpar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:12.5px}.cpar .cpk{color:var(--sub)}.cpar button{font-size:12.5px}
+.parlist{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}.parlist button{text-align:left}
+.tkinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tkinds button{min-width:7em}
+.cbviewsw{display:flex;gap:0;margin:10px 0 6px}.cbviewsw button{border-radius:0}.cbviewsw button:first-child{border-radius:8px 0 0 8px}.cbviewsw button:last-child{border-radius:0 8px 8px 0}.cbviewsw button[aria-pressed="true"]{background:#ffb347;border-color:#ffb347;color:#1b1206;font-weight:800}
+.cbt tr.inpl td{background:rgba(127,208,200,.16)}.cbt tr.inpl td:first-child{box-shadow:inset 3px 0 0 #7fd0c8}
+.plr .kid{color:#7fd0c8;font-size:12px;margin-right:4px}
+#fixTa{width:100%;min-height:6em}
 </style>
 </head>
 <body>
@@ -450,11 +462,11 @@ body{padding-bottom:215px}
     <div class="tabs" id="tabs" role="tablist"><button id="tabPlay" role="tab" aria-selected="true">プレイヤー</button><button id="tabCards" role="tab" aria-selected="false">ブラウザ</button></div>
     <section class="panel cbtab" id="cbTab">
     <div class="srch">
-      <div class="cbctl cbtop"><button class="grad" id="ordOpen" type="button" title="カードを並べる順番（並べ方・シャッフルなど）の窓を開く">↕ 表示順</button><button class="grad" id="plOpen" type="button" title="名前つきのプレイリスト（再生する集まりと順番）を作る・直す・選ぶ">🎵 プレイリスト</button><button class="grad" id="trashOpen" type="button" hidden title="削除したカードを見て、戻したり完全に消したりする">🗑 ゴミ箱</button><button class="grad" id="fltOpen" type="button" hidden style="display:none" aria-hidden="true"></button></div>
-      <div class="qrow"><input type="search" id="qIn" enterkeyhint="search" placeholder="検索" aria-label="検索する言葉"><button id="qGo" type="button" aria-label="検索" title="検索">🔍</button><button id="tqMode" type="button" aria-pressed="false" title="タグで探す（押すと、ワード検索とタグ検索が切り替わります）">タグ検索</button><button id="impOpen" title="取り込みの小窓を開く">📥 インポート</button><button id="qX" hidden>解除</button></div>
+      <div class="cbctl cbtop"><button class="grad" id="ordOpen" type="button" title="カードを並べる順番（並べ方・シャッフルなど）の窓を開く">↕ 表示順</button><button class="grad" id="plOpen" type="button" hidden style="display:none"></button><button class="grad" id="trashOpen" type="button" hidden title="削除したカードを見て、戻したり完全に消したりする">🗑 ゴミ箱</button><button class="grad" id="fltOpen" type="button" hidden style="display:none" aria-hidden="true"></button></div>
+      <div class="qrow"><input type="search" id="qIn" enterkeyhint="search" placeholder="検索" aria-label="検索する言葉"><button id="qGo" type="button" aria-label="検索" title="検索">🔍</button><button id="tqMode" type="button" aria-pressed="false" hidden style="display:none"></button><button id="impOpen" title="取り込みの小窓を開く">📥 インポート</button><button id="qX" hidden>解除</button></div>
       <div class="qrow tgrow" id="tagRow"><button id="tagPick" type="button">タグを選択</button><span class="small" id="tagSumm"></span></div>
       <div class="qrow tgrow trule" id="tagRuleRow"><span class="small">選んだタグの条件:</span><button type="button" data-tr="auto" title="同じ種類のタグ（例: 科目：刑法 と 科目：刑訴法）は『どれか』、違う種類どうし（例: 科目 と 状態）は『全部』">種類ごと（既定）</button><button type="button" data-tr="any" title="選んだタグのどれか1つでも付いていれば表示">どれか1つ</button><button type="button" data-tr="all" title="選んだタグが全部付いているカードだけ表示">全部含む</button></div>
-      <div class="qrow tgrow qst" id="quickRow"><span class="small">状態ですぐ絞る:</span></div>
+      
       <div class="tsug" id="tagSug" hidden></div>
       <div class="tgchips" id="tagChips"></div>
       <p class="small trnote" id="tagRuleNote"></p>
@@ -493,6 +505,8 @@ body{padding-bottom:215px}
       <h3>ほか</h3>
       <div class="chk"><label><input type="checkbox" id="fWeak">×か△がついているカードだけ</label></div>
     </details>
+      <div class="cbviewsw" id="cbViewSw" role="group" aria-label="下に出すもの"><button class="grad" type="button" data-v="pl" aria-pressed="false">プレイリスト</button><button class="grad" type="button" data-v="res" aria-pressed="false">検索結果</button></div>
+      <div id="cbPlView" hidden></div>
       <div id="cbListView">
       <div class="cbctl"><label>表の並び:</label><select class="mini" id="cbSort" aria-label="表の並び替え"></select><button class="grad" id="cbDir" aria-label="昇順・降順を切り替え">↑ 昇順</button></div>
       <div class="cbctl" id="cbSelBar" hidden><b class="small" id="cbSelN">選択中 0 枚</b> <button class="grad" id="cbBPl" type="button">🎵 プレイリストに入れる</button> <button class="grad" id="cbAddTop" type="button">選んだカードを再生順の先頭に追加</button> <button class="grad" id="cbAddEnd" type="button">選んだカードを再生順の最後に追加</button> <button class="grad" id="cbSelClr" type="button">選びを外す</button><br><button class="grad" id="cbBTag" type="button">🏷 タグを足す</button> <button class="grad" id="cbBChg" type="button">✎ 状態・重要度・タグを変える</button> <button class="grad" id="cbBDel" type="button">🏷 タグを外す</button> <button class="grad dng" id="cbBCard" type="button">🗑 カードを削除</button></div>
@@ -556,6 +570,7 @@ body{padding-bottom:215px}
       </div>
       <div class="csbar" id="csBar" role="radiogroup" aria-label="このカードの確認の状態"></div>
       <div class="tgs" id="tgs"></div>
+      <div class="cpar" id="cpar"></div>
       <div id="tgNew" hidden>
         <div class="row"><input id="tgIn" maxlength="40" placeholder="新しいタグ（「、」で区切ると複数）" aria-label="新しいタグ"><button id="tgAdd">追加</button></div>
         <div id="tgSug"></div>
@@ -572,7 +587,7 @@ body{padding-bottom:215px}
       <span><i class="sw" style="background:var(--m1)"></i>文言ごと暗記</span>
       <span><i class="sw" style="background:var(--m2)"></i>要素は落とせない</span>
       <span><i class="sw" style="background:#4a2a78"></i>後で確認</span>
-      <span id="lgOut" hidden><i class="sw" style="background:var(--outbg)"></i>要件事実に入らない</span>
+      <span id="lgOut" hidden><i class="sw" style="background:var(--outbg)"></i>要件事実に入らない</span><span id="lgNeed" hidden><i class="sw" style="background:var(--needbg)"></i>条文に無いが書く</span>
     </div>
     <div class="panel study">
       <label class="small">隠し方
@@ -605,7 +620,7 @@ body{padding-bottom:215px}
       <div class="bt" id="blkTitle"></div>
       <div class="tbar" id="blkBody"></div>
       <p class="small" id="editMsg"></p>
-      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go dec" id="blkEnd" title="いま選んでいるブロックや枠の選択を終えます（打ちかけの文は自動で保存。編集は続きます）">終了</button><button class="dng" id="blkRevert">変更を全て取消す</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
+      <div class="tbar"><button id="ncEdit" hidden>元の文章を書き直す</button><button id="blkMs" aria-pressed="false" hidden style="display:none"></button><button class="go dec" id="blkEnd" title="いま選んでいるブロックや枠の選択を終えます（打ちかけの文は自動で保存。編集は続きます）" hidden>終了</button><button class="go" id="blkEndSync" hidden>GoogleDriveと同期して終了</button><button class="dng" id="blkRevert" hidden>変更を全て取消す</button><span id="kbPad" class="kbpad" hidden><button id="kbTab" title="Tab：ブロック・構造・バッジの3つのボタンを出す">☰ 分類</button><button data-kb="ArrowUp">↑</button><button data-kb="ArrowDown">↓</button><button data-kb="ArrowLeft">←</button><button data-kb="ArrowRight">→</button><button data-kb="Enter">Enter</button><button data-kb="Escape">Esc</button></span></div>
     </div>
     <section class="tsheet" id="treeBox" hidden data-sz="1" aria-label="ツリーのプレビュー">
       <div class="th"><b id="treeSum">ツリー</b><span class="sp"></span><button id="treeDb" title="このカードのツリーを、DB（判断ロジックツリー）の画面で開きます">🌳 DBで開く ↗</button><button id="treeSize">たたむ</button><button id="treeClose">✕ 閉じる</button></div>
@@ -651,7 +666,9 @@ body{padding-bottom:215px}
 </div>
 <div class="ovl" id="tagDlg" hidden role="dialog" aria-modal="true" aria-labelledby="tagDlgT">
   <div class="ovlbox"><div class="ovlhd"><b id="tagDlgT">🏷 タグを選択</b><button class="grad" id="tagClose">閉じる</button></div><div id="tagPane">
-        <div class="qrow"><input type="search" id="tqIn" autocomplete="off" placeholder="タグの一覧を絞り込む（例：2022、平成16）" aria-label="タグの一覧を絞り込む"></div>
+        <div class="cbctl"><button class="grad" id="tqFind" type="button" aria-pressed="false">タグを検索</button><button class="grad" id="tkBack" type="button" hidden>← 戻る</button></div>
+        <div class="qrow" id="tqRow" hidden><input type="search" id="tqIn" autocomplete="off" placeholder="タグの名前" aria-label="タグの一覧を絞り込む"></div>
+        <div class="tkinds" id="tkinds"></div>
         <div class="small">タグを2つ以上選んだとき: <select class="mini" id="tagMode" aria-label="タグの絞り込み方"><option value="auto">種類ごと（同じ種類はどれか・違う種類は全部）</option><option value="any">どれか1つでもあるカード</option><option value="all">選んだ全部があるカード</option></select> <span id="tagModeNote"></span></div>
         <div class="taglist" id="tagList"></div>
   </div></div>
@@ -661,6 +678,12 @@ body{padding-bottom:215px}
 </div>
 <div class="ovl" id="jbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="jbT">
   <div class="ovlbox"><div class="ovlhd"><b id="jbT">📜 条文</b><button class="grad" id="jbClose">閉じる</button></div><div id="jbBody"></div></div>
+</div>
+<div class="ovl" id="parDlg" hidden role="dialog" aria-modal="true" aria-labelledby="parT">
+  <div class="ovlbox"><div class="ovlhd"><b id="parT">親カード</b><button class="grad" id="parClose">閉じる</button></div><div id="parBody"><input type="search" id="parQ" autocomplete="off" placeholder="題名で探す" aria-label="親カードを題名で探す"><div class="parlist" id="parList"></div></div></div>
+</div>
+<div class="ovl" id="fixDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fixT">
+  <div class="ovlbox"><div class="ovlhd"><b id="fixT">修正内容</b></div><div><textarea id="fixTa" aria-label="修正内容"></textarea><div class="act"><button class="go" id="fixOk" type="button">保存</button><button class="grad" id="fixSkip" type="button">スキップ</button></div></div></div>
 </div>
 <div class="ovl" id="trashDlg" hidden role="dialog" aria-modal="true" aria-labelledby="trashT">
   <div class="ovlbox"><div class="ovlhd"><b id="trashT">🗑 ゴミ箱（削除したカード）</b><button class="grad" id="trashClose">閉じる</button></div><div id="trashBody"></div></div>
@@ -723,6 +746,7 @@ try { const _raw = JSON.parse(localStorage.getItem("rp_set") || "{}"); Object.as
 /* タグの条件（g202611271821）: S.tagRule = "auto"(種類ごと。既定) | "any"(どれか1つ) | "all"(全部含む)。前の S.tagMode の "all" は "all" に引き継ぐ。S.plCur = いま使うプレイリストの名前（端末ごと。"main" は前からある再生順＝『メイン』） */
 if (!["auto", "any", "all"].includes(S.tagRule)) S.tagRule = S.tagMode === "all" ? "all" : "auto";
 if (typeof S.plCur !== "string" || !S.plCur) S.plCur = "main";
+if (!S.cpar || typeof S.cpar !== "object") S.cpar = {};      /* g202612091246 ⑩: カードの親子。S.cpar[子のid] = { p: 親のid }（1枚の子に親は1枚。同期あり kind cpar） */
 delete S.plOn; delete S.auOnly;      /* 前の版の「この再生順で再生する」と「音声ありだけ」は使わない（再生する範囲の選択に置き換え） */
 if (!S.hideDef){ S.hide = "all"; S.hideDef = 1; }
 if (!S.tagNotDef){ S.tagNot = S.noG !== false ? ["進捗：自信あり"] : []; S.tagNotDef = 1; }   /* CL17=B: 窓の「自信あり◎を外す」を、除くタグの既定に移す（1回だけ） */
@@ -789,8 +813,34 @@ let csDirty = false;
 function renderCs(){
   const bar = $("csBar"), c = card(); if (!bar || !c) return; bar.innerHTML = ""; const cur = csOf(c);
   CSORD.forEach(k => { const b = el("button", "cs cs-" + k + (cur === k ? " on" : "")); b.type = "button"; b.textContent = CSL[k]; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", cur === k ? "true" : "false"); b.dataset.cs = k;
-    b.onclick = () => { csNow = true; if (csOf(c) === k){ try { csGrDraw(); } catch(e){} return; } csSet(c, k); csDirty = !!S.csSel.length; renderCs(); try { csGrDraw(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); }; bar.append(b); });
+    b.onclick = () => { csNow = true; if (csOf(c) === k){ try { csGrDraw(); } catch(e){} return; } csSet(c, k); csDirty = !!S.csSel.length; renderCs(); if (k === "m") fixAsk(c); try { csGrDraw(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); }; bar.append(b); });
 }
+/* g202612091246 ⑩: 親カード（このカードを使う前に必ず先に使う論証）。題名の下に『親：…』と『＋親カード』 */
+function renderPar(){ const box = $("cpar"), c = card(); if (!box || !c) return; box.innerHTML = ""; const p = parOf(c.id), pc = p ? CARDS.find(x => x.id === p) : null;
+  const kn = Object.keys(S.cpar || {}).filter(id => parOf(id) === c.id && CARDS.some(x => x.id === id)).length;
+  if (p){ const l = el("span", "cpk", "親："); const b = el("button", "grad"); b.type = "button"; b.id = "parGo"; b.textContent = pc ? pc.title.slice(0, 40) : "（この端末にないカード）"; b.onclick = () => { if (pc) openCardAt(CARDS.indexOf(pc)); };
+    const x = el("button", "grad"); x.type = "button"; x.id = "parRm"; x.textContent = "×"; x.setAttribute("aria-label", "親カードを外す"); x.onclick = () => parSet(c.id, null); box.append(l, b, x); }
+  else { const b = el("button", "grad"); b.type = "button"; b.id = "parAdd"; b.textContent = "＋親カード"; b.onclick = () => parOpen(); box.append(b); }
+  if (kn){ const k = el("span", "cpk", "子：" + kn + "枚"); box.append(k); } }
+function parSet(id, p){ if (!S.cpar) S.cpar = {}; if (p) S.cpar[id] = { p }; else delete S.cpar[id]; st("cpar", id); save(); renderPar(); if (plShown()) renderPl(); if (S.plKids) refilter(); }
+function parBad(child, p){ let q = p, n = 0; while (q && n++ < 50){ if (q === child) return true; q = parOf(q); } return false; }
+function parOpen(){ $("parDlg").hidden = false; $("parQ").value = ""; parList(); try { $("parQ").focus(); } catch(e){} }
+function parList(){ const c = card(), q = normQ($("parQ").value).replace(/[\s\u3000]+/g, ""), box = $("parList"); box.innerHTML = "";
+  const arr = CARDS.filter(x => x.id !== c.id && !parBad(c.id, x.id) && (!q || normQ(x.title).replace(/[\s\u3000]+/g, "").includes(q))).slice(0, 60);
+  arr.forEach(x => { const b = el("button", "grad"); b.type = "button"; b.textContent = x.title + "（" + deckOf(x) + "）"; b.onclick = () => { $("parDlg").hidden = true; parSet(c.id, x.id); toast("親カードを決めました", "ok", 2000); }; box.append(b); });
+  if (!arr.length){ const p = el("div", "small", "見つかりません"); box.append(p); } }
+$("parQ").oninput = () => parList(); $("parClose").onclick = () => { $("parDlg").hidden = true; };
+$("parDlg").addEventListener("click", e => { if (e.target === $("parDlg")) $("parDlg").hidden = true; });
+/* g202612091246 ⑭: 『修正必須』を押したら、修正内容を入れる窓。入れた文は補足の項目『修正内容』に足す（同期あり）。『スキップ』は入れずに閉じる（状態は修正必須のまま） */
+let fixCard = null, fixAfter = null;
+function fixAsk(c, after){ fixCard = c; fixAfter = after || null; $("fixTa").value = ""; $("fixDlg").hidden = false; try { $("fixTa").focus(); } catch(e){} }
+function fixDone(save1){ const c = fixCard, t = $("fixTa").value.trim(), af = fixAfter; fixCard = fixAfter = null; $("fixDlg").hidden = true;
+  if (save1 && c && t){ const arr = kxList(c).slice(), ex = arr.find(x => x.n === "修正内容"), z = n => String(n).padStart(2, "0"), d = new Date(), stamp = (d.getMonth() + 1) + "/" + d.getDate() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+    if (ex) ex.t = String(ex.t || "") + "\n・" + stamp + " " + t; else arr.push({ id: "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: "修正内容", t: "・" + stamp + " " + t });
+    if (!S.kx) S.kx = {}; S.kx[c.id] = arr; st("kx", c.id); save(); try { renderKian(); } catch(e){} toast("修正内容を補足に保存しました", "ok", 2000); }
+  if (af) af(); }
+$("fixOk").onclick = () => fixDone(true); $("fixSkip").onclick = () => fixDone(false);
+$("fixTa").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); fixDone(true); } };
 function renderCsFilter(){
   const box = $("fCs"); if (!box) return; box.innerHTML = "";
   CSORD.forEach(k => { const l = el("label"), i = el("input"); i.type = "checkbox"; i.checked = S.csSel.includes(k); i.value = k; i.onchange = () => { S.csSel = CSORD.filter(x => x === k ? i.checked : S.csSel.includes(x)); save(); csDirty = false; relist(); }; l.append(i, document.createTextNode(CSL[k])); box.append(l); });
@@ -824,6 +874,7 @@ async function importFiles(files){
           Object.keys(o.pg || {}).forEach(id => { if (!S.pg[id]) S.pg[id] = o.pg[id]; });
           Object.keys(o.cdel || {}).forEach(id => { if (!S.cdel[id]) S.cdel[id] = o.cdel[id]; });
           Object.keys(o.delbak || {}).forEach(id => { if (!S.delBak[id]) S.delBak[id] = o.delbak[id]; });
+          Object.keys(o.cpar || {}).forEach(id => { if (!S.cpar) S.cpar = {}; if (!S.cpar[id]) S.cpar[id] = o.cpar[id]; });
           Object.keys(o.kian || {}).forEach(id => { if (!S.kian[id]) S.kian[id] = o.kian[id]; });
           Object.keys(o.tags || {}).forEach(id => { if (!S.tags[id]) S.tags[id] = o.tags[id]; });
           /* 別の置き場所に引っ越したとき用：まだPCに入れていない直し（図・重要度・科目）も戻す */
@@ -856,7 +907,7 @@ function mergeStudy(st){
 function el(tag, cls, text){ const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 const MKS = { "+": ["⊕", "mkp"], "p": ["⊕", "mkp"], "⊕": ["⊕", "mkp"], "-": ["⊖", "mkm"], "m": ["⊖", "mkm"], "⊖": ["⊖", "mkm"], "▲": ["▲", "mkt"], "t": ["▲", "mkt"] };
 /* g202611302119 (b)(c): 原則・例外バッジ。ブロックは b.bd、枠は cv.fp[枠のid].bd に "R"|"E"|"RE"|"RRE"|"RRRE"。枠の横の図形記号は cv.fp[枠のid].sy に "+"|"-"|"▲"（枠の左上のラベルに、番号と同じ位置で出る）。どちらも図の直し(S.cv)に入るので同期・取り消しに乗る。知らない値は無視 */
-const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"], GU: ["具", "具体化", "#8fd36b"], GN: ["限", "限定", "#e86a92"], Y: ["Y", "要件", "#f2c94c"] };   /* g202612082333 (6): 『要件』のバッジ（試作）。Y＝要件 */
+const BD = { R: ["R", "原則", "#4aa3ff"], E: ["E", "例外", "#ff9a3c"], RE: ["RE", "再例外", "#c58ae8"], RRE: ["RRE", "再々例外", "#7fd0c8"], RRRE: ["RRRE", "再々々例外", "#f08a6b"], GU: ["具", "具体化", "#8fd36b"], GN: ["限", "限定", "#e86a92"], Y: ["要", "要件", "#f2c94c"] };   /* g202612082333 (6): 『要件』のバッジ（試作）。Y＝要件 */
 const BD_RE = ["R", "E", "RE", "RRE", "RRRE"], BD_GL = ["GU", "GN", "Y"];   /* g202612051752: 具体化(具)・限定(限)も b.bd / cv.fp[枠].bd に入る(原則・例外と同じ欄。1つだけ) */
 const SY = { "+": "＋", "-": "－", "▲": "▲" };
 function bdBadge(k, cls){ const b = BD[k]; if (!b) return null; const e = el("span", cls + (b[0].length === 1 ? " c1" : ""), b[0]); e.title = b[1]; e.style.background = b[2]; e.setAttribute("aria-label", b[1]); return e; }
@@ -874,11 +925,13 @@ const NUM_ST = {
 function numParse(v){ const m = /^(?:n:)?([crkpd]):(\d{1,3})$/.exec(String(v || "")); return m ? { s: m[1], n: +m[2] } : null; }
 function numLabel(v){ const o = numParse(v); return o ? NUM_ST[o.s][1](o.n) : ""; }
 function numNext(st){ let m = 0; const c = ecard(); flatRows(c.sections).forEach(r => { r.b.forEach(b => { const o = /^n:/.test(b.mk || "") ? numParse(b.mk) : null; if (o && o.s === st) m = Math.max(m, o.n); }); }); const fp = (S.cv[c.id] || {}).fp || {}; Object.keys(fp).forEach(id => { const o = numParse(fp[id].n); if (o && o.s === st) m = Math.max(m, o.n); }); return m + 1; }
+function nwSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; if (k && k !== "b") R.b.nw = k; else delete R.b.nw; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ 縁なしの矢印を変えました。"; }
+function bgSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; delete R.b.out; delete R.b.nd; if (k === "out") R.b.out = true; if (k === "nd") R.b.nd = 1; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ 背景を変えました。"; }
 function ntSet(u, v){ ensureCv(); const R = refs[u]; if (!R) return; v = String(v || "").trim().slice(0, 30); if (v) R.b.nt = v; else delete R.b.nt; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = v ? "✔ 名札をつけました。" : "✔ 名札を消しました。"; }
 function badgeOff(u){ ensureCv(); const R = refs[u]; if (!R) return; delete R.b.mk; delete R.b.bd; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ バッジを外しました。"; }
 function mkSet(u, k){ ensureCv(); const R = refs[u]; if (!R) return; if (k) R.b.mk = k; else delete R.b.mk; touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = k ? "✔ 左の印をつけました。" : "✔ 左の印を外しました。"; }
 function makeBlock(b){
-  const d = el("div", "blk t-" + (b.t || "yk") + (b.out ? " out" : "")); d._b = b; if (b.pr) d.dataset.pr = b.pr; if (b.bc) d.dataset.bc = b.bc;
+  const d = el("div", "blk t-" + (b.t || "yk") + (b.out ? " out" : "") + (b.nd ? " need" : "")); d._b = b; if (b.nb && b.nw) d.dataset.nw = b.nw; if (b.pr) d.dataset.pr = b.pr; if (b.bc) d.dataset.bc = b.bc;
   if (b.c){ const c = el("div", "cond"); c.textContent = b.c; d.append(c); }
   const parts = b.p || [{ h: b.h, s: b.s, e: b.e, x: b.x }];
   const u0 = utts.length;
@@ -1060,7 +1113,8 @@ function openEd(u){
   edCaret(pt);
   board.querySelectorAll(".edtag").forEach(x => x.remove()); { const bk = pt.closest(".blk"); if (bk){ const tg = el("span", "edtag on", "✎ 文字入力中"); tg.setAttribute("aria-hidden", "true"); bk.append(tg); } }
   /* Enter＝いまの文を確定する（編集モードは続く）。変換中(isComposing)の Enter は、変換の決定だけ。Shift+Enter（または「文の中で改行する」ボタン）＝文の中の改行（g202611271647） */
-  pt.addEventListener("keydown", e => { if (e.isComposing || e.keyCode === 229 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  pt.addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); e.stopPropagation(); if (edEl === pt) edAct("split"); return; }   /* g202612091246 ⑬: Ctrl+Enter＝ここでブロックを分割 */
+    if (e.isComposing || e.keyCode === 229 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Enter" || e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); { const u0 = edU; if (edEl === pt && commit()) moreMenu(u0); } } });     /* Enter／Esc＝確定して「選択中」へ(g202611271659 ⑨) */
   pt.addEventListener("beforeinput", e => {
     if (e.inputType === "insertParagraph" && !e.isComposing){ e.preventDefault(); { const u0 = edU; if (edEl === pt && commit()) moreMenu(u0); } return; }       /* スマホのキーボードの Enter */
@@ -1133,7 +1187,7 @@ function edAct(a){
     const u = edU, cv = ensureCv(), { p, b, row, sec } = refs[u], wasS = p.s;
     setPart(p, L); const np = {}; setPart(np, R); qaFix(cv, posOf(u), wasS, p.s);
     if (b.p){ if (p.c) np.c = p.c; b.p.splice(b.p.indexOf(p) + 1, 0, np); }
-    else { if (b.t) np.t = b.t; if (b.out) np.out = b.out; if (b.to){ np.to = b.to; delete b.to; }
+    else { if (b.t) np.t = b.t; if (b.out) np.out = b.out; if (b.nd) np.nd = b.nd; if (b.to){ np.to = b.to; delete b.to; }
       if (row.b.length > 1) row.b.splice(row.b.indexOf(b) + 1, 0, np); else sec.rows.splice(sec.rows.indexOf(row) + 1, 0, { b:[np] }); }
     if (np.s && posOf(u) < cv.qa) cv.qa++;
     touch(); $("editMsg").textContent = ""; closeEd(); return;
@@ -1203,6 +1257,14 @@ function edAct(a){
     const flo = Math.min(v[0], v[1]), fhi = Math.max(v[0], v[1]), fpart = fr0.slice(flo, fhi).filter(r => r.ch !== "\n");
     { const fon = !fpart.every(r => !!r.f); fpart.forEach(r => r.f = fon ? fk : ""); }   /* 同じボタンをもう一度押すと元の大きさ */
     redraw(fr0, flo, fhi); return;
+  }
+  if (a === "dk"){   /* g202612091246 ①: デカ文字＝太字と少し大きくを同時に付ける（もう一度押すと両方外れる）。前の『太字』『少し大きく』も、同じデカ文字として表示する */
+    const dr = runsOf(edEl);
+    if (!v || v[0] === v[1]){ $("editMsg").textContent = "デカ文字にしたい文字を、先に選んでください。"; return; }
+    $("editMsg").textContent = "";
+    const dlo = Math.min(v[0], v[1]), dhi = Math.max(v[0], v[1]), dpart = dr.slice(dlo, dhi).filter(r => r.ch !== "\n");
+    { const on = !dpart.every(r => r.b || r.f); dpart.forEach(r => { r.b = on ? 1 : 0; r.f = on ? "L" : ""; }); }
+    redraw(dr, dlo, dhi); return;
   }
   if (a === "nl"){ const runs0 = runsOf(edEl), v0 = v || [runs0.length, runs0.length], a0 = Math.min(v0[0], v0[1]), b0 = Math.max(v0[0], v0[1]); runs0.splice(a0, b0 - a0, { ch:"\n" }); redraw(runs0, a0 + 1, a0 + 1); return; }
   if (a === "b" || a.indexOf("c:") === 0 || a.indexOf("m:") === 0){   /* 文字色(c)・ハイライト(m)・太字(b)：選んだ文字だけ。もう一度同じものを押すと外れる（g202611271647 で復活） */
@@ -1320,6 +1382,7 @@ function revertAll(){ if (!isUnsaved()){ toast("ドライブに送っていな�
   Object.keys(HIST).forEach(id => delete HIST[id]); save(); unsPaint();
   const id = card() ? card().id : null; CARDS = liveCards(); buildList(id); renderTagFilter(); try { setTx(false); } catch(e){} reloadKeep(); toast("前回の保存のときの状態に戻しました", "ok", 3500); }
 $("blkRevert").onclick = revertAll;
+$("blkEndSync").onclick = () => { $("blkEnd").onclick(); setTimeout(() => gSync(), 80); };   /* g202612091246 ④: 終了してから☁と同じ同期 */
 function cardReset(){ const c = card(); if (!S.cv[c.id]){ $("editMsg").textContent = "このカードには、直しがありません。"; return; }
   const h0 = hist(c.id); h0.u.push(h0.cur); h0.r.length = 0; delete S.cv[c.id]; h0.cur = "null"; st("cv", c.id); save(); edEl = null; blkLevel = ""; blkU = null; blkDraw(); $("editMsg").textContent = "このカードの未同期の直しを取り消しました。"; load(false, true); }
 /* 長押し（PCは右クリック）：編集を始めて、そのブロックのメニューを出す */
@@ -1362,7 +1425,7 @@ function blkDraw(){
   try { update(); } catch(e){}      /* g202612050935 ②: 選んだブロック・打っているブロックが変わったら、隠しの表示も合わせる */
   blkDrawClean(); { const t0 = $("blkTitle"); if (t0) t0.classList.remove("typing"); } const body = $("blkBody"); body.innerHTML = ""; const add = (t, f, k, dis) => { const b = el("button", k || ""); b.textContent = t; if (dis) b.disabled = true; else b.onclick = e => { e.stopPropagation(); f(); }; body.append(b); return b; };
   const H = t => { const l = el("span", "lab"); l.textContent = t; body.append(l); return l; };   /* ④ 画面ごとの見出し */
-  { const be = $("blkEnd"); if (be) be.hidden = !blkLevel; }      /* g202612041659 (6): 何も選んでいないときは案内文も『終了』ボタンも出さない */
+  ["blkEnd", "blkEndSync", "blkRevert"].forEach(id => { const be = $(id); if (be) be.hidden = !blkLevel; });   /* g202612091246 ③: 『終了』『同期して終了』『変更を全て取消す』は、文字編集か図解編集に入っている間だけ出す */      /* g202612041659 (6): 何も選んでいないときは案内文も『終了』ボタンも出さない */
   const c = card(); if (!c || !txMode){ return; }
   const draft = false, ttl = $("blkTitle");      /* 新しいカード(c.draft)も、ふつうのカードと同じに直せる（g202611271751） */
   body.onpointerdown = e => { if (e.target.closest("button")) e.preventDefault(); };       /* ボタンを押しても、文字の選択が外れないようにする */
@@ -1461,8 +1524,7 @@ function blkDraw(){
       if (!selOnNow){
         /* 文字を選ぶ前：ブロックそのものの操作 */
         const rf0 = refs[blkU != null ? blkU : edU], first0 = !rf0 || rf0.sec.rows.indexOf(rf0.row) < 1, yk0 = c.kind === "yk";
-        add("入力を始める", () => { if (edEl){ edEl.focus(); } }, "go").dataset.a = "kbd";
-        [["split","ここでブロックを分割"],["nl","文の中で改行する"]].forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
+        { const sb = add("ここでブロックを分割", () => edAct("split")); sb.dataset.a = "split"; sb.title = "Ctrl+Enter"; }
       } else {
         /* 文字を選んだ後：選んだ文字についての操作（g202612051205 (2): グループごとに小見出しを付け、色は見本つきのボタンにする。機能は減らしていない） */
         const gp = t => { H(t); const g = el("div", "bgp"); body.append(g); return g; };
@@ -1473,9 +1535,8 @@ function blkDraw(){
         g = gp("ハイライト");
         [["m:m1", "赤マーカー", "mk1"], ["m:m2", "緑マーカー", "mk2"], ["m:m3", "後で確認（紫）", "mk3"]].forEach(([a, nm, cl]) => gb(g, el("span", "", "Aa"), () => edAct(a), a, "csw " + cl, "ハイライト：" + nm));
         gb(g, el("span", "", "Aa"), () => edAct("m:"), "m:", "csw mk0", "ハイライト：なし");
-        g = gp("文字"); gb(g, "太字", () => edAct("b"), "b", "", "太字"); gb(g, "音声の有無：切替", () => edAct("n"), "n");
+        g = gp("文字"); gb(g, "デカ文字", () => edAct("dk"), "dk", "", "デカ文字（太字＋少し大きく）"); gb(g, "音声の有無：切替", () => edAct("n"), "n");
         g = gp("ツリー"); gb(g, "ツリー作成", () => blkGo("tree"), "tree", "fit");
-        g = gp("文字の大きさ"); gb(g, "文字を少し大きく", () => edAct("f:L"), "f:L");
         g = gp("やめる"); gb(g, "選択をやめる", () => selOff(), "seloff"); gb(g, "この文の変更を捨てる", () => edAct("cancel"), "cancel", "dng");
       }
     } else (BT[blkLevel] || []).forEach(([a, t]) => { add(t, () => edAct(a)).dataset.a = a; });
@@ -1815,8 +1876,8 @@ function drawFrames(){
   if (!card()) return;
   board.querySelectorAll(".frm,.mkf,.frb").forEach(x => x.remove()); board.querySelectorAll(".wire").forEach(w => { w.style.marginTop = ""; w.style.marginBottom = ""; w.classList.remove("wih", "wnb", "funnel"); w.querySelectorAll(".fun").forEach(x => x.remove()); });
   /* g202612082333 (4)(3): 縁なしブロックだけの行の上下の矢印は出さない。『限定』バッジの付いたブロックへ入る矢印は漏斗の形（＼↓／） */
-  board.querySelectorAll(".wire").forEach(w => { const a = w.previousElementSibling, b = w.nextElementSibling; const allNb = r => { if (!r || !r.classList || !r.classList.contains("row")) return false; const bs = r.querySelectorAll(":scope > .blk"); return bs.length > 0 && [...bs].every(x => x.classList.contains("nb")); };
-    if (allNb(a) || allNb(b)) w.classList.add("wnb"); else if (b && b._row && (b._row.b || []).some(x => x.bd === "GN")) funnelOn(w); });
+  board.querySelectorAll(".wire").forEach(w => { const a = w.previousElementSibling, b = w.nextElementSibling; const allNb = (r, side) => { if (!r || !r.classList || !r.classList.contains("row")) return false; const bs = r.querySelectorAll(":scope > .blk"); if (!(bs.length > 0 && [...bs].every(x => x.classList.contains("nb")))) return false; const m = bs[0].dataset.nw || "b"; return m === "b" || m === side; };
+    if (allNb(a, "d") || allNb(b, "u")) w.classList.add("wnb"); else if (b && b._row && (b._row.b || []).some(x => x.bd === "GN")) funnelOn(w); });
   board.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { x.style.left = ""; x.style.right = ""; x.style.top = ""; x.style.transform = ""; });
   /* g202612050948 ①: 同じブロックにバッジと左の印(⊕⊖▲・番号)が重なって付くときは、ブロックの左の外側で縦に並べる（上から バッジ→左の印。ブロックの上下の真ん中に揃える） */
   board.querySelectorAll(".blk.hasbd").forEach(k => { const it = [...k.children].filter(x => x.classList && (x.classList.contains("bdg") || x.classList.contains("mkg"))); if (it.length < 2) return;
@@ -1994,7 +2055,7 @@ $("editOut").onclick = async () => {
   if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.cj).length && !Object.keys(S.cjx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
   const d = new Date(), z = n => String(n).padStart(2, "0");
   const name = "編集_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + ".json";
-  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
+  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
   /* claude.ai の中では保存の確認が出る。PCで再生ページ.htmlを直接開いたときは、そのままダウンロードする */
   let dl = null;
   try { if (window.claude && window.claude.use) dl = await window.claude.use("downloads"); } catch(e){}
@@ -2059,7 +2120,7 @@ function render(){
   $("selImp").value = String(impOf(c)); $("selImp").classList.toggle("chg", !!S.imp[c.id]);
   renderTags();
   $("pos").textContent = (pi + 1) + " / " + list.length + " 枚目";
-  $("lgOut").hidden = c.kind !== "yk"; $("ncEdit").hidden = !S.newCards[c.id] || !S.newCards[c.id].title;
+  $("lgOut").hidden = c.kind !== "yk"; { const lnd = $("lgNeed"); if (lnd) lnd.hidden = c.kind !== "yk"; } $("ncEdit").hidden = !S.newCards[c.id] || !S.newCards[c.id].title;
   $("pick").value = String(pi);
   $("flag").hidden = !c.flags; if (c.flags) $("flag").textContent = "要確認：" + c.flags.join("、");
   renderPg();
@@ -2110,7 +2171,7 @@ function render(){
   if (!S.cv[c.id]) applyEdits(); else countLine();
   renderGrade();
   renderKian(); lrRender();
-  renderCs(); renderPg(); try { renderRec(); } catch(e){}
+  renderCs(); renderPar(); renderPg(); try { renderRec(); } catch(e){}
   try { brMark(); } catch(e){}
   update();
 }
@@ -2337,13 +2398,13 @@ $("qClr").onclick = () => { S.q = ""; S.tagSel = []; S.tagQ = ""; $("qIn").value
 $("tagMode").onchange = e => tagRuleSet(e.target.value);
 document.querySelectorAll("#tagRuleRow button[data-tr]").forEach(b => b.onclick = () => tagRuleSet(b.dataset.tr));
 /* 状態ですぐ絞る：押すと『状態：○○』のタグを選ぶ／外す（作業の流れ：確認中を絞る→修正必須→完成） */
-function renderQuick(){ const row = $("quickRow"); if (!row) return; row.querySelectorAll("button").forEach(b => b.remove());
+function renderQuick(){ const row = $("quickRow"); if (!row) return;   /* g202612091246 ⑤: 『状態ですぐ絞る』の欄は削除（タグを選択の窓の『状態』から選ぶ） */ row.querySelectorAll("button").forEach(b => b.remove());
   CSORD.forEach(k => { const t = "状態：" + CSL[k], b = el("button"); b.type = "button"; b.dataset.cs = k; b.textContent = CSL[k]; const on = S.tagSel.includes(t); b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = on ? "押すと外す" : "押すと、このカードだけに絞る（ほかの状態のボタンと一緒に押すと、どれか）";
     b.onclick = () => { S.tagSel = on ? S.tagSel.filter(v => v !== t) : S.tagSel.concat([t]); S.tagNot = (S.tagNot || []).filter(v => v !== t); save(); renderTagFilter(); refilter(); }; row.append(b); }); }
 function allTags(){ const n = {}; CARDS.forEach(c => allTagsOf(c).forEach(t => n[t] = (n[t] || 0) + 1)); return n; }
 function allTagsF(){ const n = {}; CARDS.forEach(c => tagsForFilter(c).forEach(t => n[t] = (n[t] || 0) + 1)); return n; }
 /* タグの絞り込み：ふだんは閉じておく（「タグ ▼」で開く）。開くと、一覧を絞る欄・チェックボックスの一覧（枚数つき。高さに上限があり、中でスクロール）・選んだタグのチップ。自分のタグと、起案から自動で付くタグ（出題・関連判例）は見出しで分ける */
-let tagOpen = false;
+let tagOpen = false, tkCur = null, tqFindOn = false;
 function renderTagFilter(){
   const n = allTagsF(), names = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1));
   S.tagSel = S.tagSel.filter(t => t === NOTAG || t in n);
@@ -2372,8 +2433,16 @@ function renderTagFilter(){
     const sp = el("span", "small"); sp.textContent = " " + cnt + "枚"; l.append(i, document.createTextNode(" " + label), sp);
     if (t !== NOTAG){ const nb = el("button", "tgnotb"); nb.type = "button"; const isN = (S.tagNot || []).includes(t); nb.textContent = isN ? "除く中（戻す）" : "除く"; nb.setAttribute("aria-pressed", isN ? "true" : "false"); nb.title = "このタグが付いたカードを外す"; nb.onclick = e => { e.preventDefault(); e.stopPropagation(); tagNotSet(t, !isN); }; l.append(document.createTextNode(" "), nb); }
     return l; };
-  if (match("タグなし")) box.append(item(NOTAG, "タグなし", none));
-  [["自分のタグ", names.filter(t => own.has(t) && !isSysTag(t) && !isPlTag(t) && match(t))], ["プレイリスト（順番は『🎵 プレイリスト』の窓で）", names.filter(t => isPlTag(t) && match(t))], ["選択式のタグ（進捗・状態・重要度・科目。1枚に1つずつ）", names.filter(t => isSysTag(t) && match(t))], ["自動タグ（出題・関連判例）", names.filter(t => !own.has(t) && !isSysTag(t) && !isPlTag(t) && match(t))]].forEach(([h, arr]) => {
+  /* g202612091246 ⑤: 先に種類（状態・科目・重要度・進捗・プレイリスト・自分のタグ・自動タグ）を選び、その中のタグの一覧を出す。『戻る』で種類の選択へ。『タグを検索』では全部の種類から名前で探す */
+  const TK = [["状態", t => t.startsWith("状態：")], ["科目", t => t.startsWith("科目：")], ["重要度", t => t.startsWith("重要度：")], ["進捗", t => t.startsWith("進捗：")], ["プレイリスト", t => isPlTag(t)], ["自分のタグ", t => own.has(t) && !isSysTag(t) && !isPlTag(t)], ["自動タグ（出題・関連判例）", t => !own.has(t) && !isSysTag(t) && !isPlTag(t)]];
+  const kb = $("tkinds"); kb.innerHTML = ""; const finding = tqFindOn && !!q;
+  $("tkBack").hidden = finding || tkCur == null; kb.hidden = finding || tkCur != null; box.hidden = !finding && tkCur == null;
+  if (!finding && tkCur == null){
+    TK.forEach(([h, f], i) => { const arr = names.filter(f), ns = S.tagSel.filter(t => t !== NOTAG && f(t)).length + (i === 5 && S.tagSel.includes(NOTAG) ? 1 : 0); if (!arr.length && i !== 5) return;
+      const b = el("button", "grad"); b.type = "button"; b.dataset.tk = String(i); b.textContent = h + "（" + arr.length + "）" + (ns ? "　✔" + ns : ""); b.onclick = () => { tkCur = i; renderTagFilter(); }; kb.append(b); });
+    return; }
+  if (!finding && tkCur === 5) box.append(item(NOTAG, "タグなし", none)); else if (finding && match("タグなし")) box.append(item(NOTAG, "タグなし", none));
+  (finding ? TK : [TK[tkCur]]).map(([h, f]) => [h, names.filter(t => f(t) && match(t))]).forEach(([h, arr]) => {
     if (!arr.length) return; const hh = el("div", "tgh"); hh.textContent = h + "（" + arr.length + "）"; box.append(hh);
     arr.slice(0, 300).forEach(t => box.append(item(t, t, n[t])));
     if (arr.length > 300){ const p = el("div", "small"); p.textContent = "ほか " + (arr.length - 300) + " 個（上の欄に文字を入れると絞れます）"; box.append(p); } });
@@ -2504,8 +2573,8 @@ function csGrDraw(){ const box = $("csGr"), c = card(); if (!box || !c) return; 
   box.hidden = !on; if (!on) return; box.querySelectorAll("button").forEach(b => b.remove()); const cur = csOf(c);
   $("csGrInfo").textContent = needCs(c) ? "↓ 状態も選ぶと、次のカードへ進みます" : "状態";
   CSORD.forEach(k => { const b = el("button", "cs cs-" + k + (csNow && cur === k ? " on" : "")); b.type = "button"; b.textContent = CSL[k]; b.dataset.cs = k;
-    b.onclick = () => { csSet(c, k); csNow = true; renderCs(); box.classList.remove("need"); csGrDraw(); chimeReset();
-      if (gradedNow && (pendNext || S.auto)) go(1, takePend()); }; box.append(b); }); }
+    b.onclick = () => { const was = csOf(c); csSet(c, k); csNow = true; renderCs(); box.classList.remove("need"); csGrDraw(); chimeReset();
+      const nx = () => { if (gradedNow && (pendNext || S.auto)) go(1, takePend()); }; if (k === "m" && was !== "m") fixAsk(c, nx); else nx(); }; box.append(b); }); }
 try { resumePos = JSON.parse(localStorage.getItem("rp_pos") || "null"); } catch(e){}
 async function load(autoplay, keep, pre){
   const my = ++tok; const c = card(), y0 = window.scrollY; if (!keep) secEd = -1;
@@ -2696,7 +2765,8 @@ function ctxCats(u){
   const act2at = (uu, a) => () => { blkMenu(uu); if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(uu); $("editMsg").textContent = m0 || ""; } };
   /* g202612041659 (2): ブロックのボタンは「追加」「連結」「縁」「削除」の4つ。追加・連結は選ぶ画面（下・縁あり・直列が最初の選び）と『決定』 */
   const blkItems = [["追加  ›", () => {}, "", "blk:add", false, "fadd"], ["連結  ›", () => {}, "", "blk:link", false, "flink"],
-    [R.b.nb ? "縁（いまは縁なし → 縁を戻す）" : "縁（いまは縁あり → 縁なしにする）", act2("nb"), "", "blk:nb"], ["削除", act2("del"), "dng", "blk:del"]];
+    [R.b.nb ? "縁（いまは縁なし → 縁を戻す）" : "縁（いまは縁あり → 縁なしにする）", () => { const was = !!R.b.nb, x0 = ctxPos ? ctxPos.x : null, y0 = ctxPos ? ctxPos.y : null; act2("nb")(); if (!was && refs[u] && refs[u].b.nb) setTimeout(() => ctxOpen(u, x0, y0, "nbw"), 30); }, "", "blk:nb"]].concat(R.b.nb ? [["縁なしの矢印  ›", () => {}, "", "blk:nbw", false, "nbw"]] : [])
+    .concat(yk0 ? [[(R.b.out || R.b.nd ? "✔ " : "") + "背景  ›", () => {}, "", "blk:bg", false, "bgk"]] : []).concat([["削除", act2("del"), "dng", "blk:del"]]);
   const rowI = R2 && R2.row && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1;
   const linkRun = v => {
     const dn = v.pos === "dn", how = v.how;
@@ -2736,6 +2806,8 @@ function ctxCats(u){
   ];
   cats.push({ k: "nt", hid: true, up: "str", t: "構造 ＞ 名札", items: [], fields: [{ lab: "名札（ブロックの上の中央に出る名前。空で保存すると消える）", id: "ntIn", val: R.b.nt || "", ph: "名札", quick: [], max: 30, save: v => ntSet(u, v) }] });
   cats.push({ k: "hrgrp", hid: true, up: "str", t: "構造 ＞ この行から帰結", items: hrItems });
+  { const nw = R.b.nw || "b"; cats.push({ k: "nbw", hid: true, up: "blk", t: "ブロック ＞ 縁なしの矢印", items: [["b", "上下の矢印を両方消す"], ["u", "上の矢印だけ消す"], ["d", "下の矢印だけ消す"], ["n", "矢印を消さない"]].map(([k, t]) => [(nw === k ? "✔ " : "") + t, act(() => nwSet(u, k)), "", "nbw:" + k]) }); }   /* g202612091246 ⑧ */
+  cats.push({ k: "bgk", hid: true, up: "blk", t: "ブロック ＞ 背景", items: [[(R.b.out ? "✔ " : "") + "要件事実に入らない（茶）", act(() => bgSet(u, "out")), "", "bg:out"], [(R.b.nd ? "✔ " : "") + "条文に無いが書く（赤）", act(() => bgSet(u, "nd")), "", "bg:nd"], [(!R.b.out && !R.b.nd ? "✔ " : "") + "背景なし", act(() => bgSet(u, "")), "", "bg:none"]] });   /* g202612091246 ⑦ */
   if (bigC.length > 1) cats.push({ k: "hrbig", hid: true, up: "hrgrp", t: "この行から帰結 ＞ 大", items: bigC.map(l => ["レベル " + l, lvAct(l), "", "hr:big:" + l]) });
   cats.push({ k: "fadd", hid: true, up: "blk", t: "ブロック ＞ 追加", items: [], form: { ok: v => act2("addx:" + v.pos + ":" + v.edge + ":" + v.arr)(), groups: [
       { k: "pos", lab: "どこに足す？", def: "dn", opts: [["dn", "下"], ["up", "上"]] },
@@ -3180,10 +3252,10 @@ $("txtAll").onclick = () => exportCards(false); $("txtChg").onclick = () => expo
 const G_FOLDER = "logic_chart_sync", G_FOLDER_OLD = "論証フローチャート同期", G_FILE = "編集データ.json", G_SCOPE = "https://www.googleapis.com/auth/drive.file";
 /* 名前を英語にそろえる前の名前。見つからないときは前の名前で探し、見つかったら新しい名前に直す（ドライブ側を先に直していなくても動く） */
 const OLD_NAME = { "decision_tree_inbox.json": "DB送信.json", "decision_tree_placement.json": "DB配置.json" };
-const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})]];
+const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})]];
 let gTok = "", gExp = 0, gBusy = false;
 function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S.newCards[k] && S.newCards[k].pend); if (!pend.length) return o; const r = Object.assign({}, o); pend.forEach(k => delete r[k]); return r; }   /* 保存していない新しいカードは同期しない */
-function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, study: { rev: S.rev, log: S.log } }; }
+function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
 function mergeSnap(o){
@@ -3308,7 +3380,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612090933";
+const VER = "版 202612091621";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -4196,8 +4268,14 @@ function cbItems(){
   it.sort((a, b) => { const A = key(a), B = key(b); const r = (typeof A === "string" && typeof B === "string") ? A.localeCompare(B, "ja") : cmp(A, B); return (r || a.title.localeCompare(b.title, "ja")) * d; });
   return it;
 }
+/* g202612091246 ⑥: ブラウザタブの下に出すもの＝『プレイリスト』か『検索結果』。何も検索・タグで絞っていないときはプレイリスト、検索したら検索結果（ボタンで切り替え可。検索の条件が変わると自動に戻る） */
+function cbSig(){ return [S.q || "", (S.tagSel || []).join("\u0001"), S.tagQ || ""].join("\u0002"); }
+function cbView(){ const sg = cbSig(); if (CB.vSig !== sg){ CB.vSig = sg; CB.view = null; } return CB.view || (S.q || (S.tagSel || []).length || S.tagQ ? "res" : "pl"); }
+function plShown(){ return !$("plDlg").hidden || (!$("cbPlView").hidden && $("app").classList.contains("cb")); }
 function renderCb(){
-  if (!$("plDlg").hidden) renderPl();
+  { const vw = cbView(); $("cbPlView").hidden = vw !== "pl"; $("cbListView").hidden = vw === "pl"; document.querySelectorAll("#cbViewSw button[data-v]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === vw ? "true" : "false"));
+    if (vw === "pl"){ const pv = $("plView"); if (pv.parentNode !== $("cbPlView")) $("cbPlView").append(pv); } }
+  if (plShown()) renderPl();
   { const k = plLabel(plCurK()); $("cbAddTop").textContent = "選んだカードを「" + k + "」の先頭に追加"; $("cbAddEnd").textContent = "選んだカードを「" + k + "」の最後に追加"; }
   $("cbFilt").textContent = "いまの絞り込み: " + filtText(); trashBtn();
   const sel = $("cbSort"); if (!sel.options.length){ const o0 = el("option"); o0.value = ""; o0.textContent = "再生の順"; sel.append(o0); } if (sel.options.length === 1){ CBCOLS.concat([["pl", "再生順の番号"]]).forEach(([k, l]) => { const o = el("option"); o.value = k; o.textContent = l; sel.append(o); }); }
@@ -4210,7 +4288,7 @@ function renderCb(){
   const plAt = {}; plData().ids.forEach((id, k) => plAt[id] = k + 1);
   const thd = el("thead"); thd.append(hr); t.append(thd);
   const tb = el("tbody");
-  show.forEach(x => { const tr = el("tr"); const td = (txt, cls) => { const e = el("td", cls); e.textContent = txt; tr.append(e); return e; };
+  show.forEach(x => { const tr = el("tr", plAt[x.c.id] ? "inpl" : ""); const td = (txt, cls) => { const e = el("td", cls); e.textContent = txt; tr.append(e); return e; };
     const t0 = el("td"); const cx = el("input"); cx.type = "checkbox"; cx.className = "cbSel"; cx.checked = CB.sel.has(x.c.id); cx.setAttribute("aria-label", x.title + "を選ぶ"); cx.onchange = () => { if (cx.checked) CB.sel.add(x.c.id); else CB.sel.delete(x.c.id); cbSelUpd(); }; t0.append(cx, document.createTextNode(" ")); const b = el("button", "cbT"); b.type = "button"; b.textContent = x.title; b.onclick = () => cbOpen(x.n); t0.append(b); tr.append(t0);
     td(x.deck, "nw"); td(x.imp === 4 ? "卒" : String(x.imp), "nw"); td(x.tags.slice(0, 3).join("・") + (x.tags.length > 3 ? "…(+" + (x.tags.length - 3) + ")" : "")); td(x.yr.join("・")); td(PGL[x.pg], "nw"); { const e = td("", "nw"), sp = el("span", "csb csb-" + x.cs); sp.textContent = CSL[x.cs]; e.append(sp); } td(x.rev, "nw");
     td(plAt[x.c.id] ? plAt[x.c.id] + "番目" : "", "nw");
@@ -4358,14 +4436,20 @@ function lrGo(it){
 function plCurK(){ const k = S.plCur || "main"; return k === "main" || (S.pl && S.pl[k]) || plMadeNow.has(k) ? k : "main"; }
 const plMadeNow = new Set();   /* 作ったばかりで、まだ空のプレイリスト（この画面を開いている間だけ選べる） */
 function plData(k){ const m = S.pl && S.pl[k || plCurK()]; return m ? { ids: (m.ids || []).slice(), off: (m.off || []).slice() } : { ids: [], off: [] }; }
-function plIdx(){ const d = plData(), at = {}; CARDS.forEach((c, i) => at[c.id] = i); return d.ids.filter(id => id in at && !d.off.includes(id)).map(id => at[id]); }
+function plIdx(){ const d = plData(), at = {}; CARDS.forEach((c, i) => at[c.id] = i); let ids = d.ids.filter(id => id in at && !d.off.includes(id)); if (S.plKids) ids = kidsGroup(ids); return ids.map(id => at[id]); }
+/* g202612091246 ⑩: 『親子をまとめる』がオンのとき、親がプレイリストにある子は、親のすぐ後ろにまとめる（子どうしの順はプレイリストの順。孫も同じ。親が無い子はそのまま） */
+function parOf(id){ const o = S.cpar && S.cpar[id]; return o && o.p ? o.p : null; }
+function kidsGroup(ids){ const inL = new Set(ids), top = id => { let p = parOf(id), seen = new Set([id]); while (p && !seen.has(p)){ if (inL.has(p)) return true; seen.add(p); p = parOf(p); } return false; };
+  const kids = {}; ids.forEach(id => { if (!top(id)) return; let p = parOf(id); while (p && !inL.has(p)) p = parOf(p); if (p) (kids[p] = kids[p] || []).push(id); });
+  const out = [], done = new Set(), put = id => { if (done.has(id)) return; done.add(id); out.push(id); (kids[id] || []).forEach(put); };
+  ids.forEach(id => { if (!top(id)) put(id); }); ids.forEach(put); return out; }
 function plPut(d, k){ k = k || plCurK(); if (!S.pl) S.pl = {}; if (d.ids.length){ S.pl[k] = { ids: d.ids, off: d.off.filter(x => d.ids.includes(x)) }; plMadeNow.delete(k); } else delete S.pl[k]; st("pl", k); save(); refilter(); }
 function plUseK(k){ S.plCur = k; save(); refilter(); }
 function plRename(from, to){ const d = plData(from); if (!d.ids.length) return "空のプレイリストは名前を変えられません（先にカードを入れてください）。"; if (S.pl[to]) return "同じ名前のプレイリストがあります。";
   S.pl[to] = { ids: d.ids, off: d.off }; st("pl", to); delete S.pl[from]; st("pl", from); if (S.plCur === from) S.plCur = to; save(); refilter(); return ""; }
 function plTitle(id){ const c = CARDS.find(x => x.id === id); return c ? c.title : "（この端末にないカード）"; }
 let plAsk = null;
-function plCsApply(ids){ S.scope = "pl"; $("scopeSel").value = "pl"; plPut({ ids, off: [] }); toast("確認中の " + ids.length + " 枚でプレイリスト「" + plLabel(plCurK()) + "」を作り、再生する範囲を『プレイリスト』にしました", "ok", 3500); if (!$("plDlg").hidden) renderPl(); }
+function plCsApply(ids){ S.scope = "pl"; $("scopeSel").value = "pl"; plPut({ ids, off: [] }); toast("確認中の " + ids.length + " 枚でプレイリスト「" + plLabel(plCurK()) + "」を作り、再生する範囲を『プレイリスト』にしました", "ok", 3500); if (plShown()) renderPl(); }
 function renderPl(){
   const v = $("plView"), d = plData(); v.innerHTML = "";
   { const k0 = plCurK(), pk = el("div", "plpick"); pk.id = "plPickRow"; const lb = el("label", "small"); lb.textContent = "いま使うプレイリスト: "; const s0 = el("select", "mini"); s0.id = "plPick"; s0.setAttribute("aria-label", "いま使うプレイリスト");
@@ -4381,7 +4465,7 @@ function renderPl(){
   const onPl = scopeOf() === "pl", sbx = el("div", "plscope" + (onPl ? " on" : "")); sbx.id = "plScope";
   const st1 = el("b"); st1.id = "plScopeT"; st1.textContent = onPl ? "いまの再生する範囲: プレイリスト「" + plLabel(plCurK()) + "」。再生は、下のこの順番です。" : "いまの再生する範囲: " + (scopeOf() === "all" ? "全カード" : "いまの絞り込み") + "。再生はまだ、下の再生順の順番ではありません。"; sbx.append(st1);
   if (!onPl){ const ub = el("button", "grad"); ub.type = "button"; ub.id = "plUse"; ub.textContent = "このプレイリストで再生する"; ub.disabled = !d.ids.length; ub.onclick = () => { S.scope = "pl"; $("scopeSel").value = "pl"; save(); refilter(); renderCb(); toast("再生する範囲を『再生順』にしました", "ok", 2500); }; sbx.append(document.createTextNode(" "), ub); }
-  const sx = el("p", "small"); sx.textContent = "【ちがい】『並べ方』(上の窓)=絞り込みで出てきたカードの並びを変えるだけ。『再生順』=自分で決めた順番(ここで動かす)。再生順で再生するには、『再生する範囲』を『再生順』にします。"; sbx.append(sx); v.append(sbx);
+  v.append(sbx);
   const c2 = el("div", "cbctl"); const mk = (id, t, f) => { const b = el("button", "grad"); b.type = "button"; b.id = id; b.textContent = t; b.onclick = f; c2.append(b); return b; };
   mk("plMake", "いまの絞り込みから作る", () => { const ids = [...new Set(baseList().map(i => CARDS[i].id))]; if (!ids.length){ toast("いまの絞り込みに合うカードがありません", "ng", 3000); return; }
     if (d.ids.length && !confirm("いまの再生順を、いまの絞り込み（" + ids.length + " 枚）で作り直します。よろしいですか？")) return; plPut({ ids, off: [] }); });
@@ -4389,22 +4473,23 @@ function renderPl(){
     if (!ids.length){ toast("確認中のカードがありません", "ng", 3000); return; }
     if (d.ids.length){ plAsk = ids; renderPl(); return; } plCsApply(ids); });
   mk("plRestore", "外した分を戻す", () => plPut({ ids: d.ids, off: [] }));
+  { const kb = mk("plKids", "親子をまとめる：" + (S.plKids ? "オン" : "オフ"), () => { S.plKids = !S.plKids; save(); refilter(); renderPl(); }); kb.setAttribute("aria-pressed", S.plKids ? "true" : "false"); }
   mk("plClear", "再生順を空にする", () => { if (!d.ids.length) return; if (!confirm("再生順を空にします。よろしいですか？")) return; if (S.scope === "pl") S.scope = "filter"; plPut({ ids: [], off: [] }); });
   v.append(c2);
   if (plAsk){ const a = el("div", "plask"); a.id = "plAsk"; const t = el("span"); t.textContent = "いまの再生順（" + d.ids.length + " 枚）を、確認中の " + plAsk.length + " 枚で作り直します。よろしいですか？"; const y = el("button", "grad"); y.type = "button"; y.id = "plAskYes"; y.textContent = "上書きする"; y.onclick = () => { const ids = plAsk; plAsk = null; plCsApply(ids); };
     const nn = el("button", "grad"); nn.type = "button"; nn.id = "plAskNo"; nn.textContent = "やめる"; nn.onclick = () => { plAsk = null; renderPl(); }; a.append(t, y, nn); v.append(a); }
-  const n = el("p", "small"); n.textContent = d.ids.length ? d.ids.length + " 枚（今回は外す " + d.off.length + " 枚）。変更は自動で保存され、「☁ Googleドライブと同期」で他の端末にも入ります。「一覧」の表でカードを選んで「再生順の先頭（最後）に追加」でも入れられます。" : "まだ空です。「いまの絞り込みから作る」「確認中だけで再生順を作る」か、「一覧」の表でカードを選んで追加してください。"; v.append(n);
+  const n = el("p", "small"); n.textContent = d.ids.length ? d.ids.length + " 枚（今回は外す " + d.off.length + " 枚）" : "まだ空です"; v.append(n);
   plSel.forEach(id => { if (!d.ids.includes(id)) plSel.delete(id); });
   const sb = el("div", "cbctl"); sb.id = "plSelBar";
-  const sl = el("span", "small"); sl.id = "plSelN"; sl.textContent = plSel.size ? "選択中 " + plSel.size + " 枚（⠿ をドラッグして、カードとカードの間に落とすと、まとめて移ります）" : "カードを選ぶ(☐)と、まとめて動かせます。選ばずに ⠿ をドラッグすると、そのカード1枚だけ動きます。";
+  const sl = el("span", "small"); sl.id = "plSelN"; sl.textContent = plSel.size ? "選択中 " + plSel.size + " 枚" : "";
   const sa = el("button", "grad"); sa.type = "button"; sa.id = "plSelAll"; sa.textContent = "全部選ぶ"; sa.onclick = () => { d.ids.forEach(i => plSel.add(i)); renderPl(); };
   const sc0 = el("button", "grad"); sc0.type = "button"; sc0.id = "plSelClr"; sc0.textContent = "選択を解除"; sc0.disabled = !plSel.size; sc0.onclick = () => { plSel.clear(); renderPl(); };
   sb.append(sl, sa, sc0); v.append(sb);
   const lst = el("div", "pllist"); lst.id = "plList"; v.append(lst);
   d.ids.forEach((id, k) => { const r = el("div", "plr" + (d.off.includes(id) ? " off" : "") + (plSel.has(id) ? " sel" : "")), no = el("span", "pn"); no.textContent = String(k + 1); r.dataset.id = id;
     const h = el("span", "plh"); h.textContent = "⠿"; h.setAttribute("aria-label", plTitle(id) + "を動かす（ドラッグ）"); h.title = "ドラッグして動かす"; h.onpointerdown = e => plDragStart(e, id, r);
-    const sk = el("input"); sk.type = "checkbox"; sk.className = "plsel"; sk.checked = plSel.has(id); sk.setAttribute("aria-label", plTitle(id) + "を選ぶ"); sk.onchange = () => { if (sk.checked) plSel.add(id); else plSel.delete(id); r.classList.toggle("sel", sk.checked); sl.textContent = plSel.size ? "選択中 " + plSel.size + " 枚（⠿ をドラッグして、カードとカードの間に落とすと、まとめて移ります）" : "カードを選ぶ(☐)と、まとめて動かせます。選ばずに ⠿ をドラッグすると、そのカード1枚だけ動きます。"; sc0.disabled = !plSel.size; };
-    const t = el("span", "pt"); t.textContent = plTitle(id);
+    const sk = el("input"); sk.type = "checkbox"; sk.className = "plsel"; sk.checked = plSel.has(id); sk.setAttribute("aria-label", plTitle(id) + "を選ぶ"); sk.onchange = () => { if (sk.checked) plSel.add(id); else plSel.delete(id); r.classList.toggle("sel", sk.checked); sl.textContent = plSel.size ? "選択中 " + plSel.size + " 枚" : ""; sc0.disabled = !plSel.size; };
+    const t = el("span", "pt"); t.textContent = plTitle(id); if (parOf(id)){ const kd = el("span", "kid", "↳"); kd.title = "親：" + plTitle(parOf(id)); t.prepend(kd); }
     const ol = el("label"), oc = el("input"); oc.type = "checkbox"; oc.checked = d.off.includes(id); ol.append(oc, document.createTextNode("今回は外す")); oc.onchange = () => plPut({ ids: d.ids, off: oc.checked ? d.off.concat([id]) : d.off.filter(x => x !== id) });
     const x = el("button", "grad"); x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", plTitle(id) + "を再生順から消す"); x.onclick = () => plPut({ ids: d.ids.filter(v => v !== id), off: d.off });
     r.append(h, sk, no, t, ol, x); lst.append(r); });
@@ -4446,6 +4531,7 @@ $("tabPlay").onclick = () => setTab("play"); $("tabCards").onclick = () => { CB.
 $("cbSort").onchange = () => { CB.key = $("cbSort").value; CB.shown = 50; renderCb(); };
 $("cbDir").onclick = () => { CB.dir = -CB.dir; renderCb(); };
 $("cbMore").onclick = () => { CB.shown += 50; renderCb(); };
+document.querySelectorAll("#cbViewSw button[data-v]").forEach(b => b.onclick = () => { CB.view = b.dataset.v; CB.vSig = cbSig(); renderCb(); });
 /* インポートの小窓：これまでの「📥 インポート」の中身を、そのまま小窓に移す（トグルでなく、重ねて出す） */
 (function(){ const t = $("impTop"), body = $("impBody"); [...t.children].forEach(ch => { if (ch.tagName !== "SUMMARY") body.append(ch); }); t.hidden = true; })();
 const impShow = on => { $("impDlg").hidden = !on; if (on) $("impClose").focus(); };
@@ -4454,11 +4540,13 @@ $("impDlg").addEventListener("click", e => { if (e.target === $("impDlg")) impSh
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("impDlg").hidden) impShow(false); });
 /* 表示順・絞り込み・タグ・まとめて変える の窓 */
 const DLGS = { ord: "ordDlg", pl: "plDlg", flt: "fltDlg", tag: "tagDlg", bulk: "bulkDlg", trash: "trashDlg" };
-function dlgShow(k, on){ const d = $(DLGS[k]); d.hidden = !on; if (k === "tag"){ tagOpen = on; renderTagFilter(); if (on) $("tqIn").focus(); } if (k === "pl" && on) renderPl(); if (k === "pl" && !on){ plMadeNow.clear(); renderTagFilter(); } if (k === "trash" && on) renderTrash(); if (!on && k !== "ord") renderCb(); }
+function dlgShow(k, on){ const d = $(DLGS[k]); d.hidden = !on; if (k === "tag"){ tagOpen = on; renderTagFilter(); if (on && tqFindOn) $("tqIn").focus(); } if (k === "pl" && on) renderPl(); if (k === "pl" && !on){ plMadeNow.clear(); renderTagFilter(); } if (k === "trash" && on) renderTrash(); if (!on && k !== "ord") renderCb(); }
 Object.keys(DLGS).forEach(k => { $(DLGS[k]).addEventListener("click", e => { if (e.target === $(DLGS[k])) dlgShow(k, false); }); });
 $("ordOpen").onclick = () => dlgShow("ord", true); $("plOpen").onclick = () => dlgShow("pl", true); $("plClose").onclick = () => dlgShow("pl", false); $("ordClose").onclick = () => dlgShow("ord", false);
 $("fltOpen").onclick = () => dlgShow("flt", true); $("fltClose").onclick = () => dlgShow("flt", false);
-$("tagPick").onclick = () => dlgShow("tag", true); $("tagClose").onclick = () => dlgShow("tag", false);
+$("tagPick").onclick = () => { tkCur = null; dlgShow("tag", true); };
+$("tkBack").onclick = () => { tkCur = null; renderTagFilter(); };
+$("tqFind").onclick = () => { tqFindOn = !tqFindOn; $("tqFind").setAttribute("aria-pressed", tqFindOn ? "true" : "false"); $("tqRow").hidden = !tqFindOn; if (!tqFindOn) $("tqIn").value = ""; renderTagFilter(); if (tqFindOn) $("tqIn").focus(); }; $("tagClose").onclick = () => dlgShow("tag", false);
 $("bulkClose").onclick = () => dlgShow("bulk", false);
 $("trashOpen").onclick = () => dlgShow("trash", true); $("trashClose").onclick = () => dlgShow("trash", false);
 document.addEventListener("keydown", e => { if (e.key === "Escape") Object.keys(DLGS).forEach(k => { if (!$(DLGS[k]).hidden) dlgShow(k, false); }); });
