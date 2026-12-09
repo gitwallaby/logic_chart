@@ -652,6 +652,9 @@ body{padding-bottom:215px}
   </div>
 </main>
 
+<div class="ovl" id="hdDlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdT">
+  <div class="ovlbox"><div class="ovlhd"><b id="hdT"></b><span><button class="grad" id="hdCopy" hidden>パスをコピー</button> <button class="grad" id="hdClose">閉じる</button></span></div><div id="hdBody" style="white-space:pre-wrap;line-height:1.8;font-size:15px"></div></div>
+</div>
 <div class="ovl" id="impDlg" hidden role="dialog" aria-modal="true" aria-labelledby="impDlgT">
   <div class="ovlbox"><div class="ovlhd"><b id="impDlgT">📥 インポート</b><button class="grad" id="impClose">閉じる</button></div><div id="impBody"></div></div>
 </div>
@@ -1024,7 +1027,7 @@ function ensureCv(){ const c = card();
   return S.cv[c.id]; }
 /* 枠の記号・バッジ・対応づけ・名前の中央・色・番号(fp)：直したカードは S.cv の fp、直していないカードは PC が data.json に入れたカードの fp(c.fp) を読む */
 function fpOf(id){ const v = S.cv[id]; if (v) return v.fp; const c = (typeof CARDS !== "undefined" && CARDS || []).find(x => x.id === id); return c && c.fp && Object.keys(c.fp).length ? c.fp : undefined; }
-function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd) delete S.rd[id]; draftSync(id); save();
+function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); parAutoFill(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd) delete S.rd[id]; draftSync(id); save();
   const h = hist(id); h.u.push(h.cur); if (h.u.length > HMAX) h.u.shift(); h.r.length = 0; h.cur = cvSnap(id); }
 /* 取り消し・やり直し：このカードの「直し(S.cv)」の、保存のたびの状態を、最大 HMAX 回分ためておく（画面を閉じると消える） */
 const HIST = {}, HMAX = 50;
@@ -1679,6 +1682,11 @@ function parAutoClean(cv){
     mine.forEach(r => { r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } }); delete fp[id]; });
   if (!Object.keys(fp).length) delete cv.fp;
 }
+/* g202612092124 ①: 並列の行(2ブロック以上)に自動の枠が無ければ、どの経路でできた並列でも、編集の保存(touch)のたびに足す。bro が自動の枠を削除した行(row.nf=1)には足さない */
+function parAutoFill(cv){
+  if (!cv || !cv.sections) return;
+  flatRows(cv.sections).forEach(r => { if (r.k === "par" && r.b && r.b.length > 1 && !r.nf) parAutoAdd(r); });
+}
 function frAdopt(id){ const c = card(), cv = c && S.cv[c.id]; if (!cv || !cv.fp || !cv.fp[id] || !cv.fp[id].au) return; delete cv.fp[id].au; if (!Object.keys(cv.fp[id]).length) delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; }
 function lsInfo(u){
   const R = refs[u]; if (!R || !R.row || !R.sec) return null; const rows = R.sec.rows, i = rows.indexOf(R.row), row = R.row, bi = row.b.indexOf(R.b), n = row.b.length, nx = rows[i + 1], pv = rows[i - 1];
@@ -1871,7 +1879,7 @@ function fpLit(){ board.querySelectorAll(".fpl").forEach(x => x.classList.remove
   ids.forEach(id => { board.querySelectorAll('.frm[data-f="' + id + '"]').forEach(x => x.classList.add("fpl")); board.querySelectorAll(".row").forEach(e => { if (e._row && (e._row.fr || []).includes(id)) e.querySelectorAll(".blk").forEach(x => x.classList.add("fpl")); }); }); }
 function frDelete(id){ frRemove(id); frSelId = null; blkLevel = "0"; blkDraw(); $("editMsg").textContent = "枠を削除しました（中のブロックはそのまま残っています）。"; }
 function frRemove(id){
-  const cv = ensureCv(); if (cv.fp && cv.fp[id]){ delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; } flatRows(cv.sections).forEach(r => { if (r.fr && r.fr.includes(id)){ r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } } });
+  const cv = ensureCv(), wasAu = !!(cv.fp && cv.fp[id] && cv.fp[id].au); if (cv.fp && cv.fp[id]){ delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; } flatRows(cv.sections).forEach(r => { if (r.fr && r.fr.includes(id)){ if (wasAu && r.k === "par") r.nf = 1; r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } } });
   touch(); render(); blkDraw(); $("editMsg").textContent = "枠を外しました。"; toast("枠を外しました。", "ok");
 }
 function frAutoCol(f){
@@ -2664,8 +2672,15 @@ let wakeL = null;
 function wakeOn(){ if (S.wake === false || !("wakeLock" in navigator) || wakeL || document.hidden) return; navigator.wakeLock.request("screen").then(l => { wakeL = l; l.addEventListener("release", () => { wakeL = null; }); }).catch(() => {}); }
 function wakeOff(){ if (wakeL){ try { wakeL.release(); } catch(e){} wakeL = null; } }
 document.addEventListener("visibilitychange", () => { if (!document.hidden && playing) wakeOn(); });
+/* g202612092124 ④: 端末の読み上げ(音声ファイル無し)のとき、無音の音声をずっと再生しておく。ブラウザが『音を出しているページ』として扱い、画面を消しても止められにくくなる(未確認。実機で確かめる) */
+let kaEl = null;
+function kaUrl(){ const n = 8000, h = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => { for (let i = 0; i < t.length; i++) h.setUint8(o + i, t.charCodeAt(i)); };
+  w(0, "RIFF"); h.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 8000, true); h.setUint32(28, 16000, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, "data"); h.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([h.buffer], { type: "audio/wav" })); }
+function kaOn(){ try { if (!kaEl){ kaEl = document.createElement("audio"); kaEl.loop = true; kaEl.src = kaUrl(); kaEl.setAttribute("playsinline", ""); kaEl.volume = 1; } const pr = kaEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch(e){} }
+function kaOff(){ try { if (kaEl) kaEl.pause(); } catch(e){} }
 function start(){
-  playing = true; wakeOn();
+  playing = true; wakeOn(); chimeStop(); if (hasAudio) kaOff(); else kaOn(); try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; } catch(e){}
   if (hasAudio) au.play().catch(e => { playing = false; update(); if (hasAudio) $("src").textContent = "音声：VOICEVOX（再生を始められませんでした：" + (e && e.name) + "）"; });
   else speak(cur < 0 ? 0 : cur);
   update();
@@ -2687,7 +2702,7 @@ function endThink(resume){
   update();
 }
 document.addEventListener("visibilitychange", () => { if (document.hidden) endThink(true); });
-function stop(){ endThink(false); dropPreSoon(); playing = false; wakeOff(); tok++; au.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); update(); }
+function stop(){ endThink(false); dropPreSoon(); playing = false; wakeOff(); kaOff(); tok++; au.pause(); if (window.speechSynthesis) speechSynthesis.cancel(); try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; } catch(e){} update(); }
 function tick(){
   if (!hasAudio) return;
   const t = au.currentTime, c = card();
@@ -2703,7 +2718,7 @@ wire("ended", () => { countHeard(card().id); S.heard[card().id] = 1; save();
   const nx = CARDS[list[pi + 1]];
   if (playing && pre && nx && pre.id === nx.id && !gateWait()) fastNext(); else go(1, true); });
 wire("pause", () => { if (playing && hasAudio && !au.ended && !thinking){ playing = false; update(); } });
-wire("play", () => { if (!playing){ playing = true; update(); } if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
+wire("play", () => { chimeStop(); if (!playing){ playing = true; update(); } if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
 wire("pause", () => { if ("mediaSession" in navigator && !thinking) navigator.mediaSession.playbackState = "paused"; });
 
 function jump(i){
@@ -2720,12 +2735,15 @@ function skip(d){
 }
 /* g202612082332 (4): 前のブロック・次のブロックへ（−10秒・＋10秒の置き換え） */
 /* g202612082332 (6): 『押すまで待つ』の考える時間と、聴き終わったあとの記憶度・状態の選択のとき、操作がなければ20秒ごとにやさしい音を鳴らす */
-let chimeAt = Date.now(), actx = null;
+let chimeAt = Date.now(), actx = null, chimeNodes = [];
 function chimeReset(){ chimeAt = Date.now(); }
-function chimeWaiting(){ return (thinking && S.think < 0) || $("gr").classList.contains("need") || $("csGr").classList.contains("need"); }
+/* g202612092124 ②: 音声が鳴っている間は待機音を鳴らさない・鳴りかけの音も止める */
+function audioActive(){ try { return !!playing && !thinking && (hasAudio ? !au.paused && !au.ended : !!(window.speechSynthesis && speechSynthesis.speaking)); } catch(e){ return false; } }
+function chimeStop(){ chimeNodes.forEach(o => { try { o.stop(0); } catch(e){} try { o.disconnect(); } catch(e){} }); chimeNodes = []; chimeReset(); }
+function chimeWaiting(){ return !audioActive() && ((thinking && S.think < 0) || $("gr").classList.contains("need") || $("csGr").classList.contains("need")); }
 function chimePlay(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume();
   const t0 = actx.currentTime; [[659.3, 0], [880, .22]].forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.18, t0 + d + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5); o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .55); }); } catch(e){} }
+    g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.18, t0 + d + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5); o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .55); chimeNodes.push(o); o.onended = () => { chimeNodes = chimeNodes.filter(x => x !== o); }; }); } catch(e){} }
 setInterval(() => { if (S.chime === false || !chimeWaiting()){ if (!chimeWaiting()) chimeAt = Date.now(); return; } if (Date.now() - chimeAt >= 20000){ chimeAt = Date.now(); chimePlay(); } }, 1000);
 ["pointerdown", "keydown"].forEach(t => document.addEventListener(t, () => { chimeReset(); try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch(e){} }, { capture: true, passive: true }));
 function blkStep(d){ if (!utts.length) return; const i = (cur < 0 ? (d > 0 ? -1 : 0) : cur) + d; if (i >= utts.length){ jump(utts.length - 1); return; } jump(Math.max(0, i)); }
@@ -2744,11 +2762,16 @@ function go(d, autoplay){
 /* 音声がまだ入っていないときは、端末の読み上げで代用する */
 function speak(i){
   const my = ++tok; if (!window.speechSynthesis) return;
-  speechSynthesis.cancel(); cur = i; update(); show(i);
+  speechSynthesis.cancel(); chimeStop(); cur = i; update(); show(i);
   if (i >= utts.length){ countHeard(card().id); S.heard[card().id] = 1; save(); setTimeout(() => { if (my === tok && playing) go(1, true); }, 1000); return; }
-  const u = new SpeechSynthesisUtterance(sayFix(utts[i].text)); u.lang = "ja-JP"; u.rate = S.rate;
-  u.onend = () => { if (my === tok && playing){ if (i + 1 === qaIdx && think()) return; speak(i + 1); } };
-  speechSynthesis.speak(u);
+  /* g202612092124 ④: 文ごとの切り替えのすき間をなくすため、考える時間の手前(なければ最後)までの文を、先にまとめて読み上げの待ち行列へ入れる。最後の文が終わったら、これまでどおり考える時間→次へ */
+  const last = (i < qaIdx && qaIdx > 0 && qaIdx < utts.length) ? qaIdx - 1 : utts.length - 1;
+  for (let k = i; k <= last; k++){
+    const u = new SpeechSynthesisUtterance(sayFix(utts[k].text)); u.lang = "ja-JP"; u.rate = S.rate;
+    if (k > i) u.onstart = () => { if (my === tok && playing){ cur = k; update(); show(k); } };
+    if (k === last) u.onend = () => { if (my === tok && playing){ if (k + 1 === qaIdx && think()) return; speak(k + 1); } };
+    speechSynthesis.speak(u);
+  }
 }
 
 function dropPreSoon(){ }
@@ -3288,14 +3311,37 @@ function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S
 function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
+/* g202612092124 ③: 混ぜる単位は『カード1枚×種類』ごと（図の直し cv は、カードの文・図・枠ぜんぶで1つ）。新しい時刻の方が丸ごと勝つので、同じカードを前回の同期のあとにこの端末とドライブの両方で直していたときは、負けた側の直しが消えていた。
+   そこで cv だけ、両方が直していて中身が違うときは、負けた側を『競合：題名』（タグ『競合』）の新しいカードとして残す（データの形は新しいカードと同じ。同じ内容の競合カードが既にあれば足さない）。 */
+const cvKey = x => JSON.stringify([x && x.sections, x && x.fp, x && x.qa]);
+function cvConflictKeep(id, lost, o){
+  try {
+    if (!lost || !lost.sections) return false;
+    const key = JSON.stringify(lost.sections), same = (nc, cv) => nc && (nc.tags || []).indexOf("競合") >= 0 && cv && JSON.stringify(cv.sections) === key;
+    if (Object.keys(S.newCards).some(k => same(S.newCards[k], S.cv[k]))) return false;
+    if (o && o.newcards && Object.keys(o.newcards).some(k => same(o.newcards[k], (o.figs || {})[k]))) return false;
+    const base = CARDS.find(c => c.id === id) || (S.newCards[id] && draftCard(S.newCards[id])) || (o && o.newcards && o.newcards[id] && draftCard(o.newcards[id])); if (!base) return false;
+    const nid = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const nc = { id: nid, title: "競合：" + base.title, deck: deckOf(base), imp: impOf(base) || 2, front: "", back: "", tags: ["競合"], ts: Date.now() };
+    if (base.kind) nc.kind = base.kind; if (base.flow) nc.flow = base.flow;
+    const cvc = JSON.parse(JSON.stringify(lost)); S.newCards[nid] = nc; S.cv[nid] = cvc;
+    const fb = cardFB({ id: nid, kind: nc.kind, sections: cvc.sections }); nc.front = fb.front; nc.back = fb.back;
+    try { cvc.sig = sigOf(draftCard(nc).sections); } catch(e){}
+    cvc.stamp = String(Date.now()); st("new", nid); st("cv", nid); return true;
+  } catch(e){ return false; }
+}
 function mergeSnap(o){
-  let n = 0;
+  let n = 0; const cvBase = (() => { const b = baseGet(); return b && b.st && b.st.cv ? b : null; })();
   G_KINDS.forEach(([kind, pickR, pickL]) => {
     const R = pickR(o) || {}, L = pickL(), ids = new Set(Object.keys(R).concat(Object.keys(L)));
     Object.keys(o.ts || {}).forEach(k => { if (k.startsWith(kind + ":")) ids.add(k.slice(kind.length + 1)); });
     ids.forEach(id => {
       const k = kind + ":" + id, lt = tsOf(kind, id, L, S.ts), rt = tsOf(kind, id, R, o.ts), hasL = id in L, hasR = id in R;
       const adopt = rt > lt || (rt === lt && !hasL && hasR && !(k in S.ts));
+      if (kind === "cv" && hasL && hasR && cvKey(L[id]) !== cvKey(R[id])){
+        let lch, rch; if (cvBase){ const bk = cvBase.st.cv[id] ? cvKey(cvBase.st.cv[id]) : null; lch = cvKey(L[id]) !== bk; rch = cvKey(R[id]) !== bk; } else { const g = S.gLast || 0; lch = lt > g; rch = rt > g; }
+        if (lch && rch && cvConflictKeep(id, adopt ? L[id] : R[id], o)) n++;
+      }
       if (!adopt) return;
       if (hasR){ if (JSON.stringify(L[id]) !== JSON.stringify(R[id])){ L[id] = R[id]; n++; } }
       else if (hasL){ delete L[id]; n++; }
@@ -3411,7 +3457,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612091715";
+const VER = "版 202612092316";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3862,6 +3908,20 @@ document.addEventListener("keydown", e => {
   moreMenu(+(nx.dataset.u != null ? nx.dataset.u : nx.dataset.vu));
   const now = board.querySelector(".pt.pick"); if (now && now.scrollIntoView) now.scrollIntoView({ block: "nearest" });
 });
+/* g202612092124 ①: ブロックを選んでいるとき(文字入力に入る前)のショートカット。P=下のブロックと並列にする／Shift+P=上のブロックと並列にする／E=縁なし⇄縁あり */
+document.addEventListener("keydown", e => {
+  if (!txMode || edEl || dbMode || msMode || msel.length || sg || blkLevel !== "0" || blkU == null || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || inField()) return;
+  if (treeOpen && !$("treeBox").hidden) return;
+  const k = e.key.toLowerCase(); if (k !== "p" && k !== "e") return;
+  e.preventDefault(); if (isLocked()){ lockMsg(); return; }
+  const u = blkU; ensureCv();
+  if (k === "e"){ const R = refs[u]; if (!R) return; const now = !R.b.nb; if (now){ R.b.nb = 1; R.b.nw = "n"; } else { delete R.b.nb; delete R.b.nw; }
+    touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = now ? "✔ このブロックを縁なしにしました。" : "✔ このブロックの縁を戻しました。"; return; }
+  const I = lsInfo(u), kk = r => r && (rowKind(r) === "one" || rowKind(r) === "par");
+  if (!e.shiftKey){ if (!I || !I.canPar){ $("editMsg").textContent = "下のブロックとは横に並べられません（下にブロックがない・形が違う・枠の入り方が違う）。"; return; } lsOp("par", "0"); return; }
+  if (!I || !kk(I.row) || !kk(I.pv) || !I.same(I.row, I.pv)){ $("editMsg").textContent = "上のブロックとは横に並べられません（上にブロックがない・形が違う・枠の入り方が違う）。"; return; }
+  joinRows(I.R.sec, I.i - 1, "par"); parAutoAdd(I.R.sec.rows[I.i - 1]); touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ 上のブロックと横に並べました（┬の形）。";
+});
 /* ---- g202612031832 (5) モードの整理。再生モード／編集モード（文字編集モード・図解編集モード）。
    文字編集：Esc・Enter＝確定して、その図形を選んだ図解編集モードへ（openEd 内）。図解編集：Enter＝選んだブロックの文字編集／↑↓＝前後のブロック／←→＝その図の近くの枠・関係線を順に選ぶ／Esc＝再生モードへ／
    Tab（編集モードのどちらでも）＝選んだブロックについて『ブロック』『構造』『バッジ』の3つのボタンを出す ---- */
@@ -3997,10 +4057,16 @@ function kCopy(t){ const done = () => toast("コピーしました", "ok", 2500)
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => kCopyOld(t, done)); else kCopyOld(t, done); }
 function kCopyOld(t, done){ const a = el("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a); a.select(); try { document.execCommand("copy"); done(); } catch(e){ toast("コピーできませんでした", "ng"); } a.remove(); }
 /* 関連判例の名前＝ボタン。押すと『判例パス』をクリップボードにコピー。パスが無い判例は名前だけ（押せない）。リンクは使わない */
-function kCase(nm, p){
+function kCase(nm, p, key){
+  const hold = key && S.hx && S.hx.hold && S.hx.hold[key];     /* g202612092124 ⑤: 判旨があるときは押すと小窓で出す（無ければこれまでどおり） */
+  if (hold){ const b = el("button", "khn"); b.type = "button"; b.textContent = nm; b.onclick = () => hdOpen(nm, hold, p); return b; }
   if (!p){ const x = el("span", "khx"); x.textContent = nm; return x; }
   const b = el("button", "khn"); b.type = "button"; b.textContent = nm; b.title = "押すと、この判例のPDFのパスをコピーします"; b.onclick = () => kCopy(p); return b;
 }
+function hdOpen(nm, text, p){
+  $("hdT").textContent = nm; $("hdBody").textContent = text; $("hdCopy").hidden = !p; $("hdCopy").onclick = () => kCopy(p); $("hdDlg").hidden = false;
+}
+function hdClose(){ $("hdDlg").hidden = true; }
 /* 起案チェックから入った内容(出題・関連判例・設問・出題趣旨・拾った事実・拾い漏れ)を bro が直した分: S.kov[カードid][ek] = { yr?, hj?, q?, pt?, fa?, mi? }。直した項目だけ入る。CSVを取り込み直しても、直した項目は上書きしない(直していない項目だけ新しいCSVの内容になる) */
 function kEff(c){
   if (!KMAP || KMAP.ref !== CARDS) kBuild();
@@ -4069,13 +4135,15 @@ function hxName(k){ const h = hxRow(k); return h ? k + " " + h[0] : k; }
 function hxPath(k){ const h = hxRow(k); if (!h || !h[2]) return ""; return (S.hx.base || "") + (h[1] ? h[1] + "\\" : "") + h[2]; }
 function hxSheetUrl(k){ const h = hxRow(k); return h && h[3] && S.hx.sheet ? S.hx.sheet + "&range=A" + h[3] : ""; }
 function hxImport(text, fname){
-  const rows = csvParse(text), o = S.hx ? { at: Date.now(), src: S.hx.src, base: S.hx.base, sheet: S.hx.sheet, rows: S.hx.rows } : { at: Date.now(), src: fname, base: "", sheet: "", rows: {} }; let n = 0, hd = null;
-  const fresh = rows.some(r => String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim() === "key" && /name|名/.test(String(r[1] || "")));
+  const rows = csvParse(text), o = S.hx ? { at: Date.now(), src: S.hx.src, base: S.hx.base, sheet: S.hx.sheet, rows: S.hx.rows, hold: S.hx.hold } : { at: Date.now(), src: fname, base: "", sheet: "", rows: {}, hold: {} }; let n = 0, hd = null;
+  const fresh = rows.some(r => String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim() === "key" && r.some(x => String(x || "").trim() === "name"));   /* g202612092124 ⑤: 特徴CSVにも『事件名』の列があるので、『name』という列があるときだけ一覧の取り込みとみなす（以前は特徴CSVも一覧の取り込みと取り違えて失敗した） */
   if (fresh){ o.rows = {}; o.src = fname; }
   rows.forEach(r => { const a = String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim(); if (!a) return;
     if (a === "#base"){ o.base = String(r[1] || ""); return; } if (a === "#sheet"){ o.sheet = String(r[1] || ""); return; }
-    if (a === "key"){ hd = r.map(x => String(x || "").trim()); return; } if (a[0] === "#") return;
+    if (a === "key" || a === "判例キー"){ hd = r.map(x => String(x || "").trim()); hd[0] = "key"; return; } if (a[0] === "#") return;
     const ix = nm => hd ? hd.indexOf(nm) : -1;
+    if (hd && ix("判旨") >= 0 && ix("name") < 0){ /* g202612092124 ⑤: 判旨のCSV（判例キー・事件名・判旨…）。キーごとに判旨を端末にだけ置く（同期しない・コードに入れない） */
+      const t = String(r[ix("判旨")] || "").trim(); o.hold = o.hold || {}; if (t){ o.hold[a] = t; n++; } return; }
     if (hd && ix("name") < 0){ /* 判例の特徴CSV: key + 論点・規範・特徴・要旨・争点・語 の列。あれば候補の点に使う */
       const ft = hd.map((h, i) => /論点|規範|特徴|要旨|争点|語|feat/.test(h) ? String(r[i] || "") : "").filter(Boolean).join(" ");
       if (o.rows[a] && ft){ o.rows[a][4] = ft; n++; } return; }
@@ -4122,7 +4190,7 @@ function hxCand(c){
 }
 function hjKeysOf(c){ const o = []; const ents = (S.kian && Object.keys(S.kian).length) ? kEff(c) : []; ents.forEach(e => (e.r.hj || []).forEach(h => { const k = hxKeyOf(h.n || ""); if (k) o.push(k); })); return o; }
 function hcChip(c, x){
-  const w = el("span", "hxc hxk"); w.append(kCase(hxName(x.k), hxPath(x.k)));
+  const w = el("span", "hxc hxk"); w.append(kCase(hxName(x.k), hxPath(x.k), x.k));
   const m = el("span", "hxm"); m.textContent = x.w.slice(0, 3).join("・"); w.append(m);
   const u = hxSheetUrl(x.k); if (u){ const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗表"; w.append(a); }
   const pl = el("button", "hxd"); pl.type = "button"; pl.textContent = "＋"; pl.onclick = () => { const arr = ((S.cj && S.cj[c.id]) || []).slice(); arr.push(x.k); S.cj[c.id] = arr; st("cj", c.id); save(); renderKian(); };
@@ -4130,7 +4198,7 @@ function hcChip(c, x){
   w.append(pl, ng); return w;
 }
 function hxChip(c, h){
-  const w = el("span", "hxc"); w.append(kCase(h.n, h.p));
+  const w = el("span", "hxc"); w.append(kCase(h.n, h.p, h.k));
   const u = h.k ? hxSheetUrl(h.k) : ""; if (u){ const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗表"; a.title = "判例スプシのこの判例の行を開きます"; w.append(a); }
   if (h.man){ const x = el("button", "hxd"); x.type = "button"; x.textContent = "×"; x.title = "この関連判例を外します"; x.onclick = () => { const arr = ((S.cj && S.cj[c.id]) || []).filter(k => k !== h.k); if (arr.length) S.cj[c.id] = arr; else delete S.cj[c.id]; st("cj", c.id); save(); renderKian(); }; w.append(x); }
   return w;
@@ -4260,6 +4328,8 @@ function renderKian(){
 $("kIn").onclick = () => $("kFile").click();
 $("jbClose").onclick = () => { $("jbDlg").hidden = true; };
 $("hxIn").onclick = () => $("hxFile").click();
+$("hdClose").onclick = hdClose; $("hdDlg").addEventListener("click", e => { if (e.target === $("hdDlg")) hdClose(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("hdDlg").hidden) hdClose(); });
 $("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.target.value = ""; if (!f) return; const out = $("hxMsg");
   try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
     const n = hxImport(text, f.name); out.textContent = "✔ 判例 " + n + " 件を取り込みました。"; toast("判例の一覧を取り込みました", "ok"); renderKian(); }
