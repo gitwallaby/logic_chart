@@ -761,12 +761,15 @@ if (!Array.isArray(S.tagNot)) S.tagNot = [];          /* 初めから「裏面�
 /* 保存（g202611271821 の最適化）: 1回の操作の中で save() が何度呼ばれても、書き込みは操作の終わりに1回だけ（S 全体の JSON は起案データ等で大きく、スマホで重くなるため）。ページを閉じる・隠すときは、待たずにすぐ書く。書けなかった（保存領域がいっぱい等）ときは、1回だけ知らせる（前は黙って失敗していた） */
 let saveT = 0, saveWarned = false, saveDirty = false, staleWarned = false;
 /* g202611281525 (0): 別のタブ・画面が先に書いていたら、古い内容で上書きしない。書くたびに rp_wr に目印を付け、書く前に「自分が最後に見た目印」と同じかを確かめる */
+try { localStorage.removeItem("rp_bak"); } catch(e){}      /* g202612101830: 前の版が作った使われない控え（S 全体の複製）を捨てて、保存の容量を空ける */
 let myWr = ""; try { myWr = localStorage.getItem("rp_wr") || ""; } catch(e){}
 function staleNow(){ try { const cur = localStorage.getItem("rp_wr") || ""; return cur !== myWr; } catch(e){ return false; } }
 function staleWarn(){ if (staleWarned) return; staleWarned = true; try { toast("別の画面（別のタブなど）で、この端末の保存内容がすでに新しくなっています。古い内容で上書きしないよう、このタブの直しは保存していません。『☁ Googleドライブと同期』を押してから、このページを開き直してください", "ng", 0); } catch(_){} }
 function saveNow(){ if (saveT){ clearTimeout(saveT); saveT = 0; }
   if (staleNow()){ if (saveDirty) staleWarn(); return; }
-  try { const d = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7); localStorage.setItem("rp_set", JSON.stringify(S)); localStorage.setItem("rp_wr", d); myWr = d; saveDirty = false; }
+  try { const d = String(Date.now()) + "-" + Math.random().toString(36).slice(2, 7), js = JSON.stringify(S);
+    try { localStorage.setItem("rp_set", js); } catch(q){ localStorage.removeItem("rp_base"); localStorage.removeItem("rp_bak"); localStorage.setItem("rp_set", js); }   /* g202612101830: 容量が足りないときは、『変更を全て取消す』用の控え(rp_base)を先に捨てて、もう1回書く */
+    localStorage.setItem("rp_wr", d); myWr = d; saveDirty = false; }
   catch(e){ if (!saveWarned){ saveWarned = true; try { toast("この端末のブラウザに保存できませんでした（保存領域がいっぱいの可能性）。直しが消えないよう、早めに『☁ Googleドライブと同期』をしてください", "ng", 12000); } catch(_){} } } }
 function save(){ saveDirty = true; if (!saveT) saveT = setTimeout(saveNow, 0); }
 addEventListener("storage", e => { if (e.key === "rp_wr" && e.newValue !== myWr){ try { toast("別の画面で、この端末の保存内容が更新されました。内容を最新にするため、このページを開き直してください", "ng", 0); } catch(_){} } });
@@ -3429,7 +3432,6 @@ async function gSync(){
     let n = 0, remote = null; const curIdBefore = list.length && card() ? card().id : null;
     if (fl){ gMsg("ドライブから読み込み中…"); remote = await (await gApi("https://www.googleapis.com/drive/v3/files/" + fl.id + "?alt=media")).json();
       if (!remote || remote.app !== "ronsho-sync") throw new Error("「" + G_FILE + "」の中身がこのページのものではありません。ドライブ側のファイル名を変えてからやり直してください。");
-      try { localStorage.setItem("rp_bak", JSON.stringify(S)); } catch(e){}          /* 混ぜる前の状態を1回ぶん控える */
       n = mergeSnap(remote); }
     try { if (revAutoPl()) n = n || 1; } catch(e){}   /* g202612091651 ⑥: 混ぜたあと（最新の状態で）推奨のカードを足し、同じ同期で送る */
     gMsg("ドライブへ書き込み中…");
@@ -3457,15 +3459,14 @@ async function gSync(){
 $("gBtn").onclick = gSync;
 /* g202612101151 (0): 『編集データ(JSON)を選ぶ』。Claude が作った『編集データ_追加_』などのファイルを、ドライブの名前変更なしで取り込む。
    混ぜ方は同期と同じ mergeSnap（カード×種類ごとに直した時刻 ts の新しい方を採る。両方で直した図は『競合：題名』のカードで残す）。取り込む前の状態は
-   『編集データ_取り込み前_日時.json』としてダウンロードし、localStorage の rp_bak にも控える。取り込んだら続けて☁（同期）でドライブに書く */
+   『編集データ_取り込み前_日時.json』としてダウンロードする（g202612101830: ブラウザの中の控え rp_bak は、書くだけで使っておらず保存量を食うのでやめた）。取り込んだら続けて☁（同期）でドライブに書く */
 async function ejImport(f){
   const msg = (t, ng) => { $("ejMsg").textContent = t; toast(t, ng ? "ng" : "ok", 9000); };
   try {
-    let o = null; try { o = JSON.parse(await f.text()); } catch(e){}
-    if (!o || o.app !== "ronsho-sync"){ msg("編集データ(JSON)ではありません（" + f.name + "）", 1); return; }
+    let o = null, rerr = null; try { o = JSON.parse(await f.text()); } catch(e){ rerr = e; }
+    if (!o || o.app !== "ronsho-sync"){ msg(rerr && !(rerr instanceof SyntaxError) ? "ファイルを読み込めませんでした（この端末のメモリ不足の可能性）。PCの再生ページで取り込み、☁で同期してください" : "編集データ(JSON)ではありません（" + f.name + "）", 1); return; }
     const z = n => String(n).padStart(2, "0"), d = new Date(), stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes());
     const before = liveCards().length, curId = list.length && card() ? card().id : null;
-    try { localStorage.setItem("rp_bak", JSON.stringify(S)); } catch(e){}
     try { await dlText("編集データ_取り込み前_" + stamp + ".json", JSON.stringify(snapshot()), "application/json"); } catch(e){}
     const n = mergeSnap(o);
     if (n) S.ejDirty = 1;
@@ -3473,9 +3474,10 @@ async function ejImport(f){
     try { CARDS = liveCards(); buildList(curId); renderTagFilter(); reloadKeep(); } catch(e){}
     save(); unsPaint();
     const after = liveCards().length;
+    o = null;
     msg("取り込みました：" + n + " 件（カード " + before + " → " + after + " 枚、" + (after - before >= 0 ? "+" : "") + (after - before) + "）");
     if (n && S.gcid) gSync();
-  } catch(e){ msg("取り込めませんでした（" + (e && e.message || e) + "）", 1); }
+  } catch(e){ const m = String(e && e.message || e); msg("取り込めませんでした（" + m + "）" + (/quota|memory|メモリ|容量|allocation/i.test(m + (e && e.name || "")) ? "　この端末では重すぎます。PCの再生ページで取り込み、☁で同期してください" : ""), 1); }
 }
 $("ejIn").onclick = () => $("ejFile").click();
 $("ejFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) ejImport(f); };
@@ -3493,7 +3495,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612101247";
+const VER = "版 202612101810";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
