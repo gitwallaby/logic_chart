@@ -534,6 +534,9 @@ body{padding-bottom:215px}
     <details class="panel" id="impTop"><summary>📥 インポート</summary>
       <h3>カードと音声</h3>
       <div class="act"><button class="grad" id="imp2">カードと音声を取り込み直す</button></div>
+      <h3>編集データ（JSON）</h3>
+      <div class="act"><button class="grad" id="ejIn">編集データ(JSON)を選ぶ</button><input type="file" id="ejFile" accept=".json,application/json" hidden></div>
+      <p class="small" id="ejMsg"></p>
       <h3>新規カード（CSV）</h3>
       <div class="act"><button class="grad" id="csvIn">CSVを取り込む</button> <button class="grad" id="csvSample">CSVの見本</button><input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" hidden></div>
       <p class="small" id="csvMsg2"></p>
@@ -773,7 +776,7 @@ function st(kind, id){ S.ts[kind + ":" + id] = Date.now(); unsPaintSoon(); }
 /* g202611281525 (4): 「未保存」＝ドライブへ送れていない直しがある状態。判定は同期の仕組みと同じ（直した時刻 S.ts が、最後に同期に成功した時刻 S.gLast より新しい）。学習の記録（進捗・覚えていた？の履歴）は数えない。同期に失敗・通信できないときは gLast が進まないので、緑のまま */
 const UNS_SKIP = { pg: 1, rev: 1 };
 function unsMax(){ let m = 0; for (const k in S.ts){ if (UNS_SKIP[k.slice(0, k.indexOf(":"))]) continue; if (S.ts[k] > m) m = S.ts[k]; } return m; }
-function isUnsaved(){ return unsMax() > (S.gLast || 0); }
+function isUnsaved(){ return unsMax() > (S.gLast || 0) || !!S.ejDirty; }   /* g202612101151 (0): 編集データ(JSON)を取り込んだあと、ドライブへ送るまでは未保存 */
 let unsT = 0;
 function unsPaint(){ unsT = 0; const u = isUnsaved(), b = (typeof gBusy !== "undefined" && gBusy); document.documentElement.classList.toggle("unsaved", u); const t = document.getElementById("unsTag");
   if (t){ t.hidden = !u && !b; t.textContent = b ? "⟳ 同期中…（Googleの小窓が出たら『許可』を押してください）" : "● 未保存（ドライブに送っていません）"; t.classList.toggle("busy", b); } }
@@ -3440,7 +3443,7 @@ async function gSync(){
     let bak = { made: false }; try { bak = await gBackup(fo, body); } catch(e){}
     /* g202612082334 (5): 取り込んだあとも、いま開いているカードのまま（以前は、カードの並びを作り直したあとに番号で探していたので、別のカードへ飛ぶことがあった）。再生も止めない */
     if (n){ const keepId = curIdBefore; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); buildList(keepId); renderTagFilter(); reloadKeep(); } catch(e){} }
-    S.gLast = dirtyDuring ? mxSnap : Date.now(); save(); unsPaint(); if (!dirtyDuring) baseTake();
+    S.gLast = dirtyDuring ? mxSnap : Date.now(); if (!dirtyDuring) S.ejDirty = 0; save(); unsPaint(); if (!dirtyDuring) baseTake();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
     try { const t = await gGet("条文.json"); if (t && await jbxAccept(t)) renderKian(); } catch(e){}
     gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。");
@@ -3452,6 +3455,30 @@ async function gSync(){
   if (again) setTimeout(gSync, 300);      /* 送っている間に直した分は、もう一度だけ自動で送る（成功しなければ緑のまま） */
 }
 $("gBtn").onclick = gSync;
+/* g202612101151 (0): 『編集データ(JSON)を選ぶ』。Claude が作った『編集データ_追加_』などのファイルを、ドライブの名前変更なしで取り込む。
+   混ぜ方は同期と同じ mergeSnap（カード×種類ごとに直した時刻 ts の新しい方を採る。両方で直した図は『競合：題名』のカードで残す）。取り込む前の状態は
+   『編集データ_取り込み前_日時.json』としてダウンロードし、localStorage の rp_bak にも控える。取り込んだら続けて☁（同期）でドライブに書く */
+async function ejImport(f){
+  const msg = (t, ng) => { $("ejMsg").textContent = t; toast(t, ng ? "ng" : "ok", 9000); };
+  try {
+    let o = null; try { o = JSON.parse(await f.text()); } catch(e){}
+    if (!o || o.app !== "ronsho-sync"){ msg("編集データ(JSON)ではありません（" + f.name + "）", 1); return; }
+    const z = n => String(n).padStart(2, "0"), d = new Date(), stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes());
+    const before = liveCards().length, curId = list.length && card() ? card().id : null;
+    try { localStorage.setItem("rp_bak", JSON.stringify(S)); } catch(e){}
+    try { await dlText("編集データ_取り込み前_" + stamp + ".json", JSON.stringify(snapshot()), "application/json"); } catch(e){}
+    const n = mergeSnap(o);
+    if (n) S.ejDirty = 1;
+    migrateDbq(); tidyTx(); migrateMemo();
+    try { CARDS = liveCards(); buildList(curId); renderTagFilter(); reloadKeep(); } catch(e){}
+    save(); unsPaint();
+    const after = liveCards().length;
+    msg("取り込みました：" + n + " 件（カード " + before + " → " + after + " 枚、" + (after - before >= 0 ? "+" : "") + (after - before) + "）");
+    if (n && S.gcid) gSync();
+  } catch(e){ msg("取り込めませんでした（" + (e && e.message || e) + "）", 1); }
+}
+$("ejIn").onclick = () => $("ejFile").click();
+$("ejFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) ejImport(f); };
 $("unsTag").onclick = () => gSync();
 $("gSave").onclick = () => { S.gcid = $("gcid").value.trim(); S.gOk = 0; gTok = ""; save(); gStatus(); if (S.gcid) loadGis().catch(() => {}); };
 
@@ -3466,7 +3493,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612100842";
+const VER = "版 202612101247";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
