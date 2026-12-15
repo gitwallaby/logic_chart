@@ -218,7 +218,11 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .speed button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.blk{transition:none}}
 
-.seek{width:100%;margin:0 0 6px;accent-color:var(--ink)}
+body.tedit .ctl,body.tedit .tsheet,body.tedit .unstag,body.tedit #tabs{display:none!important}   /* g202612152308 P3(8): 文字を編集している間は、上下の操作部を隠す（選んだ文字を直すバーは残す） */
+/* g202612152308 P3(10): 対応ブロックの見せ方。背景色(4色)＝対応するブロックの組ごとに、ピンク・オレンジ・灰・ベージュの薄い色を、最初から付ける */
+body.prbg .blk[data-prc="0"]{background-color:rgba(255,140,185,.20)}body.prbg .blk[data-prc="1"]{background-color:rgba(255,165,60,.20)}body.prbg .blk[data-prc="2"]{background-color:rgba(170,170,175,.24)}body.prbg .blk[data-prc="3"]{background-color:rgba(225,205,150,.22)}
+.cardnav{display:flex;gap:6px;margin:0 0 6px}.cardnav button{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+#gr:not(.show):not(.need){display:none}   /* g202612152308 P3(4): 記憶度のボタンは、最後まで聞いたとき・次へ進もうとしたときだけ出す */
 .btns button{font-size:13px;padding:0}
 .btns button.main{font-size:14px}
 .tm{font-variant-numeric:tabular-nums}
@@ -436,6 +440,7 @@ body{padding-bottom:215px}
 .taglist{max-height:240px;overflow:auto;border:1px solid var(--barline);border-radius:8px;padding:6px 8px;margin:6px 0}.taglist .tgi{display:block;padding:4px 0;font-size:13.5px;cursor:pointer}.taglist .tgh{font-weight:bold;font-size:12.5px;margin:8px 0 2px;color:var(--sub)}
 
 /* g202612091246: デカ文字（太字と少し大きくを1つに）・要件事実の背景・親子・修正内容・タグの種類の窓・下部の切り替え */
+.blk .m1,.blk .m2{font-size:1.2em;font-weight:800;line-height:1.25}.blk b .m1,.blk b .m2,.blk .rq .m1,.blk .rq .m2{font-size:1em}   /* g202612152308 P3(11): 赤・緑のマーカーの文字は、自動で大文字（デカ文字）で表示（新しい入力も既存のカードも） */
 .blk b{font-size:1.2em;font-weight:800}.blk b .rq{font-size:1em}.blk b .rq-L{font-size:1.1em}.rq{font-weight:800}
 .blk.out{background:var(--outbg)}.blk.need{background:var(--needbg);box-shadow:inset 3px 0 0 #d98a96}
 .blkbar #blkEndSync{padding:8px 14px}.blkbar #blkRevert{margin-left:28px}
@@ -520,7 +525,8 @@ body{padding-bottom:215px}
       <h3>自己評価</h3>
       <div class="chk">
         <label><input type="checkbox" id="fAuto">○△×を押したら次のカードへ進む</label>
-        <label><input type="checkbox" id="fGate">○△×を押さないと、次のカードへ進めない（状態が『完成』でないカードは、状態も選ぶ）</label>
+        <label>対応ブロックの見せ方 <select id="fPr" aria-label="対応ブロックの見せ方"><option value="lit">光らせる</option><option value="bg">背景色（4色）</option><option value="off">なし</option></select></label>
+        <label><input type="checkbox" id="fGate">記憶度を入れなくても自動で次のカードに進む（切ると、○△×を押すまで次へ進めない。状態が『完成』でないカードは、状態も選ぶ）</label>
         <label><input type="checkbox" id="fChime">待っているとき、20秒ごとに音で知らせる</label>
         <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
       </div>
@@ -697,20 +703,18 @@ body{padding-bottom:215px}
 </div>
 <div class="ctl" id="ctl" hidden>
   <div class="ctl-in">
+    <div class="cardnav"><button id="prevCard" type="button">前のカードへ</button><button id="nextCard" type="button">次のカードへ</button></div>
     <div class="gr" id="gr"><span id="grInfo"></span>
       <button data-g="n" aria-label="未習">未習</button><button data-g="x" aria-label="苦手">× 苦手</button><button data-g="d" aria-label="うろ覚え">△ うろ覚え</button><button data-g="o" aria-label="覚えかけ">○ 覚えかけ</button><button data-g="g" aria-label="自信あり">◎ 自信あり</button></div>
     <div class="gr csgr" id="csGr" hidden><span id="csGrInfo">状態</span></div>
     <div class="plcnt" id="plCnt"></div>
     <div class="now" id="now">再生を押すと、音声に合わせてブロックが光ります</div>
-    <input class="seek" id="seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="再生位置">
     <div class="btns">
-      <button id="prevCard" aria-label="前のカード">⏮</button>
-      <button id="pBlk" aria-label="前のブロック">前へ</button>
+      <button id="pBlk" aria-label="前のブロック">⇐</button>
       <button id="b5" aria-label="5秒戻る">−5</button>
       <button id="play" class="main" aria-label="再生">▶ 再生</button>
       <button id="f5" aria-label="5秒進む">+5</button>
-      <button id="nBlk" aria-label="次のブロック">次へ</button>
-      <button id="nextCard" aria-label="次のカード">⏭</button>
+      <button id="nBlk" aria-label="次のブロック">➾</button>
     </div>
     <div class="sub">
       <span><span class="tm" id="tm">0:00 / 0:00</span></span>
@@ -789,9 +793,10 @@ unsPaintSoon();
 /* g202612082332 (10): 起動時、ドライブと同じ状態（緑でない）なら、その状態を『変更を全て取消す』の戻り先として控える */
 setTimeout(() => { try { if (S.gLast && !isUnsaved() && !baseGet()) baseTake(); } catch(e){} }, 1500);
 /* ---------- 確認の状態：S.cs[カードid] = { v:"u|c|m|d" }。記録が無いカードは「未確認」。同期あり(kind cs。カード1枚ごとに、新しい方を採用) ---------- */
-const CSORD = ["u", "c", "m", "d"], CSL = { u: "未確認", c: "確認中", m: "修正必須", d: "完成" };
-function csOf(c){ const r = S.cs && S.cs[c.id]; return r && CSL[r.v] ? r.v : "u"; }
-function csAuto(c){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v: "c", a: 1 }; if (!S.ts["cs:" + c.id]) S.ts["cs:" + c.id] = 1; save(); }
+/* g202612152308 P3(6): 『確認中』と『修正必須』を『確認必須』(記録の中身は m)にまとめた。古い記録の c は m として読む（記録は書き換えない＝同期・件数に影響なし） */
+const CSORD = ["u", "m", "d"], CSL = { u: "未確認", m: "確認必須", d: "完成" };
+function csOf(c){ const r = S.cs && S.cs[c.id], v = r && (r.v === "c" ? "m" : r.v); return v && CSL[v] ? v : "u"; }
+function csAuto(c){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v: "m", a: 1 }; if (!S.ts["cs:" + c.id]) S.ts["cs:" + c.id] = 1; save(); }
 function csSet(c, v){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v }; st("cs", c.id); save(); try { renderRec(); } catch(e){} }
 function csOk(c){ return !S.csSel.length || S.csSel.includes(csOf(c)); }
 /* ---------- 進捗：S.pg[カードid] = { v:"n|x|d|o|g" }（未習・苦手×・うろ覚え△・覚えかけ○・自信あり◎）。同期あり(kind pg)。
@@ -1329,7 +1334,9 @@ async function reloadKeep(){ const c0 = card(), was = playing, t = hasAudio ? au
     else { cur = Math.min(u0, utts.length - 1); update(); }
   }
   centerCur(); }
-function centerCur(){ if (cur >= 0 && cur < utts.length && utts[cur].el && !document.hidden){ try { utts[cur].el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); } catch(e){} } }
+/* ブロックや枠を選んでいる・文字を編集している最中か（g202612152308 P3◎2） */
+function editSelecting(){ return !!(txMode && (blkLevel || edEl)); }
+function centerCur(){ if (cur >= 0 && cur < utts.length && utts[cur].el && !document.hidden && !editSelecting() && playing){ try { utts[cur].el.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); } catch(e){} } }
 function txTap(ev){
   if (blkLevel === "tree") return;
   if (msMode || msel.length || ev.shiftKey || ev.ctrlKey || ev.metaKey){ if (blkLevel !== "frame" && blkLevel !== "pair"){ msTap(ev); return; } }
@@ -1458,6 +1465,7 @@ function blkDraw(){
       Object.keys(FC).forEach(k => { const fb = add((fpv.c === k ? "✔ " : "") + "枠の色：" + FC[k][0], () => frProp(frSelId, o => { o.c = k; })); fb.dataset.a = "fc:" + k; fb.style.borderLeft = "6px solid " + FC[k][1]; });
       { const nb = add((fpv.c === "n" ? "✔ " : "") + "枠の色：色なし", () => frProp(frSelId, o => { if (o.c === "n") delete o.c; else o.c = "n"; })); nb.dataset.a = "fc:n"; nb.style.borderLeft = "6px solid #8a949c"; }      /* g202612041428 (7-b): 色なし。枠は塗りつぶさないので、細い線にする */
       if (fpv.c) add("枠の色を、ふつうの色にもどす", () => frProp(frSelId, o => { delete o.c; })).dataset.a = "fc:";
+      H("枠の中の文字（全部）"); add("青にする", () => tcFrame(frSelId, "c")).dataset.a = "tcf:c"; add("黄色にする", () => tcFrame(frSelId, "y")).dataset.a = "tcf:y"; add("白にする", () => tcFrame(frSelId, "w")).dataset.a = "tcf:w";
       H("枠の中の矢印");
       add(fpv.h ? "枠の中の矢印を戻す" : "枠の中の矢印を消す", () => frProp(frSelId, o => { if (o.h) delete o.h; else o.h = 1; })).dataset.a = "fh"; }
     H("バッジ"); { const fo = (fpOf(card().id) || {})[frSelId] || {};
@@ -2239,7 +2247,7 @@ function update(){
   board.querySelectorAll(".pt[data-u]").forEach(e => e.classList.toggle("on", +e.dataset.u === cur));
   /* 対応づけたブロック：下のブロックを読んでいる間は、上の対応ブロックも光る（上を読んでいるときは、下は光らせない） */
   board.querySelectorAll(".blk.pairon").forEach(x => x.classList.remove("pairon"));
-  if (cur >= 0){ const allPr = [...board.querySelectorAll(".blk[data-pr]")];
+  if (cur >= 0 && prMode() === "lit"){ const allPr = [...board.querySelectorAll(".blk[data-pr]")];
     board.querySelectorAll(".blk.on[data-pr]").forEach(b => allPr.forEach(o => { if (o !== b && o.dataset.pr === b.dataset.pr && (o.compareDocumentPosition(b) & 4)) o.classList.add("pairon"); })); }
   board.querySelectorAll(".fpon").forEach(x => x.classList.remove("fpon"));
   if (cur >= 0 && card()){ const cvf = fpOf(card().id); if (cvf){ const rowsOf = {}; board.querySelectorAll(".row").forEach(e => ((e._row && e._row.fr) || []).forEach(id => { (rowsOf[id] = rowsOf[id] || []).push(e); }));
@@ -2251,7 +2259,7 @@ function update(){
   $("play").setAttribute("aria-label", playing ? "停止" : "再生");
   if (!thinking && cur >= 0 && cur < utts.length) $("now").textContent = (cur + 1) + "/" + utts.length + "　" + utts[cur].text;
 }
-function show(i){ if (document.hidden) return; if (txMode && blkU != null && (blkLevel === "0" || blkLevel === "text")) return; if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
+function show(i){ if (document.hidden) return; if (editSelecting() || !playing) return;   /* g202612152308 P3◎2: 自動で中央に出すのは『編集していない・再生中』のときだけ */ if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
 function fmt(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
 
 /* ---------- 並び順 ---------- */
@@ -2299,6 +2307,7 @@ function buildList(keepId, reshuffle){
   save();
   const none = !usePl && !list.length;
   if (!list.length) list = CARDS.map((c, i) => i);
+  if (keepId){ const ki = CARDS.findIndex(c => c.id === keepId); if (ki >= 0 && list.indexOf(ki) < 0) list = [ki].concat(list); }   /* g202612152308 P3◎1: 同期のあと、開いていたカードが今の絞り込みに無くても、そのカードのまま（先頭のカードへ飛ばない） */
   pi = Math.max(0, list.findIndex(i => CARDS[i].id === keepId));
   fillPick();
   const cnt = $("cnt"); if (cnt) cnt.textContent = none ? "いまの条件に合うカードがありません（かわりに全部のカードを出しています）" : (sc === "all" ? "全カード " : sc === "pl" && usePl ? "再生順 " : "いまの条件で ") + list.length + " 枚（うち音声つき " + list.filter(i => CARDS[i].au).length + " 枚）";
@@ -2621,8 +2630,8 @@ async function load(autoplay, keep, pre){
   S.last = c.id; save(); $("selRd").value = reader(c); hist(c.id);
   if (window.speechSynthesis) speechSynthesis.cancel();
   endThink(false); shownTo = -1; opened = new Set(); if (!keep) allShown = false;      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
-  if (!pre) au.pause(); thinkDone = false; if (!keep){ treeSel = 0; gradedNow = false; csNow = false; pendNext = null; $("gr").classList.remove("need"); $("csGr").classList.remove("need"); } try { csGrDraw(); } catch(e){} cur = -1; render(); window.scrollTo(0, keep ? y0 : 0);
-  $("seek").value = 0; $("tm").textContent = "0:00 / " + fmt(c.dur);
+  if (!pre) au.pause(); thinkDone = false; if (!keep){ treeSel = 0; gradedNow = false; csNow = false; pendNext = null; $("gr").classList.remove("need", "show"); $("csGr").classList.remove("need"); } try { csGrDraw(); } catch(e){} cur = -1; render(); window.scrollTo(0, keep ? y0 : 0);
+  $("tm").textContent = "0:00 / " + fmt(c.dur);
   $("now").textContent = c.title;
   hasAudio = false; curBlob = null; triedData = false; let why = "";
   try {
@@ -2690,6 +2699,7 @@ function kaUrl(){ const n = 8000, h = new DataView(new ArrayBuffer(44 + n * 2)),
 function kaOn(){ try { if (!kaEl){ kaEl = document.createElement("audio"); kaEl.loop = true; kaEl.src = kaUrl(); kaEl.setAttribute("playsinline", ""); kaEl.volume = 1; } const pr = kaEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch(e){} }
 function kaOff(){ try { if (kaEl) kaEl.pause(); } catch(e){} }
 function start(){
+  if (!$("gr").classList.contains("need")) $("gr").classList.remove("show");   /* P3(4): 再生し直すと記憶度のボタンはまた隠れる */
   playing = true; wakeOn(); chimeStop(); if (hasAudio) kaOff(); else kaOn(); try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; } catch(e){}
   if (hasAudio) au.play().catch(e => { playing = false; update(); if (hasAudio) $("src").textContent = "音声：VOICEVOX（再生を始められませんでした：" + (e && e.name) + "）"; });
   else speak(cur < 0 ? 0 : cur);
@@ -2716,7 +2726,6 @@ function stop(){ endThink(false); dropPreSoon(); playing = false; wakeOff(); kaO
 function tick(){
   if (!hasAudio) return;
   const t = au.currentTime, c = card();
-  $("seek").max = au.duration || c.dur || 100; $("seek").value = t;
   $("tm").textContent = fmt(t) + " / " + fmt(au.duration || c.dur);
   if (!synced) return;
   let i = 0; while (i + 1 < c.t.length && c.t[i + 1] <= t + 0.05) i++;
@@ -2724,9 +2733,13 @@ function tick(){
 }
 wire("timeupdate", tick);
 setInterval(() => { if (playing && hasAudio && !document.hidden) tick(); }, 150);
+/* g202612152308 P3(4): 最後まで聞いたら記憶度のボタンを出す。『記憶度を入れなくても自動で進む』のときは、押す余裕のため2.5秒待ってから次へ（押せばすぐ次へ）。 */
+let endTok = 0;
+function endAdv(fn){ $("gr").classList.add("show"); if (S.gate){ fn(); return; } const my = ++endTok, id0 = card() && card().id;
+  setTimeout(() => { if (my === endTok && card() && card().id === id0 && playing) fn(); }, 2500); }
 wire("ended", () => { countHeard(card().id); S.heard[card().id] = 1; save();
   const nx = CARDS[list[pi + 1]];
-  if (playing && pre && nx && pre.id === nx.id && !gateWait()) fastNext(); else go(1, true); });
+  endAdv(() => { if (playing && pre && nx && pre.id === nx.id && !gateWait()) fastNext(); else go(1, true); }); });
 wire("pause", () => { if (playing && hasAudio && !au.ended && !thinking){ playing = false; update(); } });
 wire("play", () => { chimeStop(); if (!playing){ playing = true; update(); } if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
 wire("pause", () => { if ("mediaSession" in navigator && !thinking) navigator.mediaSession.playbackState = "paused"; });
@@ -2760,7 +2773,7 @@ function blkStep(d){ if (!utts.length) return; const i = (cur < 0 ? (d > 0 ? -1 
 function takePend(){ const p = pendNext; pendNext = null; return p ? p.play : undefined; }
 function go(d, autoplay){
   if (d > 0 && gateWait() && list.length){
-    pendNext = { play: autoplay === undefined ? playing : autoplay }; stop();
+    pendNext = { play: autoplay === undefined ? playing : autoplay }; stop(); $("gr").classList.add("show");
     if (!gradedNow){ $("grInfo").textContent = "↓ できばえ（○△×）を押すと、次のカードへ進みます"; $("gr").classList.add("need"); }
     if (needCs(card())) $("csGr").classList.add("need"); csGrDraw(); chimeReset();
     try { if (navigator.vibrate) navigator.vibrate(60); } catch(e){}
@@ -2778,7 +2791,7 @@ try { speechSynthesis.addEventListener("voiceschanged", () => { _msv = undefined
 function speak(i){
   const my = ++tok; if (!window.speechSynthesis) return;
   speechSynthesis.cancel(); chimeStop(); cur = i; update(); show(i);
-  if (i >= utts.length){ countHeard(card().id); S.heard[card().id] = 1; save(); setTimeout(() => { if (my === tok && playing) go(1, true); }, 1000); return; }
+  if (i >= utts.length){ countHeard(card().id); S.heard[card().id] = 1; save(); $("gr").classList.add("show"); setTimeout(() => { if (my === tok && playing) go(1, true); }, S.gate ? 1000 : 2500); return; }
   /* g202612092124 ④: 文ごとの切り替えのすき間をなくすため、考える時間の手前(なければ最後)までの文を、先にまとめて読み上げの待ち行列へ入れる。最後の文が終わったら、これまでどおり考える時間→次へ */
   const last = (i < qaIdx && qaIdx > 0 && qaIdx < utts.length) ? qaIdx - 1 : utts.length - 1;
   for (let k = i; k <= last; k++){
@@ -2826,7 +2839,7 @@ function ctxCats(u){
   /* g202612041659 (2): ブロックのボタンは「追加」「連結」「縁」「削除」の4つ。追加・連結は選ぶ画面（下・縁あり・直列が最初の選び）と『決定』 */
   const blkItems = [["追加  ›", () => {}, "", "blk:add", false, "fadd"], ["連結  ›", () => {}, "", "blk:link", false, "flink"],
     [R.b.nb ? "縁（いまは縁なし → 縁を戻す）" : "縁（いまは縁あり → 縁なしにする）", () => { const was = !!R.b.nb, x0 = ctxPos ? ctxPos.x : null, y0 = ctxPos ? ctxPos.y : null; act2("nb")(); }, "", "blk:nb"]]
-    .concat(yk0 ? [[(R.b.out || R.b.nd ? "✔ " : "") + "背景  ›", () => {}, "", "blk:bg", false, "bgk"]] : []).concat([["削除", act2("del"), "dng", "blk:del"]]);
+    .concat(yk0 ? [[(R.b.out || R.b.nd ? "✔ " : "") + "背景  ›", () => {}, "", "blk:bg", false, "bgk"]] : []).concat([["文字の色（全部）  ›", () => {}, "", "blk:tcol", false, "tcol"]]).concat([["削除", act2("del"), "dng", "blk:del"]]);
   const rowI = R2 && R2.row && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1;
   const linkRun = v => {
     const dn = v.pos === "dn", how = v.how;
@@ -2866,6 +2879,9 @@ function ctxCats(u){
   ];
   cats.push({ k: "nt", hid: true, up: "str", t: "構造 ＞ 名札", items: [], fields: [{ lab: "名札（ブロックの上の中央に出る名前。空で保存すると消える）", id: "ntIn", val: R.b.nt || "", ph: "名札", quick: [], max: 30, save: v => ntSet(u, v) }] });
   cats.push({ k: "hrgrp", hid: true, up: "str", t: "構造 ＞ この行から帰結", items: hrItems });
+  cats.push({ k: "tcol", hid: true, up: "blk", t: "ブロック ＞ 文字の色（全部）", items: [["青にする", act(() => tcBlock(u, "c")), "", "tc:c"], ["黄色にする", act(() => tcBlock(u, "y")), "", "tc:y"], ["白にする", act(() => tcBlock(u, "w")), "", "tc:w"]] });
+  { const sc = cats.find(c => c.k === "str"); sc.items.push(["このブロックを帰結にする", act(() => blkToKik(u)), "", "str:b2k"]);
+    if (R.sec && R.sec.label && R.sec.rows.indexOf(R.row) === 0 && cc0.sections.indexOf(R.sec) >= 1) sc.items.push(["この帰結（見出し）をブロックにする", act(() => kikToBlk(u)), "", "str:k2b"]); }
   /* g202612091651 ②: 『縁なしの矢印』のメニューは廃止（矢印の窓の『矢印なし』に置き換え） */
   cats.push({ k: "bgk", hid: true, up: "blk", t: "ブロック ＞ 背景", items: [[(R.b.out ? "✔ " : "") + "要件事実に入らない（茶）", act(() => bgSet(u, "out")), "", "bg:out"], [(R.b.nd ? "✔ " : "") + "条文に無いが書く（赤）", act(() => bgSet(u, "nd")), "", "bg:nd"], [(!R.b.out && !R.b.nd ? "✔ " : "") + "背景なし", act(() => bgSet(u, "")), "", "bg:none"]] });   /* g202612091246 ⑦ */
   if (bigC.length > 1) cats.push({ k: "hrbig", hid: true, up: "hrgrp", t: "この行から帰結 ＞ 大", items: bigC.map(l => ["レベル " + l, lvAct(l), "", "hr:big:" + l]) });
@@ -2932,6 +2948,7 @@ function ctxDraw(catK){
       if (cat.note){ const n = document.createElement("div"); n.className = "frm-n"; n.textContent = cat.note; ctxEl.append(n); }
       add("決定", decide, "dec", "fv:" + cat.k + ":ok"); }
     cat.items.forEach(([t, f, k, a, dis, sub]) => { const b = add(t, sub ? () => ctxDraw(sub) : () => { ctxClose(); f(); }, k, a); if (dis) b.disabled = true; }); add("← " + (cat.up ? "ひとつ前にもどる" : "分類にもどる"), () => ctxDraw(cat.up || ""), "bk", "ctx:back"); }
+  try { akAssign(ctxEl, false); } catch(e){}
   ctxPlace();
 }
 function ctxPlace(){
@@ -2973,9 +2990,9 @@ function revealSel(){
   const bar = $("blkBar"), bb = bar && !bar.hidden ? bar.getBoundingClientRect() : null;
   const barBot = bb ? Math.max(0, bb.bottom) : 0, r = t.getBoundingClientRect(), M = 12, avail = top0 + vh - M - (barBot + M);
   /* g202612041659 (4): 文字編集・図解編集でブロックを選んだ最初に、そのブロックを見える範囲の中央に出す（再生中のブロックを中央に出す動きよりこちらを優先。show() 参照） */
-  const ctr = txMode && blkU != null && (blkLevel === "0" || blkLevel === "text"), key = ctr ? blkU + ":" + (card() ? card().id : "") : null;
-  if (ctr && key !== revKey){ revKey = key; if (r.height > avail){ window.scrollBy(0, r.top - (barBot + M)); } else window.scrollBy(0, (r.top + r.height / 2) - (barBot + (top0 + vh - barBot) / 2)); return; }
-  if (!ctr) revKey = null;
+  /* g202612152308 P3◎2: 選んだブロックを中央に出す動きをやめた。枠を選んだときは動かさない。ブロックは、画面の外に完全に出ているときだけ、見える所まで動かす */
+  revKey = null; if (t.classList && t.classList.contains("frm")) return;
+  if (r.bottom > barBot && r.top < top0 + vh) return;
   if (r.height > avail){ if (r.top < barBot + M || r.top > top0 + vh - M) window.scrollBy(0, r.top - (barBot + M)); return; }   /* 背の高いブロックは、上端を合わせる */
   if (r.top < barBot + M) window.scrollBy(0, r.top - (barBot + M));
   else if (r.bottom > top0 + vh - M) window.scrollBy(0, r.bottom - (top0 + vh - M));
@@ -3075,7 +3092,7 @@ board.addEventListener("click", e => { if (board.classList.contains("veil") && e
 $("fNoG").onchange = e => { S.noG = e.target.checked; save(); relist(); };
 $("fWeak").onchange = e => { S.weak = e.target.checked; save(); relist(); };
 $("fAuto").onchange = e => { S.auto = e.target.checked; save(); };
-$("fGate").onchange = e => { S.gate = e.target.checked; save(); try { csGrDraw(); } catch(e){} };
+$("fGate").onchange = e => { S.gate = !e.target.checked; save(); try { csGrDraw(); } catch(e){} };
 $("fChime").onchange = e => { S.chime = e.target.checked; save(); };
 $("selBr").onchange = e => { S.brMode = e.target.value; save(); render(); };
 $("fWake").onchange = e => { S.wake = e.target.checked; save(); if (S.wake && playing) wakeOn(); else if (!S.wake) wakeOff(); };
@@ -3083,7 +3100,7 @@ $("fWake").onchange = e => { S.wake = e.target.checked; save(); if (S.wake && pl
 function zoomSet(z){ S.zoom = Math.round(Math.max(.8, Math.min(1.8, z)) * 10) / 10; save(); document.body.style.zoom = S.zoom === 1 ? "" : String(S.zoom); }
 $("zmUp").onclick = () => zoomSet((S.zoom || 1) + .1); $("zmDn").onclick = () => zoomSet((S.zoom || 1) - .1);
 $("prevCard").onclick = () => go(-1); $("nextCard").onclick = () => go(1);
-$("pBlk").onclick = () => blkStep(-1); $("nBlk").onclick = () => blkStep(1); $("b5").onclick = () => skip(-5); $("f5").onclick = () => skip(5); $("seek").oninput = e => { if (hasAudio){ au.currentTime = +e.target.value; tick(); } };
+$("pBlk").onclick = () => blkStep(-1); $("nBlk").onclick = () => blkStep(1); $("b5").onclick = () => skip(-5); $("f5").onclick = () => skip(5);
 $("pick").onchange = e => { pi = +e.target.value; load(playing); };
 $("selImp").onchange = e => setImp(+e.target.value);
 $("selDeck").onchange = e => setDeck(e.target.value);
@@ -3126,7 +3143,7 @@ function draftCard(nc){
     else if (/^【補足】/.test(t)){ flush(); cur.rows.push({ b: [{ t: "extra", h: esc(t.replace(/^【補足】\s*/, "")) }] }); }
     else buf.push(line); });
   flush();
-  if (!String(nc.back || "").trim() && secs.length === 1 && secs[0].rows.length === 1) secs[0].rows.push({ b: [{ t: "plain", h: "", s: "" }] });   /* 裏面が空の新しいカードには、空のブロックを1つ置く */
+  if (!String(nc.back || "").trim() && secs.length === 1 && secs[0].rows.length === 1) { secs[0].rows.push({ b: [{ t: "plain", h: "", s: "" }] }); secs[0].rows.push({ b: [{ t: "plain", h: "", s: "" }] }); }   /* 裏面が空の新しいカードには、空のブロックを2つ置く（表1・裏2。g202612152308 P3(7)） */
   const out = { id: nc.id, title: nc.title || "（題名なし）", deck: nc.deck, imp: nc.imp, imp0: nc.imp, draft: true, dur: 0, tags: nc.tags || [], sections: secs.filter((x, i) => i === 0 || x.rows.length) };
   if (nc.kind) out.kind = nc.kind; if (nc.flow) out.flow = nc.flow;   /* 分けて作ったカード(要件事実など)は、元のカードの種類と攻防の流れを引き継ぐ */
   return out;
@@ -3444,7 +3461,7 @@ async function gSync(){
     const dirtyDuring = unsMax() > mxSnap;
     let bak = { made: false }; try { bak = await gBackup(fo, body); } catch(e){}
     /* g202612082334 (5): 取り込んだあとも、いま開いているカードのまま（以前は、カードの並びを作り直したあとに番号で探していたので、別のカードへ飛ぶことがあった）。再生も止めない */
-    if (n){ const keepId = curIdBefore; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); buildList(keepId); renderTagFilter(); reloadKeep(); } catch(e){} }
+    if (n){ const keepId = curIdBefore, y0 = window.scrollY, tab0 = $("app").classList.contains("cb") ? "cards" : "play"; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); buildList(keepId); renderTagFilter(); const rk = reloadKeep(); if (rk && rk.then) rk.then(() => { try { if (tab0 === "cards") setTab("cards"); window.scrollTo(0, y0); } catch(e){} }); } catch(e){} }   /* g202612152308 P3◎1: タブも位置も元のまま */
     S.gLast = dirtyDuring ? mxSnap : Date.now(); if (!dirtyDuring) S.ejDirty = 0; save(); unsPaint(); if (!dirtyDuring) baseTake();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
     try { const t = await gGet("条文.json"); if (t && await jbxAccept(t)) renderKian(); } catch(e){}
@@ -3456,7 +3473,112 @@ async function gSync(){
   finally { gBusy = false; $("gBtn").disabled = false; unsPaint(); }
   if (again) setTimeout(gSync, 300);      /* 送っている間に直した分は、もう一度だけ自動で送る（成功しなければ緑のまま） */
 }
+/* g202612152308 P3(8): 文字の入力中(編集欄に光標がある間)だけ body に tedit を付ける */
+function teditSync(){ const a = document.activeElement; document.body.classList.toggle("tedit", !!(a && a.isContentEditable && board && board.contains(a))); }
+document.addEventListener("focusin", teditSync); document.addEventListener("focusout", () => setTimeout(teditSync, 0));
+function prMode(){ return S.prMode === "bg" || S.prMode === "off" ? S.prMode : "lit"; }
+function prPaint(){ try { const m = prMode(); document.body.classList.toggle("prbg", m === "bg"); const bl = [...board.querySelectorAll(".blk[data-pr]")], gs = [...new Set(bl.map(x => x.dataset.pr))];
+    bl.forEach(x => { const k = String(gs.indexOf(x.dataset.pr) % 4); if (x.dataset.prc !== k) x.dataset.prc = k; }); } catch(e){} }
+{ let prT = 0; new MutationObserver(() => { clearTimeout(prT); prT = setTimeout(prPaint, 30); }).observe(board, { childList: true, subtree: true }); }
+$("fPr").onchange = e => { S.prMode = e.target.value; save(); prPaint(); try { update(); } catch(e2){} };
+
+/* ===== g202612152308 P4 ===== */
+/* (1) キーの割り当て。右クリック／Tab のメニュー＝英数字1つ（押すだけ。ボタンの頭の[ ]に表示）。文字を選んだときなどに出る上のバー＝Alt+英数字（ボタンの頭に表示）。
+   割り当ては、いま出ているボタンの順に重ならないように振る（メニューが変わるたびに振り直す）。 */
+const AK_POOL = "1234567890QWERTYUIOPASDFGHJKLZXCVBNM";
+function akAssign(root, withAlt){
+  if (!root) return; const bs = [...root.querySelectorAll("button")].filter(b => !b.disabled && b.offsetParent !== null || b.closest(".ctx")); let i = 0;
+  bs.forEach(b => { b.querySelectorAll(".akl").forEach(x => x.remove()); delete b.dataset.ak; if (b.classList.contains("akskip")) return;
+    if (i >= AK_POOL.length) return; const k = AK_POOL[i++]; b.dataset.ak = k; const l = document.createElement("span"); l.className = "akl"; l.textContent = (withAlt ? "Alt+" : "") + k + " "; b.prepend(l); });
+}
+function akKey(e){ const c = e.code || ""; if (/^Digit\d$/.test(c)) return c.slice(5); if (/^Key[A-Z]$/.test(c)) return c.slice(3); return (e.key || "").length === 1 ? e.key.toUpperCase() : ""; }
+document.addEventListener("keydown", e => {
+  if (e.isComposing || e.keyCode === 229) return; const k = akKey(e); if (!k) return; const t = e.target, typing = t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT");
+  if (ctxEl && !ctxEl.hidden && !typing && !e.ctrlKey && !e.metaKey && !e.altKey){ const b = ctxEl.querySelector('button[data-ak="' + k + '"]'); if (b && !b.disabled){ e.preventDefault(); e.stopPropagation(); b.click(); return; } }
+  if (e.altKey && !e.ctrlKey && !e.metaKey){ const bar = $("blkBar"); if (!bar || bar.hidden) return; const b = bar.querySelector('button[data-ak="' + k + '"]'); if (b && !b.disabled){ e.preventDefault(); e.stopPropagation(); b.click(); } }
+}, true);
+{ let akT = 0; const bar = $("blkBar"); if (bar) new MutationObserver(() => { clearTimeout(akT); akT = setTimeout(() => akAssign(bar, true), 40); }).observe(bar, { childList: true, subtree: true }); }
+(function(){ const sty = document.createElement("style"); sty.textContent = ".akl{font-size:11px;opacity:.75;font-weight:400;margin-right:2px;font-family:ui-monospace,monospace}"; document.head.append(sty); })();
+
+/* (4) ブロックの中の文字を、全部 青(c)・黄(y)・白(w) に変える（ブロック／枠の中のブロックぜんぶ） */
+function tcRecolor(h, col){ const d = document.createElement("div"); d.innerHTML = h;
+  d.querySelectorAll("span.c,span.y,span.w").forEach(sp => { sp.classList.remove("c", "y", "w"); if (!sp.classList.length && !sp.getAttribute("style")) sp.replaceWith(...sp.childNodes); });
+  const w = document.createElement("span"); w.className = col; while (d.firstChild) w.append(d.firstChild); d.append(w); return d.innerHTML; }
+function tcPs(ps, col){ let n = 0; ps.forEach(p => { if (p && typeof p.h === "string" && p.h.trim()){ p.h = tcRecolor(p.h, col); n++; } }); return n; }
+function tcBlock(u, col){ const cv = ensureCv(), R = refs[u]; if (!R) return; const n = tcPs(R.b.p || [R.b], col); touch(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = "✔ ブロックの文字を全部" + ({ c: "青", y: "黄色", w: "白" })[col] + "にしました。"; }
+function tcFrame(id, col){ const cv = ensureCv(), rows = flatRows(cv.sections).filter(r => (r.fr || []).includes(id)); let n = 0;
+  rows.forEach(r => (r.b || []).forEach(b => { n += tcPs(b.p || [b], col); })); touch(); blkLevel = "fsel"; render(); blkDraw(); drawFrames(); $("editMsg").textContent = "✔ 枠の中の文字を全部" + ({ c: "青", y: "黄色", w: "白" })[col] + "にしました（" + n + " か所）。"; }
+
+/* (6) ブロック⇄帰結。ブロック→帰結＝そのブロックの文が、次の帰結（見出し）の名前になり、その下のブロックがその帰結に入る。帰結→ブロック＝見出しの文を、その帰結の最初のブロックにする。 */
+function blkToKik(u){
+  const cv = ensureCv(), R = refs[u]; if (!R){ return; } const msg = t => { $("editMsg").textContent = t; toast(t, "ng", 3000); };
+  const si = cv.sections.indexOf(R.sec), ri = R.sec.rows.indexOf(R.row), txt = plainOf(R.p.h || "").trim();
+  if (si < 1 || posOf(u) < cv.qa){ msg("表面（問い）のブロックは、帰結にできません。"); return; }
+  if (!txt){ msg("文が空のブロックは、帰結にできません。"); return; }
+  if ((R.b.p && R.b.p.length > 1) || R.row.b.length > 1){ msg("1つだけのブロックの行で、やってください（横に並んだブロックは先に分けてください）。"); return; }
+  if (ri >= R.sec.rows.length - 1){ msg("この下にブロックがないので、帰結にできません。"); return; }
+  const c1 = ecard(), LV = secLevels(c1, frontHeadInfo(c1)), Lref = LV[si] ? LV[si].lv : 1, wasS = R.p.s, pos = posOf(u);
+  const rest = R.sec.rows.splice(ri); rest.shift(); const ns = { label: txt, rows: rest }; secSetLv(ns, Lref); if (rest[0]) delete rest[0].via;
+  if (!R.sec.rows.length && !R.sec.label){ cv.sections.splice(si, 1, ns); } else cv.sections.splice(si + 1, 0, ns);
+  if (wasS && pos < cv.qa) cv.qa--;
+  touch(); blkU = null; blkLevel = ""; render(); blkDraw(); toast("✔ ブロックを帰結にしました（Ctrl+Z で戻せます）", "ok", 2500);
+}
+function kikToBlk(u){
+  const cv = ensureCv(), R = refs[u]; if (!R) return; const msg = t => { $("editMsg").textContent = t; toast(t, "ng", 3000); };
+  const si = cv.sections.indexOf(R.sec), lab = String(R.sec.label || "").trim();
+  if (si < 1 || !lab){ msg("名前のある帰結（見出し）のブロックを選んでください。"); return; }
+  const prev = cv.sections[si - 1], nr = { b: [{ t: "plain", h: esc(lab), s: lab }] }; if (R.sec.rows[0]) delete R.sec.rows[0].via;
+  prev.rows.push(nr, ...R.sec.rows); cv.sections.splice(si, 1);
+  touch(); blkU = null; blkLevel = ""; render(); blkDraw(); toast("✔ 帰結の見出しを、ブロックにしました（Ctrl+Z で戻せます）", "ok", 2500);
+}
+
+/* (5) 図解編集で ↑↓ は、ブロック・矢印(関係線)・枠 を順に選ぶ（←→ は使わない） */
+function navSeq(){ const seq = [], seenF = new Set();
+  kbBlocks().forEach(pt => { const u = +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu); if (!refs[u]) return; const L = navList(u);
+    L.filter(x => x.k === "wire" && x.u === u).forEach(x => seq.push(x)); seq.push({ k: "blk", u });
+    L.filter(x => x.k === "frame" && !seenF.has(x.id)).forEach(x => { seenF.add(x.id); seq.push(Object.assign({ u }, x)); }); });
+  return seq; }
+function navCurIdx(seq){
+  if (ctxEl && !ctxEl.hidden && ctxU != null){ const i = seq.findIndex(x => x.k === "wire" && x.u === ctxU); if (i >= 0) return i; }
+  if (blkLevel === "fsel"){ const i = seq.findIndex(x => x.k === "frame" && x.id === frSelId); if (i >= 0) return i; }
+  return seq.findIndex(x => x.k === "blk" && x.u === blkU); }
+function navSeqStep(d){
+  const seq = navSeq(); if (!seq.length) return; let i = navCurIdx(seq); if (i < 0) i = d > 0 ? -1 : seq.length; const j = Math.max(0, Math.min(seq.length - 1, i + d)); if (j === i) return;
+  const t = seq[j]; ctxClose(); navU = t.u;
+  if (t.k === "blk"){ moreMenu(t.u); return; }
+  if (t.k === "frame"){ frSelect(t.id); return; }
+  const r = t.el.getBoundingClientRect(); lpx = r.left + r.width / 2; lpy = r.top + r.height / 2; ctxOpen(t.u, lpx, lpy, "rel"); }
+document.addEventListener("keydown", e => {
+  if (!txMode || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || inField()) return;
+  if ((e.key === "ArrowUp" || e.key === "ArrowDown") && kbDiagram() && !(treeOpen && !$("treeBox").hidden)){ e.preventDefault(); e.stopPropagation(); navSeqStep(e.key === "ArrowDown" ? 1 : -1); }
+}, true);
+
+/* (3) キー一覧（上の『キー一覧』ボタンで開く）。割り当ては、開くたびに作り直す。 */
+const KEYDOC = [
+  ["図解編集（ブロックを選んでいるとき）", [["↑ ↓", "ブロック・矢印(関係線)・枠を順に選ぶ"], ["Enter", "選んだブロックの文字を打つ"], ["Tab", "右クリックと同じメニューを開く"], ["Delete", "選んだブロックを消す"], ["Esc", "選ぶのをやめる（もう一度で再生モードへ）"], ["P / Shift+P", "下／上のブロックと並列にする（横に並べて自動で枠）"], ["E", "縁なし⇄縁あり"], ["Ctrl+Z / Ctrl+Y", "元に戻す／やり直す"]]],
+  ["文字を打っているとき", [["Ctrl+B", "選んだ文字をデカ文字（太字＋大きく）"], ["Ctrl+Enter", "カーソルの所でブロックを分ける"], ["Enter / Esc", "確定して図解編集へ"]]],
+  ["右クリック・Tab のメニュー", [["英数字1つ", "ボタンの頭の［ ］と同じキーを押すと、そのボタン（1 2 3… Q W E…）"], ["Esc", "メニューを閉じる"]]],
+  ["文字を選んだときに出る上のバー", [["Alt + 英数字", "ボタンの頭に出ている Alt+○ のとおり"]]],
+];
+function keysOpen(){ let d = $("keysDlg"); if (!d){ d = document.createElement("div"); d.className = "ovl"; d.id = "keysDlg"; d.setAttribute("role", "dialog"); d.innerHTML = '<div class="ovlbox"><div class="ovlhd"><b>⌨ キー一覧</b><button class="grad" id="keysClose" type="button">閉じる</button></div><div id="keysBody"></div></div>'; document.body.append(d); $("keysClose").onclick = () => { d.hidden = true; }; d.addEventListener("pointerdown", e => { if (e.target === d) d.hidden = true; }); }
+  const b = $("keysBody"); b.innerHTML = ""; KEYDOC.forEach(([h, rows]) => { const t = document.createElement("div"); t.className = "ch"; t.style.fontWeight = "700"; t.style.margin = "10px 0 4px"; t.textContent = h; b.append(t);
+    rows.forEach(([k, v]) => { const r = document.createElement("div"); r.style.cssText = "display:flex;gap:10px;font-size:13px;padding:2px 0"; const kk = document.createElement("span"); kk.style.cssText = "min-width:9em;font-family:ui-monospace,monospace;font-weight:700"; kk.textContent = k; const vv = document.createElement("span"); vv.textContent = v; r.append(kk, vv); b.append(r); }); });
+  d.hidden = false; }
+{ const tb = $("tabs"); if (tb){ const kb = document.createElement("button"); kb.id = "tabKeys"; kb.type = "button"; kb.textContent = "キー一覧"; kb.onclick = keysOpen; tb.append(kb); } }
+
 $("gBtn").onclick = gSync;
+/* g202612152308 P3(3): 直したあと、約30分ごとに、端末へ控えを自動で保存する（ダウンロードのフォルダへ『編集データ_自動控え_日時.json』）。ドライブへ送れていない直しがあるときだけ。前回の控えより新しい直しが無ければ作らない */
+let devSince = 0;
+async function devAutoSave(){
+  try {
+    if (!isUnsaved()){ devSince = 0; return; } if (!devSince){ devSince = Date.now(); return; }
+    if (Date.now() - devSince < 30 * 60000) return;
+    const d = new Date(), z = n => String(n).padStart(2, "0"), name = "編集データ_自動控え_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + ".json";
+    await dlText(name, JSON.stringify(snapshot()), "application/json"); devSince = Date.now();
+    toast("端末に控えを保存しました（" + name + "）", "ok", 3500);
+  } catch(e){}
+}
+setInterval(devAutoSave, 60000);
 /* g202612101151 (0): 『編集データ(JSON)を選ぶ』。Claude が作った『編集データ_追加_』などのファイルを、ドライブの名前変更なしで取り込む。
    混ぜ方は同期と同じ mergeSnap（カード×種類ごとに直した時刻 ts の新しい方を採る。両方で直した図は『競合：題名』のカードで残す）。取り込む前の状態は
    『編集データ_取り込み前_日時.json』としてダウンロードする（g202612101830: ブラウザの中の控え rp_bak は、書くだけで使っておらず保存量を食うのでやめた）。取り込んだら続けて☁（同期）でドライブに書く */
@@ -3495,7 +3617,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612101810";
+const VER = "版 202612160027";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -3883,8 +4005,11 @@ $("treeSend").onclick = () => dbSendRun(false);
 $("treeFile").onclick = () => dbSendRun(true);
 
 /* ---------- 起動 ---------- */
+/* g202612152308 P3(6): 絞り込みに残っている古い状態の名前を、新しい名前に直す（画面の設定だけ。カードの記録は触らない） */
+function csMigrate(){ try { if (Array.isArray(S.csSel)) S.csSel = [...new Set(S.csSel.map(x => x === "c" ? "m" : x))];
+  if (Array.isArray(S.tagSel)) S.tagSel = [...new Set(S.tagSel.map(x => /^状態：(確認中|修正必須)$/.test(x) ? "状態：確認必須" : x))]; } catch(e){} }
 async function init(){
-  let blob = null;
+  let blob = null; csMigrate();
   try { blob = await get("data.json"); } catch(e){}
   if (!blob){ $("empty").hidden = false; $("app").hidden = true; $("ctl").hidden = true; return false; }
   DATA = JSON.parse(await blob.text()); ncPurge(); CARDS = liveCards(); await jbxLoad();          /* 保存しないで終わった新しいカードは、ここで消える */
@@ -3908,7 +4033,7 @@ async function init(){
     i.onchange = () => { S.decks[d] = i.checked; save(); relist(); }; l.append(i, document.createTextNode(d)); fd.append(l); });
   $("fImp").querySelectorAll("input").forEach(x => x.checked = S.imps.includes(+x.value));
   $("fShuf").checked = !!S.shuffle; $("fMode").value = S.mode || "imp";
-  renderCsFilter(); renderPgFilter(); $("scopeSel").value = scopeOf(); $("fWeak").checked = !!S.weak; $("fNoG").checked = noG(); $("qIn").value = S.q || ""; $("tagMode").value = tagRule(); renderTagFilter(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !!S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
+  renderCsFilter(); renderPgFilter(); $("scopeSel").value = scopeOf(); $("fWeak").checked = !!S.weak; $("fNoG").checked = noG(); $("qIn").value = S.q || ""; $("tagMode").value = tagRule(); renderTagFilter(); $("fPr").value = prMode(); prPaint(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
   Object.keys(S.log).sort().slice(0, -120).forEach(k => delete S.log[k]);            /* 日ごとの記録は直近120日ぶんだけ残す */
   let have = 0; for (const n of (DATA.bundles || [])) { try { if (await get(n)) have++; } catch(e){} }
   $("info").textContent = "カード " + CARDS.length + "枚（" + (DATA.made || "") + " 作成）／音声ファイル " + have + " / " + (DATA.bundles || []).length + " 個" + (have < (DATA.bundles || []).length ? "　※足りない分は端末の読み上げで代用します" : "");
@@ -4382,9 +4507,9 @@ $("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); 
     } catch(err){ ng.push(f.name + "（" + (err && err.message || err) + "）"); }
   }
   if (fs.length === 1 && rs.length === 1){ const r = rs[0];
-    out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認中にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "");
+    out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認必須にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "");
   } else {
-    out.textContent = "✔ " + fs.length + " 個のファイルのうち " + tot.f + " 個から、合わせて " + tot.n + " 行を取り込みました。論証をカードに結びつけた数：" + tot.hit + "。新しく確認中にしたカード：" + tot.auto + " 枚。変えなかったカード：" + tot.keep + " 枚" + (tot.made.length ? "。新しく作った題名だけのカード：" + tot.made.length + " 枚（" + tot.made.join("／") + "）" : "") + (ng.length ? "。取り込めなかったファイル：" + ng.length + " 個（" + ng.join("／") + "）" : "");
+    out.textContent = "✔ " + fs.length + " 個のファイルのうち " + tot.f + " 個から、合わせて " + tot.n + " 行を取り込みました。論証をカードに結びつけた数：" + tot.hit + "。新しく確認必須にしたカード：" + tot.auto + " 枚。変えなかったカード：" + tot.keep + " 枚" + (tot.made.length ? "。新しく作った題名だけのカード：" + tot.made.length + " 枚（" + tot.made.join("／") + "）" : "") + (ng.length ? "。取り込めなかったファイル：" + ng.length + " 個（" + ng.join("／") + "）" : "");
   }
   rs.forEach(r => { if (rs.length > 1){ const h = el("div"); h.innerHTML = "<b>― " + String(r.src).replace(/[<>&]/g, "") + " ―</b>"; out.append(h); } kResultList(out, r); });
   if (rs.length){ toast("起案チェックを取り込みました", "ok"); renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter(); }
@@ -4590,7 +4715,7 @@ function plRename(from, to){ const d = plData(from); if (!d.ids.length) return "
   S.pl[to] = { ids: d.ids, off: d.off }; st("pl", to); delete S.pl[from]; st("pl", from); if (S.plCur === from) S.plCur = to; save(); refilter(); return ""; }
 function plTitle(id){ const c = CARDS.find(x => x.id === id); return c ? c.title : "（この端末にないカード）"; }
 let plAsk = null;
-function plCsApply(ids){ S.scope = "pl"; $("scopeSel").value = "pl"; plPut({ ids, off: [] }); toast("確認中の " + ids.length + " 枚でプレイリスト「" + plLabel(plCurK()) + "」を作り、再生する範囲を『プレイリスト』にしました", "ok", 3500); if (plShown()) renderPl(); }
+function plCsApply(ids){ S.scope = "pl"; $("scopeSel").value = "pl"; plPut({ ids, off: [] }); toast("確認必須の " + ids.length + " 枚でプレイリスト「" + plLabel(plCurK()) + "」を作り、再生する範囲を『プレイリスト』にしました", "ok", 3500); if (plShown()) renderPl(); }
 function renderPl(){
   const v = $("plView"), d = plData(); v.innerHTML = "";
   { const k0 = plCurK(), pk = el("div", "plpick"); pk.id = "plPickRow"; const lb = el("label", "small"); lb.textContent = "いま使うプレイリスト: "; const s0 = el("select", "mini"); s0.id = "plPick"; s0.setAttribute("aria-label", "いま使うプレイリスト");
@@ -4610,15 +4735,15 @@ function renderPl(){
   const c2 = el("div", "cbctl"); const mk = (id, t, f) => { const b = el("button", "grad"); b.type = "button"; b.id = id; b.textContent = t; b.onclick = f; c2.append(b); return b; };
   mk("plMake", "いまの絞り込みから作る", () => { const ids = [...new Set(baseList().map(i => CARDS[i].id))]; if (!ids.length){ toast("いまの絞り込みに合うカードがありません", "ng", 3000); return; }
     if (d.ids.length && !confirm("いまの再生順を、いまの絞り込み（" + ids.length + " 枚）で作り直します。よろしいですか？")) return; plPut({ ids, off: [] }); });
-  mk("plCs", "確認中だけで再生順を作る", () => { const byId = {}; CARDS.forEach(c => byId[c.id] = c); const ids = [...new Set(baseList(false, true).map(i => CARDS[i].id))].filter(id => csOf(byId[id]) === "c");
-    if (!ids.length){ toast("確認中のカードがありません", "ng", 3000); return; }
+  mk("plCs", "確認必須だけで再生順を作る", () => { const byId = {}; CARDS.forEach(c => byId[c.id] = c); const ids = [...new Set(baseList(false, true).map(i => CARDS[i].id))].filter(id => csOf(byId[id]) === "m");
+    if (!ids.length){ toast("確認必須のカードがありません", "ng", 3000); return; }
     if (d.ids.length){ plAsk = ids; renderPl(); return; } plCsApply(ids); });
   mk("plRestore", "外した分を戻す", () => plPut({ ids: d.ids, off: [] }));
   { const rb = mk("plRev", "追加推奨を自動で足す：" + (S.revPl === false ? "オフ" : "オン"), () => { S.revPl = S.revPl === false; save(); if (S.revPl) revAutoPl(); renderPl(); }); rb.setAttribute("aria-pressed", S.revPl === false ? "false" : "true"); }
   { const kb = mk("plKids", "親子をまとめる：" + (S.plKids ? "オン" : "オフ"), () => { S.plKids = !S.plKids; save(); refilter(); renderPl(); }); kb.setAttribute("aria-pressed", S.plKids ? "true" : "false"); }
   mk("plClear", "再生順を空にする", () => { if (!d.ids.length) return; if (!confirm("再生順を空にします。よろしいですか？")) return; if (S.scope === "pl") S.scope = "filter"; plPut({ ids: [], off: [] }); });
   v.append(c2);
-  if (plAsk){ const a = el("div", "plask"); a.id = "plAsk"; const t = el("span"); t.textContent = "いまの再生順（" + d.ids.length + " 枚）を、確認中の " + plAsk.length + " 枚で作り直します。よろしいですか？"; const y = el("button", "grad"); y.type = "button"; y.id = "plAskYes"; y.textContent = "上書きする"; y.onclick = () => { const ids = plAsk; plAsk = null; plCsApply(ids); };
+  if (plAsk){ const a = el("div", "plask"); a.id = "plAsk"; const t = el("span"); t.textContent = "いまの再生順（" + d.ids.length + " 枚）を、確認必須の " + plAsk.length + " 枚で作り直します。よろしいですか？"; const y = el("button", "grad"); y.type = "button"; y.id = "plAskYes"; y.textContent = "上書きする"; y.onclick = () => { const ids = plAsk; plAsk = null; plCsApply(ids); };
     const nn = el("button", "grad"); nn.type = "button"; nn.id = "plAskNo"; nn.textContent = "やめる"; nn.onclick = () => { plAsk = null; renderPl(); }; a.append(t, y, nn); v.append(a); }
   const n = el("p", "small"); n.textContent = d.ids.length ? d.ids.length + " 枚（今回は外す " + d.off.length + " 枚）" : "まだ空です"; v.append(n);
   plSel.forEach(id => { if (!d.ids.includes(id)) plSel.delete(id); });
