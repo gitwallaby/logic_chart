@@ -395,6 +395,13 @@ body{padding-bottom:215px}
 .cv .m1,.cv .m2{background:transparent}.cv .m3{background:transparent;box-shadow:none}
 .blk:has(.cv) .to,.blk:has(.cv) .cond{visibility:hidden}
 .pt.cm .m1{background:#7a3030;cursor:pointer}
+.hl.hcv{background:rgba(236,235,230,.16);border-radius:4px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hl.hcv,.hl.hcv *{color:transparent !important}
+.hl.hcv .m1,.hl.hcv .m2{background:transparent}
+.hl.hcv .hn{color:var(--yellow) !important}
+.blk:has(.clzb){position:relative}
+.clzb{position:absolute;left:6px;top:-11px;height:20px;padding:0 8px;border-radius:10px;border:1px solid var(--edge);background:#3a404a;color:var(--w);font:inherit;font-size:11px;line-height:18px;cursor:pointer;z-index:2}
+.board:not(.clz) .clzb{display:none}
 .pt.cm .m1,.pt.cm .m1 *{color:transparent !important}
 .board.veil .flow,.board.veil .t-extra{filter:blur(7px);cursor:pointer}
 .study{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -617,6 +624,8 @@ body{padding-bottom:215px}
           <option value="0">追加しない</option><option value="3">＋3秒</option><option value="5">＋5秒</option>
           <option value="10">＋10秒</option><option value="20">＋20秒</option><option value="-1">押すまで待つ</option>
         </select></label>
+      <button class="grad" id="clzBtn" type="button" hidden aria-pressed="false">穴埋め</button>
+      <label class="small"><input type="checkbox" id="clzYk">要件事実は穴埋めが既定</label>
       <button class="grad" id="showAll" hidden>答えを全部見る</button>
     </div>
     <div hidden>
@@ -2221,6 +2230,7 @@ function render(){
   renderKian(); lrRender();
   renderCs(); renderPar(); renderPg(); try { renderRec(); } catch(e){}
   try { brMark(); } catch(e){}
+  try { clzMark(); } catch(e){}
   update();
 }
 /* g202612082334 (3): 改行の形。元の改行(16字ごとなど)のまま／画面の幅で折り返す（「→」「・」「①」などの前の改行だけ残す）／文ごと（。のあとで改行）。データは変えない（表示だけ） */
@@ -2245,6 +2255,32 @@ function qaOf(c){
 /* g202612050935 ②: 隠しているときも、いま文字を打っている/図解編集で選んでいるブロックの文字は普通に見せる（編集を終える・選びを外すと隠しに戻る） */
 function editBlk(){ if (!txMode) return null; try { const pt = edEl || (blkU != null ? board.querySelector('.pt[data-u="' + blkU + '"],.pt[data-vu="' + blkU + '"]') : null); return pt && pt.closest ? pt.closest(".blk") : null; } catch(e){ return null; } }
 function covered(i){ if (!S.hide || editing || dbMode || allShown || i < qaIdx || i <= shownTo || opened.has(i)) return false; const eb = editBlk(); if (eb && eb.querySelector('.pt[data-u="' + i + '"]')) return false; return true; }
+/* ---------- g202612161701 (4) 穴埋め表示（画面だけ。音声・読み上げは変えない）。隠す=要件事実ブロック(黄色 .y)の中の赤マーカー(.m1)の語だけ。赤マーカーが無い部分(具体的事実の摘示など)は黄色の文ぜんぶ。段階名・番号(①②)・理由づけ(.c)・条文(.q)・（適示：…）（要件事実：…）は見せる。
+   穴を押す=その部分だけ見える／ブロック左上の『穴』=そのブロックの穴を全部開く(もう一度で隠れる)／『答えを全部見る』／上のボタン『穴埋め』で入・切(カードを替えると既定に戻る)／設定『要件事実は穴埋めが既定』。穴を1つずつ全部開くと進捗を○に(未習・×・△のときだけ) ---------- */
+let clzOv = null, clzOpen = new Set(), clzN = 0, clzAuto = false;
+function clzCap(){ const c = card(); return !!(c && c.kind === "yk" && board.querySelector(".hl")); }
+function clzIs(){ const c = card(); if (!c || c.kind !== "yk" || editing || dbMode) return false; return clzOv != null ? clzOv : !!(S.clozeYk && c.deck === "要件事実"); }
+function clzMark(){
+  clzN = 0; const c = card(); if (!c || c.kind !== "yk") return;
+  board.querySelectorAll(".blk").forEach(b => { let any = false;
+    b.querySelectorAll(".pt").forEach(pt => { if (pt.classList.contains("q") || pt.classList.contains("c")) return;
+      const ys = [...pt.querySelectorAll(".y")]; if (!ys.length) return;
+      const ms = [...pt.querySelectorAll(".y .m1")], tg = ms.length ? ms : ys.filter(y => !y.closest(".m1"));
+      if (!tg.length) return; const hg = "h" + (clzN++); any = true;
+      tg.forEach(t => { t.classList.add("hl"); t.dataset.hg = hg;
+        const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); const tn = w.nextNode();
+        if (tn){ const m = /^[\s→]*[①-⑳⑴-⒇]+/.exec(tn.data); if (m){ const rest = tn.splitText(m[0].length); const hn = el("span", "hn"); hn.textContent = tn.data; tn.replaceWith(hn); } } }); });
+    if (any){ const bt = el("button", "clzb", "穴"); bt.type = "button"; bt.title = "このブロックの穴を全部開く／隠す"; bt.setAttribute("aria-label", "このブロックの穴を全部開く／隠す"); b.append(bt); } });
+}
+function clzPaint(){
+  const cap = clzCap(), on = cap && clzIs(); board.classList.toggle("clz", !!on);
+  const eb = on ? editBlk() : null;
+  board.querySelectorAll(".hl").forEach(e => e.classList.toggle("hcv", !!on && !allShown && !clzOpen.has(e.dataset.hg) && !(eb && eb.contains(e))));
+  const bt = $("clzBtn"); bt.hidden = !cap; bt.setAttribute("aria-pressed", on ? "true" : "false"); bt.classList.toggle("go", !!on);
+  if (on){ $("showAll").hidden = false; $("showAll").textContent = allShown ? "隠し直す" : "答えを全部見る"; }
+}
+function clzDoneCheck(){ if (clzAuto || allShown || !clzN) return; if (clzOpen.size < clzN) return; clzAuto = true; const c = card(); const v = progOf(c);
+  if (v === "n" || v === "x" || v === "d"){ pgSet(c, "o"); try { renderPg(); } catch(e){} toast("全部の穴に答えました。進捗を○にしました", "ok", 2600); } }
 function update(){
   if (cur > shownTo) shownTo = cur;
   board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u);
@@ -2269,6 +2305,7 @@ function update(){
   $("play").textContent = thinking ? "▶ 続き" : playing ? "⏸ 停止" : "▶ 再生"; $("ctl").classList.toggle("think", !!thinking);
   $("play").setAttribute("aria-label", playing ? "停止" : "再生");
   if (!thinking && cur >= 0 && cur < utts.length) $("now").textContent = (cur + 1) + "/" + utts.length + "　" + utts[cur].text;
+  try { clzPaint(); } catch(e){}
 }
 function show(i){ if (document.hidden) return; if (editSelecting() || !playing) return;   /* g202612152308 P3◎2: 自動で中央に出すのは『編集していない・再生中』のときだけ */ if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
 function fmt(s){ s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
@@ -2640,7 +2677,7 @@ async function load(autoplay, keep, pre){
   const my = ++tok; const c = card(), y0 = window.scrollY; if (!keep) secEd = -1;
   S.last = c.id; save(); $("selRd").value = reader(c); hist(c.id);
   if (window.speechSynthesis) speechSynthesis.cancel();
-  endThink(false); shownTo = -1; opened = new Set(); if (!keep) allShown = false;      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
+  endThink(false); shownTo = -1; opened = new Set(); clzOpen = new Set(); if (!keep){ allShown = false; clzOv = null; clzAuto = false; }      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
   if (!pre) au.pause(); thinkDone = false; if (!keep){ treeSel = 0; gradedNow = false; csNow = false; pendNext = null; $("gr").classList.remove("need", "show"); $("csGr").classList.remove("need"); } try { csGrDraw(); } catch(e){} cur = -1; render(); window.scrollTo(0, keep ? y0 : 0);
   $("tm").textContent = "0:00 / " + fmt(c.dur);
   $("now").textContent = c.title;
@@ -3096,7 +3133,12 @@ board.addEventListener("contextmenu", e => { if (e.target.closest && e.target.cl
 $("play").onclick = () => thinking ? endThink(true) : playing ? stop() : start();
 $("selHide").onchange = e => { S.hide = e.target.value; allShown = false; save(); update(); };
 $("selThink").onchange = e => { S.think = +e.target.value; save(); };
-$("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
+$("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); clzOpen = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
+$("clzBtn").onclick = () => { clzOv = !clzIs(); clzOpen = new Set(); allShown = false; clzAuto = false; update(); };
+$("clzYk").checked = !!S.clozeYk; $("clzYk").onchange = e => { S.clozeYk = e.target.checked; save(); update(); };
+board.addEventListener("click", e => { if (!board.classList.contains("clz")) return; const bt = e.target.closest && e.target.closest(".clzb"), h = e.target.closest && e.target.closest(".hl");
+  if (bt){ e.stopPropagation(); e.preventDefault(); const b = bt.closest(".blk"), gs = [...new Set([...b.querySelectorAll(".hl")].map(x => x.dataset.hg))], allOpen = gs.every(g => clzOpen.has(g)); gs.forEach(g => { if (allOpen) clzOpen.delete(g); else clzOpen.add(g); }); update(); if (!allOpen) clzDoneCheck(); return; }
+  if (h && h.classList.contains("hcv")){ e.stopPropagation(); e.preventDefault(); clzOpen.add(h.dataset.hg); update(); clzDoneCheck(); } }, true);
 /* ---- 対応関係の光らせ方：対応づけたブロックは b.pr（同じ印）を持つ。どれか1つをタップすると、同じ印のブロックが一緒に光る。印は図の直し(S.cv)に入るので同期される ---- */
 function pairLit(gid){ board.querySelectorAll(".blk.pairlit").forEach(x => x.classList.remove("pairlit")); if (!gid) return 0; const m = [...board.querySelectorAll(".blk[data-pr]")].filter(x => x.dataset.pr === gid); if (m.length < 2) return 0; m.forEach(x => x.classList.add("pairlit")); return m.length; }
 board.addEventListener("click", e => { if (blkLevel === "pair") return; const b = e.target.closest && e.target.closest(".blk"); pairLit(b && b.dataset.pr ? b.dataset.pr : ""); }, true);
@@ -3629,7 +3671,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612161148";
+const VER = "版 202612161835";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ b.hidden = true; return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); b.hidden = false; clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { b.hidden = true; }, ms || 5000); }
@@ -4811,13 +4853,15 @@ const KP_BASE = ["H27", "H28", "H29", "H30", "R1", "R2", "R3", "R4", "R5", "R6"]
 function kpItems(sc){ return (KP_YEARS[sc] || KP_BASE).concat(sc === "lab" ? KP_MIZU : []); }
 function kpCode(x){ x = String(x || "").normalize("NFKC").trim(); const a = KP_SUBJ.find(([c, n]) => c === x.toLowerCase() || n === x); return a ? a[0] : ""; }
 function kpYr(x){ x = String(x || "").normalize("NFKC").trim().toUpperCase().replace(/^令和/, "R").replace(/^平成/, "H").replace(/年度?$/, ""); return /^(水町\d)$/.test(x) ? x : (/^[RH]\d{1,2}$/.test(x) ? x : ""); }
+/* g202612161701 (1) 『関連論証編集済み』の数え方: 'one'(初期値)=設問(要素)ごとに『関連論証1』(最も関連の強い1枚)だけを数える／'all'=関連論証1〜3すべて。『過去問の進み』の下のボタンで切り替える(端末ごと) */
+function kpMode(){ return S.kpMode === "all" ? "all" : "one"; }
 function kpK(sc, y){ const key = sc + "|" + y, o = S.kpm && S.kpm[key]; if (o && o.k != null) return o.k ? 1 : 0; return S.kprog && S.kprog[key] ? 1 : 0; }
 function kpM(sc, y){ const key = sc + "|" + y;
   if (/^水町/.test(y)){ const o = S.kpm && S.kpm[key]; return o && o.m ? 1 : 0; }
   if (!KMAP) try { kBuild(); } catch(e){ return 0; }
   const ids = new Set(); let any = false;
   Object.keys(S.kian || {}).forEach(src => { const m = String(src).normalize("NFKC").match(/^([RH]\d{1,2})_prebar_([a-z]{3})/i); if (!m || m[1].toUpperCase() !== y || m[2].toLowerCase() !== sc) return;
-    (S.kian[src].rows || []).forEach(r => (r.ro || []).forEach(nm => { const c = kFind(nm, src); if (c){ ids.add(c.id); any = true; } })); });
+    (S.kian[src].rows || []).forEach(r => (kpMode() === "all" ? (r.ro || []) : (r.ro || []).slice(0, 1)).forEach(nm => { const c = kFind(nm, src); if (c){ ids.add(c.id); any = true; } })); });
   if (!any) return 0; let ok = 1; ids.forEach(id => { const c = CARDS.find(x => x.id === id); if (!c || csOf(c) !== "d") ok = 0; }); return ok; }
 function kpTry(text){ const rows = csvParse(text); if (rows.length < 2) return null; const h = rows[0].map(x => String(x).normalize("NFKC").trim());
   const ci = { s: h.findIndex(x => /^科目/.test(x)), y: h.findIndex(x => /^年度/.test(x)), k: h.findIndex(x => /起案済/.test(x)) };
@@ -4834,7 +4878,8 @@ function renderProg(){
         S.kpm[key] = o; save(); renderProg(); }; cs.append(b); });
     const r = el("div", "kpr"), t = el("b"); t.textContent = nm; const a = el("span", "kn"); a.textContent = "起案 " + k + "/" + its.length; const c = el("span", "kn"); c.textContent = "論証 " + m + "/" + its.length; r.append(t, a, c); box.append(r, cs); K += k; M += m; N += its.length; });
   const r = el("div", "kpr"), t = el("b"); t.textContent = "全体"; const a = el("span", "kn"); a.textContent = "起案 " + K + "/" + N; const c = el("span", "kn"); c.textContent = "論証 " + M + "/" + N; r.append(t, a, c); box.prepend(r);
-  const act = el("div", "act"), b = el("button", "grad"); b.type = "button"; b.textContent = "CSVに書き出す"; b.onclick = kpOut; act.append(b); box.append(act);
+  const act = el("div", "act"), b = el("button", "grad"); b.type = "button"; b.textContent = "CSVに書き出す"; b.onclick = kpOut; act.append(b);
+  const bm = el("button", "grad"); bm.type = "button"; bm.textContent = "論証の数え方：" + (kpMode() === "all" ? "関連論証すべて" : "最も関連の強い1枚"); bm.onclick = () => { S.kpMode = kpMode() === "all" ? "one" : "all"; save(); renderProg(); }; act.append(bm); box.append(act);
 }
 async function kpOut(){ const q = v => /[",\r\n]/.test(String(v)) ? csvQ(v) : String(v), rows = [["科目", "年度", "起案済", "関連論証編集済"]];
   KP_SUBJ.forEach(([sc, nm]) => kpItems(sc).forEach(y => rows.push([nm, y, kpK(sc, y), kpM(sc, y)])));
