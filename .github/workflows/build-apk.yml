@@ -10,18 +10,43 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: コードを取ってくる
+        id: checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Node を用意する
+        id: node
+        uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - uses: actions/setup-java@v4
+      - name: Java を用意する
+        id: java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - uses: android-actions/setup-android@v3
+      # 12/18: 初期値の packages は『tools platform-tools』だが、今の Android SDK には『tools』が無く、
+      # 『Failed to find package 'tools'』で止まっていた。platform-tools だけを入れる(Android の部品の残りは Gradle が自分で取る)。
+      - name: Android の部品を用意する
+        id: sdk
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Android の部品の状態を見る(診断用)
+        id: sdkcheck
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          {
+            echo "ANDROID_HOME=${ANDROID_HOME:-未設定}"
+            echo "--- sdkmanager --list_installed ---"
+            if command -v sdkmanager >/dev/null 2>&1; then sdkmanager --list_installed 2>&1 | head -40; else echo "sdkmanager が見つかりません"; fi
+          } > "$RUNNER_TEMP/sdk_state.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/sdk_state.txt"
 
       - name: 版を読む
         id: ver
@@ -118,6 +143,10 @@ jobs:
         if: always()
         shell: bash
         env:
+          O_CHECKOUT: ${{ steps.checkout.outcome }}
+          O_NODE: ${{ steps.node.outcome }}
+          O_JAVA: ${{ steps.java.outcome }}
+          O_SDK: ${{ steps.sdk.outcome }}
           O_VER: ${{ steps.ver.outcome }}
           O_KEY: ${{ steps.key.outcome }}
           O_SYNC: ${{ steps.sync.outcome }}
@@ -138,6 +167,10 @@ jobs:
             echo ""
             echo "| 段階 | 結果 |"
             echo "|---|---|"
+            echo "| コードを取ってくる | $(mark "$O_CHECKOUT") |"
+            echo "| Node を用意する | $(mark "$O_NODE") |"
+            echo "| Java を用意する | $(mark "$O_JAVA") |"
+            echo "| Android の部品を用意する | $(mark "$O_SDK") |"
             echo "| 版を読む | $(mark "$O_VER") |"
             echo "| 署名の鍵を用意する | $(mark "$O_KEY") |"
             echo "| ページをアプリに入れる | $(mark "$O_SYNC") |"
@@ -146,6 +179,21 @@ jobs:
             echo "| 署名を確かめる | $(mark "$O_VERIFY") |"
             echo "| Releases に付ける | $(mark "$O_REL") |"
             echo ""
+            FIRST=""
+            for pair in "コードを取ってくる:$O_CHECKOUT" "Node を用意する:$O_NODE" "Java を用意する:$O_JAVA" "Android の部品を用意する:$O_SDK" "版を読む:$O_VER" "署名の鍵を用意する:$O_KEY" "ページをアプリに入れる:$O_SYNC" "APKを作る:$O_BUILD" "APKに名前をつける:$O_NAME" "署名を確かめる:$O_VERIFY" "Releases に付ける:$O_REL"; do
+              if [ "${pair##*:}" = "failure" ] && [ -z "$FIRST" ]; then FIRST="${pair%:*}"; fi
+            done
+            if [ -n "$FIRST" ]; then
+              echo "**止まった段階: ${FIRST}**(この段階の詳しいログは、実行の画面で同じ名前の段階を開くと読めます)"
+              echo ""
+            fi
+            if [ -n "$FIRST" ] && [ "$O_BUILD" != "failure" ] && [ -f "$RUNNER_TEMP/sdk_state.txt" ]; then
+              echo "### Android の部品の状態(診断用)"
+              echo '```'
+              head -n 25 "$RUNNER_TEMP/sdk_state.txt" | cut -c1-200
+              echo '```'
+              echo ""
+            fi
             case "$SIGNED" in
               yes) echo "**署名: 固定の鍵**。Google ログインの登録に使う指紋(SHA-1): \`$SHA1\`  "; echo "パッケージ名: \`com.gitwallaby.logicchart\`";;
               broken) echo "**署名: 鍵を読めませんでした**(GitHub の Secrets の貼り間違いの可能性。鍵を作り直して登録し直してください)";;
