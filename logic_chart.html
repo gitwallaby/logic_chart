@@ -686,45 +686,34 @@ body{padding-bottom:215px}
   </div>
 </main>
 
-<div class="ovl" id="hdDlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdT">
-  <div class="ovlbox"><div class="ovlhd"><b id="hdT"></b><span><button class="grad" id="hdCopy" hidden>パスをコピー</button> <button class="grad" id="hdClose">閉じる</button></span></div><div id="hdBody" style="white-space:pre-wrap;line-height:1.8;font-size:15px"></div></div>
-</div>
-<div class="ovl" id="impDlg" hidden role="dialog" aria-modal="true" aria-labelledby="impDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="impDlgT">📥 インポート</b><button class="grad" id="impClose">閉じる</button></div><div id="impBody"></div></div>
-</div>
-<div class="ovl" id="ordDlg" hidden role="dialog" aria-modal="true" aria-labelledby="ordDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="ordDlgT">↕ 表示順（並べ替え）</b><button class="grad" id="ordClose">閉じる</button></div><div id="ordBody"></div><details class="panel" id="plDet" hidden><summary>再生順（プレイリスト）を直す</summary></details></div>
-</div>
-<div class="ovl" id="plDlg" hidden role="dialog" aria-modal="true" aria-labelledby="plDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="plDlgT">🎵 プレイリスト</b><button class="grad" id="plClose">閉じる</button></div><div id="plView"></div></div>
-</div>
-<div class="ovl" id="fltDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fltDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="fltDlgT">🎚 絞り込み</b><button class="grad" id="fltClose">閉じる</button></div><div id="fltBody"></div></div>
-</div>
-<div class="ovl" id="tagDlg" hidden role="dialog" aria-modal="true" aria-labelledby="tagDlgT">
-  <div class="ovlbox"><div class="ovlhd"><b id="tagDlgT">🏷 タグを選択</b><button class="grad" id="tagClose">閉じる</button></div><div id="tagPane">
+<script>
+/* ---------- g202612171614 (3) 小窓(ダイアログ)の共通の枠: 外側(.ovl)・中の箱(.ovlbox)・見出し(.ovlhd＝題名＋閉じるボタン)を mkOvl の1か所で作る。見た目・中身は変えない。開閉・外側を押す・Esc は下の ovlReg(主スクリプト内)で共通 ---------- */
+(function(){
+  const mk = (id, tid, title, body, right) => '<div class="ovl" id="' + id + '" hidden role="dialog" aria-modal="true" aria-labelledby="' + tid + '">\n  <div class="ovlbox"><div class="ovlhd"><b id="' + tid + '">' + title + '</b>' + right + '</div>' + body + '</div>\n</div>\n';
+  const cl = cid => '<button class="grad" id="' + cid + '">閉じる</button>';
+  const plain = (id, tid, title, cid, body) => mk(id, tid, title, body, cl(cid));
+  const tagBody = `<div id="tagPane">
         <div class="cbctl"><button class="grad" id="tqFind" type="button" aria-pressed="false">タグを検索</button><button class="grad" id="tkBack" type="button" hidden>← 戻る</button></div>
         <div class="qrow" id="tqRow" hidden><input type="search" id="tqIn" autocomplete="off" placeholder="タグの名前" aria-label="タグの一覧を絞り込む"></div>
         <div class="tkinds" id="tkinds"></div>
         <div class="small">タグを2つ以上選んだとき: <select class="mini" id="tagMode" aria-label="タグの絞り込み方"><option value="auto">種類ごと（同じ種類はどれか・違う種類は全部）</option><option value="any">どれか1つでもあるカード</option><option value="all">選んだ全部があるカード</option></select> <span id="tagModeNote"></span></div>
         <div class="taglist" id="tagList"></div>
-  </div></div>
-</div>
-<div class="ovl" id="bulkDlg" hidden role="dialog" aria-modal="true" aria-labelledby="bulkT">
-  <div class="ovlbox"><div class="ovlhd"><b id="bulkT">まとめて変える</b><button class="grad" id="bulkClose">閉じる</button></div><div id="bulkBody"></div></div>
-</div>
-<div class="ovl" id="jbDlg" hidden role="dialog" aria-modal="true" aria-labelledby="jbT">
-  <div class="ovlbox"><div class="ovlhd"><b id="jbT">📜 条文</b><button class="grad" id="jbClose">閉じる</button></div><div id="jbBody"></div></div>
-</div>
-<div class="ovl" id="parDlg" hidden role="dialog" aria-modal="true" aria-labelledby="parT">
-  <div class="ovlbox"><div class="ovlhd"><b id="parT">親カード</b><button class="grad" id="parClose">閉じる</button></div><div id="parBody"><input type="search" id="parQ" autocomplete="off" placeholder="題名で探す" aria-label="親カードを題名で探す"><div class="parlist" id="parList"></div></div></div>
-</div>
-<div class="ovl" id="fixDlg" hidden role="dialog" aria-modal="true" aria-labelledby="fixT">
-  <div class="ovlbox"><div class="ovlhd"><b id="fixT">修正内容</b></div><div><textarea id="fixTa" aria-label="修正内容"></textarea><div class="act"><button class="go" id="fixOk" type="button">保存</button><button class="grad" id="fixSkip" type="button">スキップ</button></div></div></div>
-</div>
-<div class="ovl" id="trashDlg" hidden role="dialog" aria-modal="true" aria-labelledby="trashT">
-  <div class="ovlbox"><div class="ovlhd"><b id="trashT">🗑 ゴミ箱（削除したカード）</b><button class="grad" id="trashClose">閉じる</button></div><div id="trashBody"></div></div>
-</div>
+  </div>`;
+  const html =
+    mk("hdDlg", "hdT", "", '<div id="hdBody" style="white-space:pre-wrap;line-height:1.8;font-size:15px"></div>', '<span><button class="grad" id="hdCopy" hidden>パスをコピー</button> ' + cl("hdClose") + '</span>') +
+    plain("impDlg", "impDlgT", "📥 インポート", "impClose", '<div id="impBody"></div>') +
+    plain("ordDlg", "ordDlgT", "↕ 表示順（並べ替え）", "ordClose", '<div id="ordBody"></div><details class="panel" id="plDet" hidden><summary>再生順（プレイリスト）を直す</summary></details>') +
+    plain("plDlg", "plDlgT", "🎵 プレイリスト", "plClose", '<div id="plView"></div>') +
+    plain("fltDlg", "fltDlgT", "🎚 絞り込み", "fltClose", '<div id="fltBody"></div>') +
+    plain("tagDlg", "tagDlgT", "🏷 タグを選択", "tagClose", tagBody) +
+    plain("bulkDlg", "bulkT", "まとめて変える", "bulkClose", '<div id="bulkBody"></div>') +
+    plain("jbDlg", "jbT", "📜 条文", "jbClose", '<div id="jbBody"></div>') +
+    plain("parDlg", "parT", "親カード", "parClose", '<div id="parBody"><input type="search" id="parQ" autocomplete="off" placeholder="題名で探す" aria-label="親カードを題名で探す"><div class="parlist" id="parList"></div></div>') +
+    mk("fixDlg", "fixT", "修正内容", '<div><textarea id="fixTa" aria-label="修正内容"></textarea><div class="act"><button class="go" id="fixOk" type="button">保存</button><button class="grad" id="fixSkip" type="button">スキップ</button></div></div>', "") +
+    plain("trashDlg", "trashT", "🗑 ゴミ箱（削除したカード）", "trashClose", '<div id="trashBody"></div>');
+  document.currentScript.insertAdjacentHTML("beforebegin", html);
+})();
+</script>
 <div class="ctl" id="ctl" hidden>
   <div class="ctl-in">
     <div class="cardnav"><button id="prevCard" type="button">前のカードへ</button><button id="nextCard" type="button">次のカードへ</button></div>
@@ -767,6 +756,10 @@ body{padding-bottom:215px}
 
 <script>
 const $ = id => document.getElementById(id);
+/* g202612171614 (3) 小窓(ダイアログ)の共通の開閉: ovlReg(小窓のid, 閉じる処理, 閉じるボタンid, Escで閉じるか=既定する)。外側を押す・閉じるボタン・Esc を1か所で受ける。小窓の外枠の作りは、上の mkOvl のスクリプト */
+const OVL = {};
+function ovlReg(id, close, btn, esc){ OVL[id] = { close, esc: esc !== false }; const d = $(id); d.addEventListener("click", e => { if (e.target === d) close(); }); if (btn) $(btn).onclick = close; }
+document.addEventListener("keydown", e => { if (e.key !== "Escape") return; Object.keys(OVL).forEach(id => { const o = OVL[id]; if (o.esc && !$(id).hidden) o.close(); }); });
 const board = $("board"); let au = $("au");
 let au2 = document.createElement("audio"); au2.preload = "auto"; au2.id = "au2"; document.body.append(au2);
 const A1 = au, A2 = au2;
@@ -868,8 +861,7 @@ function parList(){ const c = card(), q = normQ($("parQ").value).replace(/[\s\u3
   const arr = CARDS.filter(x => x.id !== c.id && !parBad(c.id, x.id) && (!q || normQ(x.title).replace(/[\s\u3000]+/g, "").includes(q))).slice(0, 60);
   arr.forEach(x => { const b = mkBtn("grad", x.title + "（" + deckOf(x) + "）", () => { hide($("parDlg"), true); parSet(c.id, x.id); toast("親カードを決めました", "ok", 2000); }); box.append(b); });
   if (!arr.length){ const p = el("div", "small", "見つかりません"); box.append(p); } }
-$("parQ").oninput = () => parList(); $("parClose").onclick = () => { hide($("parDlg"), true); };
-$("parDlg").addEventListener("click", e => { if (e.target === $("parDlg")) hide($("parDlg"), true); });
+$("parQ").oninput = () => parList(); ovlReg("parDlg", () => hide($("parDlg"), true), "parClose");
 /* g202612091246 ⑭: 『修正必須』を押したら、修正内容を入れる窓。入れた文は補足の項目『修正内容』に足す（同期あり）。『スキップ』は入れずに閉じる（状態は修正必須のまま） */
 let fixCard = null, fixAfter = null;
 function fixAsk(c, after){ fixCard = c; fixAfter = after || null; $("fixTa").value = ""; hide($("fixDlg"), false); try { $("fixTa").focus(); } catch(e){} }
@@ -3691,7 +3683,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612171635";
+const VER = "版 202612171640";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4563,10 +4555,9 @@ function renderKian(){
   hide(bot, false);
 }
 $("kIn").onclick = () => $("kFile").click();
-$("jbClose").onclick = () => { hide($("jbDlg"), true); };
+ovlReg("jbDlg", () => hide($("jbDlg"), true), "jbClose");
 $("hxIn").onclick = () => $("hxFile").click();
-$("hdClose").onclick = hdClose; $("hdDlg").addEventListener("click", e => { if (e.target === $("hdDlg")) hdClose(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("hdDlg").hidden) hdClose(); });
+ovlReg("hdDlg", hdClose, "hdClose");
 $("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.target.value = ""; if (!f) return; const out = $("hxMsg");
   try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
     const n = hxImport(text, f.name), kd = hxImport.kind || "一覧"; out.textContent = "✔ 判例の" + kd + " " + n + " 件を取り込みました。"; toast("判例の" + kd + "を取り込みました", "ok"); renderKian(); }
@@ -4919,21 +4910,17 @@ document.querySelectorAll("#cbViewSw button[data-v]").forEach(b => b.onclick = (
 /* インポートの小窓：これまでの「📥 インポート」の中身を、そのまま小窓に移す（トグルでなく、重ねて出す） */
 (function(){ const t = $("impTop"), body = $("impBody"); [...t.children].forEach(ch => { if (ch.tagName !== "SUMMARY") body.append(ch); }); hide(t, true); })();
 const impShow = on => { hide($("impDlg"), !on); if (on) $("impClose").focus(); };
-$("impOpen").onclick = () => impShow(true); $("impClose").onclick = () => impShow(false);
-$("impDlg").addEventListener("click", e => { if (e.target === $("impDlg")) impShow(false); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("impDlg").hidden) impShow(false); });
+$("impOpen").onclick = () => impShow(true); ovlReg("impDlg", () => impShow(false), "impClose");
 /* 表示順・絞り込み・タグ・まとめて変える の窓 */
 const DLGS = { ord: "ordDlg", pl: "plDlg", flt: "fltDlg", tag: "tagDlg", bulk: "bulkDlg", trash: "trashDlg" };
 function dlgShow(k, on){ const d = $(DLGS[k]); hide(d, !on); if (k === "tag"){ tagOpen = on; renderTagFilter(); if (on && tqFindOn) $("tqIn").focus(); } if (k === "pl" && on) renderPl(); if (k === "pl" && !on){ plMadeNow.clear(); renderTagFilter(); } if (k === "trash" && on) renderTrash(); if (!on && k !== "ord") renderCb(); }
-Object.keys(DLGS).forEach(k => { $(DLGS[k]).addEventListener("click", e => { if (e.target === $(DLGS[k])) dlgShow(k, false); }); });
-$("ordOpen").onclick = () => dlgShow("ord", true); $("plOpen").onclick = () => dlgShow("pl", true); $("plClose").onclick = () => dlgShow("pl", false); $("ordClose").onclick = () => dlgShow("ord", false);
-$("fltOpen").onclick = () => dlgShow("flt", true); $("fltClose").onclick = () => dlgShow("flt", false);
+Object.keys(DLGS).forEach(k => ovlReg(DLGS[k], () => dlgShow(k, false), k + "Close"));
+$("ordOpen").onclick = () => dlgShow("ord", true); $("plOpen").onclick = () => dlgShow("pl", true);
+$("fltOpen").onclick = () => dlgShow("flt", true);
 $("tagPick").onclick = () => { tkCur = null; dlgShow("tag", true); };
 $("tkBack").onclick = () => { tkCur = null; renderTagFilter(); };
-$("tqFind").onclick = () => { tqFindOn = !tqFindOn; setOn($("tqFind"), tqFindOn); hide($("tqRow"), !tqFindOn); if (!tqFindOn) $("tqIn").value = ""; renderTagFilter(); if (tqFindOn) $("tqIn").focus(); }; $("tagClose").onclick = () => dlgShow("tag", false);
-$("bulkClose").onclick = () => dlgShow("bulk", false);
-$("trashOpen").onclick = () => dlgShow("trash", true); $("trashClose").onclick = () => dlgShow("trash", false);
-document.addEventListener("keydown", e => { if (e.key === "Escape") Object.keys(DLGS).forEach(k => { if (!$(DLGS[k]).hidden) dlgShow(k, false); }); });
+$("tqFind").onclick = () => { tqFindOn = !tqFindOn; setOn($("tqFind"), tqFindOn); hide($("tqRow"), !tqFindOn); if (!tqFindOn) $("tqIn").value = ""; renderTagFilter(); if (tqFindOn) $("tqIn").focus(); }; 
+$("trashOpen").onclick = () => dlgShow("trash", true);
 $("ordBody").append($("ordPart"));
 (function(){ const t = $("fltTop"), body = $("fltBody"); [...t.children].forEach(ch => { if (ch.tagName !== "SUMMARY") body.append(ch); }); hide(t, true); })();
 </script>
