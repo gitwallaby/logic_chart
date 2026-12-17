@@ -2272,15 +2272,15 @@ function covered(i){ if (!S.hide || editing || dbMode || allShown || i < qaIdx |
    穴を押す=その部分だけ見える／ブロック左上の『穴』=そのブロックの穴を全部開く(もう一度で隠れる)／『答えを全部見る』／上のボタン『穴埋め』で入・切(カードを替えると既定に戻る)／設定『要件事実は穴埋めが既定』。穴を1つずつ全部開くと進捗を○に(未習・×・△のときだけ) ---------- */
 let clzOv = null, clzOpen = new Set(), clzN = 0, clzAuto = false;
 function clzCap(){ const c = card(); return !!(c && c.kind === "yk" && board.querySelector(".hl")); }
-function clzIs(){ const c = card(); if (!c || c.kind !== "yk" || editing || dbMode) return false; return clzOv != null ? clzOv : !!(S.clozeYk && c.deck === "要件事実"); }
+function clzIs(){ const c = card(); if (!c || c.kind !== "yk" || editing || dbMode) return false; return clzOv != null ? clzOv : !!((S.clozeYk && c.deck === "要件事実") || (c.tags || []).includes("具体穴埋め")); }
 function clzMark(){
   clzN = 0; const c = card(); if (!c || c.kind !== "yk") return;
   board.querySelectorAll(".blk").forEach(b => { let any = false;
     b.querySelectorAll(".pt").forEach(pt => { if (pt.classList.contains("q") || pt.classList.contains("c")) return;
       const ys = [...pt.querySelectorAll(".y")]; if (!ys.length) return;
       const ms = [...pt.querySelectorAll(".y .m1")], tg = ms.length ? ms : ys.filter(y => !y.closest(".m1"));
-      if (!tg.length) return; const hg = "h" + (clzN++); any = true;
-      tg.forEach(t => { t.classList.add("hl"); t.dataset.hg = hg;
+      if (!tg.length) return; let hg = "h" + (clzN++); any = true; const each = (c.tags || []).includes("具体穴埋め");   /* 具体穴埋め: 同じ文の中の穴も1つずつ開く */
+      tg.forEach((t, ti) => { if (each && ti){ hg = "h" + (clzN++); } t.classList.add("hl"); t.dataset.hg = hg;
         const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); const tn = w.nextNode();
         if (tn){ const m = /^[\s→]*[①-⑳⑴-⒇]+/.exec(tn.data); if (m){ const rest = tn.splitText(m[0].length); const hn = el("span", "hn"); hn.textContent = tn.data; tn.replaceWith(hn); } } }); });
     if (any){ const bt = mkBtn("clzb", "穴"); bt.title = "このブロックの穴を全部開く／隠す"; bt.setAttribute("aria-label", "このブロックの穴を全部開く／隠す"); b.append(bt); } });
@@ -3207,7 +3207,9 @@ function muType(t){ let c = 0, y = 0; t.replace(/\{c\|([^{}]*)\}/g, (m, x) => { 
   const tot = muSay(t).length || 1, plain = muSay(t);
   return c / tot > .5 ? "reason" : y / tot > .5 ? "norm" : (/か[。？]?$/.test(plain) && !/(ではない|にすぎない)か/.test(plain)) ? "issue" : "plain"; }
 function draftCard(nc){
-  const secs = [{ label: "", rows: [{ b: [{ t: "fact", h: muHtml(nc.front), s: muSay(nc.front) }] }] }]; let cur = secs[0], buf = [];
+  const hole = (nc.tags || []).includes("具体穴埋め");   /* 具体穴埋めカード: 表面の穴は {y|{m1|…}}。読み上げでは穴の中身を言わず「穴」と読む(答えは裏面で読む) */
+  const frontSay = hole ? muSay(String(nc.front || "").replace(/\{y\|\{m1\|[^{}]*\}\}/g, "穴")) : muSay(nc.front);
+  const secs = [{ label: "", rows: [{ b: [{ t: "fact", h: muHtml(nc.front), s: frontSay }] }] }]; let cur = secs[0], buf = [];
   const flush = () => { const txt = buf.join("\n").trim(); buf = []; if (txt) cur.rows.push({ b: [{ t: muType(txt), h: muHtml(txt), s: muSay(txt) }] }); };
   String(nc.back || "").split(/\r?\n/).forEach(line => { const t = line.trim();
     if (/^↓+$/.test(t)) flush();
@@ -3689,7 +3691,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612171605";
+const VER = "版 202612171635";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
