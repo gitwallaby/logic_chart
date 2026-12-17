@@ -1,0 +1,252 @@
+package com.gitwallaby.logicchart;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.drawable.Icon;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.PowerManager;
+
+/**
+ * 画面を消しても読み上げを続けるための前景サービス(g202612172319 アプリ化 g②)。
+ * ・通知欄に「いま読んでいる文」と 前へ/一時停止(再生)/次へ を出す
+ * ・再生中だけ CPU を眠らせない(部分的なウェイクロック)
+ * ・他の音との重なり方(音声フォーカス): mix=何もしない / duck=小さくしてもらう(既定) / exclusive=他を止める
+ */
+public class PlaybackService extends Service {
+    static final String CH = "lc_playback";
+    static final int NID = 4101;
+    static final String A_START = "lc.START";
+    static final String A_STOP = "lc.STOP";
+    static final String A_PLAY = "lc.PLAY";
+    static final String A_PAUSE = "lc.PAUSE";
+    static final String A_NEXT = "lc.NEXT";
+    static final String A_PREV = "lc.PREV";
+
+    static volatile boolean running = false;
+    static volatile PlaybackService inst = null;
+    static volatile String focusMode = "duck";
+
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+
+    private String title = "ロジックチャート";
+    private String text = "";
+    private boolean playing = true;
+    private boolean entered = false;
+    private PowerManager.WakeLock wl;
+    private AudioManager am;
+    private AudioFocusRequest focusReq;
+    private String heldMode = null;
+
+    private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
+        @Override
+        public void onAudioFocusChange(int change) {
+            String s;
+            if (change == AudioManager.AUDIOFOCUS_GAIN) s = "gain";
+            else if (change == AudioManager.AUDIOFOCUS_LOSS) s = "loss";
+            else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) s = "transient";
+            else s = "duck";
+            LcPlaybackPlugin.emitFocus(s);
+        }
+    };
+
+    /** ページから呼ばれる。サービスが動いていなければ起動し、動いていれば内容だけ更新する */
+    static void post(final Context c, final String t, final String x, final boolean p) {
+        final PlaybackService s = inst;
+        if (s != null) {
+            MAIN.post(new Runnable() {
+                @Override
+                public void run() {
+                    s.apply(t, x, p);
+                }
+            });
+            return;
+        }
+        Intent i = new Intent(c, PlaybackService.class);
+        i.setAction(A_START);
+        i.putExtra("title", t);
+        i.putExtra("text", x);
+        i.putExtra("playing", p);
+        c.startForegroundService(i);
+    }
+
+    static void end(final Context c) {
+        final PlaybackService s = inst;
+        if (s != null) {
+            MAIN.post(new Runnable() {
+                @Override
+                public void run() {
+                    s.shutdown();
+                }
+            });
+        }
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        inst = this;
+        running = true;
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        NotificationChannel ch = new NotificationChannel(CH, "読み上げ", NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("カードの読み上げ中に、いま読んでいる文と操作ボタンを出します");
+        ch.setShowBadge(false);
+        nm.createNotificationChannel(ch);
+    }
+
+    @Override
+    public int onStartCommand(Intent in, int flags, int startId) {
+        String a = in == null ? null : in.getAction();
+        if (A_START.equals(a)) {
+            title = nz(in.getStringExtra("title"), "ロジックチャート");
+            text = nz(in.getStringExtra("text"), "");
+            playing = in.getBooleanExtra("playing", true);
+            enter();
+            sync();
+        } else if (A_STOP.equals(a)) {
+            shutdown();
+        } else if (A_PLAY.equals(a)) {
+            LcPlaybackPlugin.emit("play");
+        } else if (A_PAUSE.equals(a)) {
+            LcPlaybackPlugin.emit("pause");
+        } else if (A_NEXT.equals(a)) {
+            LcPlaybackPlugin.emit("next");
+        } else if (A_PREV.equals(a)) {
+            LcPlaybackPlugin.emit("prev");
+        } else if (!entered) {
+            stopSelf();
+        }
+        return START_NOT_STICKY;
+    }
+
+    private static String nz(String s, String d) {
+        return s == null || s.length() == 0 ? d : s;
+    }
+
+    private void apply(String t, String x, boolean p) {
+        title = nz(t, "ロジックチャート");
+        text = nz(x, "");
+        playing = p;
+        if (!entered) enter();
+        else ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, build());
+        sync();
+    }
+
+    private void enter() {
+        Notification n = build();
+        if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        else startForeground(NID, n);
+        entered = true;
+    }
+
+    /** 再生中だけウェイクロックと音声フォーカスを持つ。一時停止のあいだは手放す(通知は残る) */
+    private void sync() {
+        if (playing) {
+            if (wl == null) {
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "logicchart:play");
+                wl.setReferenceCounted(false);
+            }
+            if (!wl.isHeld()) wl.acquire(4L * 60L * 60L * 1000L);
+            String m = focusMode;
+            if (heldMode == null || !heldMode.equals(m)) requestFocus(m);
+        } else {
+            if (wl != null && wl.isHeld()) wl.release();
+            abandonFocus();
+        }
+    }
+
+    private void requestFocus(String m) {
+        abandonFocus();
+        heldMode = m;
+        if ("mix".equals(m)) return;
+        am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        int gain = "exclusive".equals(m) ? AudioManager.AUDIOFOCUS_GAIN : AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK;
+        AudioAttributes aa = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build();
+        focusReq = new AudioFocusRequest.Builder(gain)
+                .setAudioAttributes(aa)
+                .setOnAudioFocusChangeListener(focusListener)
+                .build();
+        am.requestAudioFocus(focusReq);
+    }
+
+    private void abandonFocus() {
+        if (am != null && focusReq != null) am.abandonAudioFocusRequest(focusReq);
+        focusReq = null;
+        heldMode = null;
+    }
+
+    private PendingIntent act(String a, int code) {
+        Intent i = new Intent(this, PlaybackService.class);
+        i.setAction(a);
+        return PendingIntent.getService(this, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    private Notification.Action action(int icon, String label, String a, int code) {
+        return new Notification.Action.Builder(Icon.createWithResource(this, icon), label, act(a, code)).build();
+    }
+
+    private Notification build() {
+        Intent open = new Intent(this, MainActivity.class);
+        open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+        PendingIntent content = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification.Builder b = new Notification.Builder(this, CH)
+                .setSmallIcon(R.drawable.ic_stat_lc)
+                .setContentTitle(title)
+                .setContentText(text)
+                .setContentIntent(content)
+                .setOngoing(playing)
+                .setOnlyAlertOnce(true)
+                .setShowWhen(false)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setCategory(Notification.CATEGORY_TRANSPORT);
+        b.addAction(action(android.R.drawable.ic_media_previous, "前へ", A_PREV, 1));
+        if (playing) b.addAction(action(android.R.drawable.ic_media_pause, "一時停止", A_PAUSE, 2));
+        else b.addAction(action(android.R.drawable.ic_media_play, "再生", A_PLAY, 2));
+        b.addAction(action(android.R.drawable.ic_media_next, "次へ", A_NEXT, 3));
+        b.setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2));
+        return b.build();
+    }
+
+    void shutdown() {
+        if (wl != null && wl.isHeld()) wl.release();
+        abandonFocus();
+        entered = false;
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        shutdown();
+        super.onTaskRemoved(rootIntent);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (wl != null && wl.isHeld()) wl.release();
+        abandonFocus();
+        running = false;
+        inst = null;
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}

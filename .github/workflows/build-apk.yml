@@ -23,32 +23,141 @@ jobs:
 
       - uses: android-actions/setup-android@v3
 
-      - name: ページの版を読む
+      - name: 版を読む
         id: ver
+        shell: bash
         run: |
-          V=$(grep -o 'const VER = "版 [0-9]*"' logic_chart.html | grep -o '[0-9]*')
-          echo "ver=$V" >> "$GITHUB_OUTPUT"
+          PAGE=$(grep -o 'const VER = "版 [0-9]*"' logic_chart.html | grep -o '[0-9]*')
+          APP=$(tr -d '[:space:]' < app/APP_VERSION)
+          echo "page=$PAGE" >> "$GITHUB_OUTPUT"
+          echo "app=$APP" >> "$GITHUB_OUTPUT"
+
+      - name: 署名の鍵を用意する
+        id: key
+        shell: bash
+        env:
+          LC_KEYSTORE_B64: ${{ secrets.LC_KEYSTORE_B64 }}
+          LC_KEYSTORE_PASSWORD: ${{ secrets.LC_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$LC_KEYSTORE_B64" ] || [ -z "$LC_KEYSTORE_PASSWORD" ]; then
+            echo "signed=no" >> "$GITHUB_OUTPUT"
+            echo "鍵が未登録です。仮の鍵(デバッグ)で作ります。"
+            exit 0
+          fi
+          KS="$RUNNER_TEMP/lc_signing.p12"
+          printf '%s' "$LC_KEYSTORE_B64" | base64 -d > "$KS"
+          chmod 600 "$KS"
+          if ! keytool -list -keystore "$KS" -storetype PKCS12 -storepass:env LC_KEYSTORE_PASSWORD -alias logicchart > "$RUNNER_TEMP/ks_list.txt" 2>&1; then
+            echo "signed=broken" >> "$GITHUB_OUTPUT"
+            echo "登録された鍵を読めませんでした(鍵の中身かパスワードの貼り間違い)。"
+            sed 's/^/  /' "$RUNNER_TEMP/ks_list.txt" | head -5
+            exit 1
+          fi
+          SHA1=$(keytool -list -v -keystore "$KS" -storetype PKCS12 -storepass:env LC_KEYSTORE_PASSWORD -alias logicchart | grep 'SHA1:' | head -1 | sed 's/.*SHA1: *//')
+          SHA256=$(keytool -list -v -keystore "$KS" -storetype PKCS12 -storepass:env LC_KEYSTORE_PASSWORD -alias logicchart | grep 'SHA256:' | head -1 | sed 's/.*SHA256: *//')
+          echo "LC_KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+          echo "signed=yes" >> "$GITHUB_OUTPUT"
+          echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
 
       - name: 最新のページをアプリに入れる
+        id: sync
+        shell: bash
         working-directory: app
         run: |
           npm ci
           cp ../logic_chart.html www/index.html
           npx cap sync android
 
-      - name: APKを作る(仮の鍵=デバッグ)
+      - name: APKを作る
+        id: build
+        shell: bash
         working-directory: app/android
-        run: ./gradlew assembleDebug --no-daemon
+        env:
+          LC_KEYSTORE_PASSWORD: ${{ secrets.LC_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace \
+            -PlcVersionCode=${{ github.run_number }} \
+            -PlcVersionName=${{ steps.ver.outputs.app }} 2>&1 | tee "$GITHUB_WORKSPACE/build.log"
 
       - name: APKに名前をつける
+        id: name
+        shell: bash
         run: |
-          cp app/android/app/build/outputs/apk/debug/app-debug.apk "logic_chart_app_${{ steps.ver.outputs.ver }}.apk"
+          SRC=$(ls app/android/app/build/outputs/apk/release/*.apk | head -1)
+          NAME="logic_chart_app_${{ steps.ver.outputs.app }}_page${{ steps.ver.outputs.page }}.apk"
+          cp "$SRC" "$NAME"
+          echo "apk=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: 署名を確かめる
+        id: verify
+        shell: bash
+        run: |
+          AS=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -z "$AS" ]; then echo "apksigner が見つかりません(確認だけ飛ばします)"; exit 0; fi
+          "$AS" verify --print-certs "${{ steps.name.outputs.apk }}" | tee apksigner.txt
 
       - name: Releases に付ける
+        id: release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="apk-${{ steps.ver.outputs.ver }}-${{ github.run_number }}"
-          gh release create "$TAG" "logic_chart_app_${{ steps.ver.outputs.ver }}.apk" \
-            --title "ロジックチャート アプリ 版 ${{ steps.ver.outputs.ver }}(ビルド ${{ github.run_number }})" \
-            --notes "サイトの再生ページ 版 ${{ steps.ver.outputs.ver }} を同梱した APK(仮の鍵)。カード・音声・過去問は入っていません。"
+          TAG="apk-${{ steps.ver.outputs.app }}-${{ github.run_number }}"
+          if [ "${{ steps.key.outputs.signed }}" = "yes" ]; then
+            SIG="固定の鍵で署名(更新はそのまま上書きできます)。署名の指紋 SHA-1: ${{ steps.key.outputs.sha1 }}"
+          else
+            SIG="仮の鍵(デバッグ)で署名。更新のたびに古いアプリを消す必要があります(固定の鍵を登録すると解消します)。"
+          fi
+          gh release create "$TAG" "${{ steps.name.outputs.apk }}" \
+            --title "ロジックチャート アプリ 版 ${{ steps.ver.outputs.app }}(ページ ${{ steps.ver.outputs.page }}・ビルド ${{ github.run_number }})" \
+            --notes "サイトの再生ページ 版 ${{ steps.ver.outputs.page }} を同梱した APK。$SIG カード・音声・過去問は入っていません。"
+
+      - name: 結果の要約
+        if: always()
+        shell: bash
+        env:
+          O_VER: ${{ steps.ver.outcome }}
+          O_KEY: ${{ steps.key.outcome }}
+          O_SYNC: ${{ steps.sync.outcome }}
+          O_BUILD: ${{ steps.build.outcome }}
+          O_NAME: ${{ steps.name.outcome }}
+          O_VERIFY: ${{ steps.verify.outcome }}
+          O_REL: ${{ steps.release.outcome }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+          SHA1: ${{ steps.key.outputs.sha1 }}
+          SHA256: ${{ steps.key.outputs.sha256 }}
+          APK: ${{ steps.name.outputs.apk }}
+        run: |
+          mark() { case "$1" in success) echo "✅ 成功";; failure) echo "❌ 失敗";; skipped) echo "⏭ 飛ばした(前の段階で止まった)";; *) echo "$1";; esac; }
+          {
+            echo "## APKを作った結果"
+            echo ""
+            if [ "$O_REL" = "success" ]; then echo "### ✅ できました: \`$APK\`(Releases に付きました)"; else echo "### ❌ 途中で止まりました(下の ❌ の段階を、この画面の写真で司令塔に送ってください)"; fi
+            echo ""
+            echo "| 段階 | 結果 |"
+            echo "|---|---|"
+            echo "| 版を読む | $(mark "$O_VER") |"
+            echo "| 署名の鍵を用意する | $(mark "$O_KEY") |"
+            echo "| ページをアプリに入れる | $(mark "$O_SYNC") |"
+            echo "| APKを作る | $(mark "$O_BUILD") |"
+            echo "| APKに名前をつける | $(mark "$O_NAME") |"
+            echo "| 署名を確かめる | $(mark "$O_VERIFY") |"
+            echo "| Releases に付ける | $(mark "$O_REL") |"
+            echo ""
+            case "$SIGNED" in
+              yes) echo "**署名: 固定の鍵**。Google ログインの登録に使う指紋(SHA-1): \`$SHA1\`  "; echo "パッケージ名: \`com.gitwallaby.logicchart\`";;
+              broken) echo "**署名: 鍵を読めませんでした**(GitHub の Secrets の貼り間違いの可能性。鍵を作り直して登録し直してください)";;
+              *) echo "**署名: 仮の鍵(デバッグ)**。固定の鍵が未登録です。";;
+            esac
+            if [ "$O_BUILD" = "failure" ] && [ -f "$GITHUB_WORKSPACE/build.log" ]; then
+              echo ""
+              echo "### ビルドのエラー(最後の部分)"
+              echo '```'
+              grep -n -m1 -E 'FAILURE: Build failed|What went wrong' "$GITHUB_WORKSPACE/build.log" >/dev/null 2>&1 && grep -A12 -m1 'What went wrong' "$GITHUB_WORKSPACE/build.log" | cut -c1-300
+              echo '--- 最後の20行 ---'
+              tail -n 20 "$GITHUB_WORKSPACE/build.log" | cut -c1-300
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
