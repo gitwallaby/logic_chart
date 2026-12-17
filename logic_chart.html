@@ -3258,6 +3258,7 @@ function draftCard(nc){
   if (!String(nc.back || "").trim() && secs.length === 1 && secs[0].rows.length === 1) { secs[0].rows.push({ b: [{ t: "plain", h: "", s: "" }] }); secs[0].rows.push({ b: [{ t: "plain", h: "", s: "" }] }); }   /* 裏面が空の新しいカードには、空のブロックを2つ置く（表1・裏2。g202612152308 P3(7)） */
   const out = { id: nc.id, title: nc.title || "（題名なし）", deck: nc.deck, imp: nc.imp, imp0: nc.imp, draft: true, dur: 0, tags: nc.tags || [], sections: secs.filter((x, i) => i === 0 || x.rows.length) };
   if (nc.kind) out.kind = nc.kind; if (nc.flow) out.flow = nc.flow;   /* 分けて作ったカード(要件事実など)は、元のカードの種類と攻防の流れを引き継ぐ */
+  if (nc.kind && frontSay) out.qa = 2;   /* g202612180122 ④: 種類つきのカードは表面の数え方(qaOf)が『問い』の見出し頼みで、見出しの無い新カードは表面が0文=問題が裏面扱いで隠れていた。表面(問い・前提)の1文を表面に数える */
   return out;
 }
 function liveCards(){ return DATA.cards.concat(draftList()).filter(c => !(S.cdel[c.id] && S.cdel[c.id].on)); }
@@ -3732,7 +3733,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612172345";
+const VER = "版 202612180210";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
