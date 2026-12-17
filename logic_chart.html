@@ -43,7 +43,9 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .meta{font-size:13px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 12px;font-size:12.5px;color:var(--sub)}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.legend [hidden]{display:none}
+.legend [hidden]{display:none}.legend[hidden]{display:none}
+#ctlStudy{justify-content:flex-start;margin-top:7px}#ctlStudy button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#ctlStudy button.go{background:var(--ink);color:var(--page);border-color:var(--ink)}#ctlStudy:not(:has(>button:not([hidden]))){display:none}
+#studySet{margin:8px 0}#studySet>summary{cursor:pointer;font-weight:600}.cmbtn+.cmbtn{font-size:18px}
 .sw{width:22px;height:14px;border-radius:3px;background:var(--board);display:inline-grid;place-items:center;font-size:10px;font-weight:700}
 .board{background:var(--board);color:var(--w);border-radius:10px;padding:14px 10px 18px;overflow-x:auto;position:relative}
 .frm{position:absolute;box-sizing:border-box;border:2px solid #7fd0c8;border-radius:12px;pointer-events:none;z-index:1}
@@ -590,7 +592,7 @@ body{padding-bottom:215px}
       <div class="act"><button class="grad" id="kpOut">過去問の進みをCSVに書き出す</button></div>
     </details>
     <header>
-      <div class="hdrow"><h1 id="title"></h1><button class="cmbtn" id="cmBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cmMenu" aria-label="このカードの設定" title="このカードの設定・削除">⋮</button></div>
+      <div class="hdrow"><h1 id="title"></h1><button class="cmbtn" id="cmBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cmMenu" aria-label="このカードの設定" title="このカードの設定・削除">⋮</button><button class="cmbtn" id="lgBtn" type="button" aria-expanded="false" aria-controls="lgBox" aria-label="色の意味" title="色の意味を見る">？</button></div>
       <div class="cmmenu" id="cmMenu" role="group" aria-label="このカードの設定" hidden>
         <select class="mini" id="selDeck" aria-label="このカードの科目"></select>
         <select class="mini" id="selImp" aria-label="このカードの重要度">
@@ -613,7 +615,7 @@ body{padding-bottom:215px}
       <div class="small" id="src"></div>
       <div class="ktop" id="kTop" hidden></div>
     </header>
-    <div class="legend" aria-label="色の意味">
+    <div class="legend" id="lgBox" aria-label="色の意味" hidden>
       <span><i class="sw" style="color:var(--cyan)">字</i>理由づけ</span>
       <span><i class="sw" style="color:var(--yellow)">字</i>規範・具体化・要件</span>
       <span><i class="sw" style="background:var(--m1)"></i>文言ごと暗記</span>
@@ -621,7 +623,8 @@ body{padding-bottom:215px}
       <span><i class="sw" style="background:#4a2a78"></i>後で確認</span>
       <span id="lgOut" hidden><i class="sw" style="background:var(--outbg)"></i>要件事実に入らない</span><span id="lgNeed" hidden><i class="sw" style="background:var(--needbg)"></i>条文に無いが書く</span>
     </div>
-    <div class="panel study">
+    <details class="panel" id="studySet"><summary>📚 学習の設定</summary>
+      <div class="study">
       <label class="small">隠し方
         <select class="mini" id="selHide" aria-label="隠し方">
           <option value="">隠さない</option>
@@ -633,10 +636,9 @@ body{padding-bottom:215px}
           <option value="0">追加しない</option><option value="3">＋3秒</option><option value="5">＋5秒</option>
           <option value="10">＋10秒</option><option value="20">＋20秒</option><option value="-1">押すまで待つ</option>
         </select></label>
-      <button class="grad" id="clzBtn" type="button" hidden aria-pressed="false">穴埋め</button>
       <label class="small"><input type="checkbox" id="clzYk">要件事実は穴埋めが既定</label>
-      <button class="grad" id="showAll" hidden>答えを全部見る</button>
-    </div>
+      </div>
+    </details>
     <div hidden>
       <button id="edit" hidden></button>
       <div id="editBox" hidden>
@@ -736,6 +738,7 @@ body{padding-bottom:215px}
       </div>
       <div class="zoom" id="zoomBox"><button id="zmDn" aria-label="文字を小さく">A−</button><button id="zmUp" aria-label="文字を大きく">A＋</button></div>
     </div>
+    <div class="sub" id="ctlStudy"><button class="grad" id="clzBtn" type="button" hidden aria-pressed="false">穴埋め</button><button class="grad" id="showAll" type="button" hidden>答えを全部見る</button></div>
   </div>
 </div>
 <div class="thinkbig" id="thinkBig" hidden></div>
@@ -3138,6 +3141,7 @@ $("play").onclick = () => thinking ? endThink(true) : playing ? stop() : start()
 $("selHide").onchange = e => { S.hide = e.target.value; allShown = false; save(); update(); };
 $("selThink").onchange = e => { S.think = +e.target.value; save(); };
 $("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); clzOpen = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
+$("lgBtn").onclick = () => { const b = $("lgBox"), o = b.hidden; hide(b, !o); $("lgBtn").setAttribute("aria-expanded", o ? "true" : "false"); };
 $("clzBtn").onclick = () => { clzOv = !clzIs(); clzOpen = new Set(); allShown = false; clzAuto = false; update(); };
 $("clzYk").checked = !!S.clozeYk; $("clzYk").onchange = e => { S.clozeYk = e.target.checked; save(); update(); };
 board.addEventListener("click", e => { if (!board.classList.contains("clz")) return; const bt = e.target.closest && e.target.closest(".clzb"), h = e.target.closest && e.target.closest(".hl");
@@ -3683,7 +3687,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612171640";
+const VER = "版 202612171820";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
