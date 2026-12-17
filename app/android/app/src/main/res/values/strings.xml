@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ロジックチャート</string>
+    <string name="title_activity_main">ロジックチャート</string>
+    <string name="package_name">com.gitwallaby.logicchart</string>
+    <string name="custom_url_scheme">com.gitwallaby.logicchart</string>
+</resources>

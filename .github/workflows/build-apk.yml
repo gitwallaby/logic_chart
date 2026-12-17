@@ -1,0 +1,54 @@
+name: APKを作る
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: ページの版を読む
+        id: ver
+        run: |
+          V=$(grep -o 'const VER = "版 [0-9]*"' logic_chart.html | grep -o '[0-9]*')
+          echo "ver=$V" >> "$GITHUB_OUTPUT"
+
+      - name: 最新のページをアプリに入れる
+        working-directory: app
+        run: |
+          npm ci
+          cp ../logic_chart.html www/index.html
+          npx cap sync android
+
+      - name: APKを作る(仮の鍵=デバッグ)
+        working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: APKに名前をつける
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk "logic_chart_app_${{ steps.ver.outputs.ver }}.apk"
+
+      - name: Releases に付ける
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="apk-${{ steps.ver.outputs.ver }}-${{ github.run_number }}"
+          gh release create "$TAG" "logic_chart_app_${{ steps.ver.outputs.ver }}.apk" \
+            --title "ロジックチャート アプリ 版 ${{ steps.ver.outputs.ver }}(ビルド ${{ github.run_number }})" \
+            --notes "サイトの再生ページ 版 ${{ steps.ver.outputs.ver }} を同梱した APK(仮の鍵)。カード・音声・過去問は入っていません。"
