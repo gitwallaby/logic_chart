@@ -2475,7 +2475,13 @@ function autoTagsOf(c){
   if (!S.kian || !Object.keys(S.kian).length) return [];
   const ents = kEff(c); if (!ents.length) return [];
   const out = []; const add = t => { t = String(t || "").trim(); if (t && !out.includes(t)) out.push(t); };
-  ents.forEach(e => { const y = e.yr || ""; if (y) add(y.includes(deckOf(c)) ? y : y + "(" + deckOf(c) + ")"); });
+  /* g202612181936 追記②：過去問のタグは『試験名+年度』だけ（予R4・予H29。1年度＝1タグ。科目は入れない＝科目のタグで絞る）。出題回数は別のタグ『出題3回』（年度の数）。 */
+  const yrs = [];
+  ents.forEach(e => { const y = String(e.yr || "").trim(); if (!y) return; const m = y.match(/^(.*?)[(（]\s*\d{4}\s*[・･]\s*([RHSrhs]\d+)\s*[)）]/);
+    if (!m) { add(y); return; }
+    const nm = m[1].trim(), pre = /予備/.test(nm) ? "予" : /旧司/.test(nm) ? "旧" : /司法/.test(nm) ? "司" : (nm.charAt(0) || "予"), t = pre + m[2].toUpperCase();
+    if (!yrs.includes(t)) yrs.push(t); add(t); });
+  if (yrs.length && !tagsOf(c).some(t => /^出題\d+回$/.test(t))) add("出題" + yrs.length + "回");
   ents.forEach(e => (e.r.hj || []).forEach(h => add(h.n)));
   return out;
 }
@@ -3849,7 +3855,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612181805";
+const VER = "版 202612182259";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
