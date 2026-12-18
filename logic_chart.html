@@ -480,6 +480,7 @@ body{padding-bottom:215px}
   <div class="panel empty" id="empty" hidden>
     <b>まだカードが入っていません</b>
     <button class="big" id="imp1">ファイルを選んで取り込む</button>
+    <button class="big" id="gBtn0" type="button">☁ Googleドライブと同期</button>
     <p class="small" id="impMsg"></p>
   </div>
 
@@ -937,6 +938,7 @@ async function importFiles(files){
 }
 $("fi").onchange = e => { if (e.target.files.length){ toast("取り込みを始めました（" + e.target.files.length + " 個のファイル）。しばらくお待ちください…", "", 0); importFiles([...e.target.files]); } e.target.value = ""; };
 $("imp1").onclick = $("imp2").onclick = () => $("fi").click();
+$("gBtn0").onclick = () => gSync();       /* g202612181415 (1): カードが0枚の画面（アプリを入れた直後）にも☁の入口 */
 function mergeStudy(st){
   Object.keys(st.rev || {}).forEach(id => { const a = S.rev[id], b = st.rev[id]; if (b && (!a || (b.d || "") > (a.d || ""))) S.rev[id] = b; });
   Object.keys(st.log || {}).forEach(k => { if (!S.log[k]) S.log[k] = st.log[k]; });
@@ -3512,7 +3514,7 @@ async function gBackup(fo, body){
   return { made: true, failed };
 }
 let gQuiet = false;
-function gMsg(t){ $("gMsg").textContent = t; if (!gQuiet) toast(t, /できません|失敗|エラー/.test(t) ? "ng" : "", 7000); }
+function gMsg(t){ $("gMsg").textContent = t; if (!gQuiet) toast(t, /できません|失敗|エラー|見つかりません/.test(t) ? "ng" : "", 7000); }
 function gStatus(){ gQuiet = true; try { gStatus0(); } finally { gQuiet = false; } }
 function gStatus0(){
   const mx = Math.max(0, ...Object.values(S.ts)), z = n => String(n).padStart(2, "0"), d = new Date(S.gLast);
@@ -3555,17 +3557,24 @@ async function gFind0(name, extra){ const j = await (await gApi("https://www.goo
 async function gSync(){
   if (gBusy) return;
   if (!gOn()){ $("setup").open = true; $("gcid").focus(); gStatus(); return; }
-  gBusy = true; $("gBtn").disabled = true; unsPaint(); let again = false;
+  gBusy = true; $("gBtn").disabled = $("gBtn0").disabled = true; unsPaint(); let again = false;
+  const noData = !DATA;       /* g202612181415 (1): カードの本体(data.json)がまだ入っていない端末では、ドライブの編集データを読み込むだけ（書き込み・新しいフォルダ作りはしない） */
   try {
     gMsg("Googleに接続中…（小窓が出たら『許可』を押してください）"); await gToken(); S.gOk = 1;
     gMsg("ドライブを確認中…");
     let fo = await gFolder();
+    if (!fo && noData){ gMsg("ドライブに「" + G_FOLDER + "」が見つかりません" + (NAUTH ? "（このアプリからは、PCのページが作ったファイルが見えていない可能性があります）" : "") + "。先に「ファイルを選んで取り込む」で data.json を入れてください"); return; }
     if (!fo) fo = await (await gApi("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: G_FOLDER, mimeType: "application/vnd.google-apps.folder" }) })).json();
     const fl = await gFind(G_FILE, " and '" + fo.id + "' in parents");
     let n = 0, remote = null; const curIdBefore = list.length && card() ? card().id : null;
     if (fl){ gMsg("ドライブから読み込み中…"); remote = await (await gApi("https://www.googleapis.com/drive/v3/files/" + fl.id + "?alt=media")).json();
       if (!remote || remote.app !== "ronsho-sync") throw new Error("「" + G_FILE + "」の中身がこのページのものではありません。ドライブ側のファイル名を変えてからやり直してください。");
       n = mergeSnap(remote); }
+    if (noData){
+      if (!fl){ gMsg("ドライブの「" + G_FOLDER + "」に「" + G_FILE + "」が見つかりません" + (NAUTH ? "（このアプリからは、PCのページが作ったファイルが見えていない可能性があります）" : "") + "。先に「ファイルを選んで取り込む」で data.json を入れてください"); return; }
+      S.gLast = Date.now(); S.ejDirty = 0; save(); unsPaint();
+      gMsg("ドライブから編集データを " + n + " 件読み込みました。続けて「ファイルを選んで取り込む」で data.json を選んでください"); return;
+    }
     try { if (revAutoPl()) n = n || 1; } catch(e){}   /* g202612091651 ⑥: 混ぜたあと（最新の状態で）推奨のカードを足し、同じ同期で送る */
     gMsg("ドライブへ書き込み中…");
     const mxSnap = unsMax();            /* 書き込む内容を作った時点での「直した時刻」の最大。送っている間に新しく直した分は、送れていないので未保存のまま */
@@ -3581,12 +3590,12 @@ async function gSync(){
     S.gLast = dirtyDuring ? mxSnap : Date.now(); if (!dirtyDuring) S.ejDirty = 0; save(); unsPaint(); if (!dirtyDuring) baseTake();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
     try { const t = await gGet("条文.json"); if (t && await jbxAccept(t)) renderKian(); } catch(e){}
-    gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。");
+    gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。" + (NAUTH ? "（PCのページが作った編集データは、このアプリからは見えませんでした）" : ""));
     gQuiet = true; try { gMsg(doneTxt); } finally { gQuiet = false; }
     if (dirtyDuring){ again = true; toast("同期の最中に直した分があります。もう一度同期します…", "", 3500); }
     else toast(bak.made ? "ドライブに保存しました（控えも作成）" + (bak.failed ? "　古い控えは消せませんでした" : "") : "ドライブに保存しました（背景が元の色に戻ります）", "ok", 3500);
   } catch(e){ gMsg("同期できませんでした：" + (e && e.message || e) + (isUnsaved() ? "　（直した分はまだドライブに入っていません。画面が緑のままのうちは、このページを閉じないでください）" : "")); }
-  finally { gBusy = false; $("gBtn").disabled = false; unsPaint(); }
+  finally { gBusy = false; $("gBtn").disabled = $("gBtn0").disabled = false; unsPaint(); }
   if (again) setTimeout(gSync, 300);      /* 送っている間に直した分は、もう一度だけ自動で送る（成功しなければ緑のまま） */
 }
 /* g202612152308 P3(8): 文字の入力中(編集欄に光標がある間)だけ body に tedit を付ける */
@@ -3733,7 +3742,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612180210";
+const VER = "版 202612181416";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
