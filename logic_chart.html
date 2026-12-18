@@ -3875,7 +3875,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612182304";
+const VER = "版 202612182325";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4431,7 +4431,7 @@ function kFindHow(nm, src){
 /* 見つからない論証名に、近い題名のカードを3つまで出す（取り込み結果の一覧用。自動では結びつけない） */
 function kNear(nm, src){ const cr = kCore(nm); if (!cr || !KMAP) return []; const sub = kSubj(src);
   return KMAP.ref.filter(c => !sub || sub.includes(deckOf(c)) || sub.includes(c.deck)).map(c => ({ c, v: kDice(cr, kCore(c.title)) })).filter(x => x.v >= 0.3).sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.c.title); }
-function kBuild(){ const byTitle = {}, loose = {}, core = {}; CARDS.forEach(c => { const k = kn(c.title); (byTitle[k] = byTitle[k] || []).push(c); const l = kLoose(c.title); if (l) (loose[l] = loose[l] || []).push(c); const cr = kCore(c.title); if (cr) (core[cr] = core[cr] || []).push(c); });
+function kBuild(){ const byTitle = {}, loose = {}, core = {}; CARDS.forEach(c => { [c.title, c.title0].forEach((tt, i) => { if (i && (tt === undefined || tt === c.title)) return; const k = kn(tt); (byTitle[k] = byTitle[k] || []).push(c); const l = kLoose(tt); if (l) (loose[l] = loose[l] || []).push(c); const cr = kCore(tt); if (cr) (core[cr] = core[cr] || []).push(c); }); });   /* 版 202612182325: 題名を変えたカードは、変える前の題名(title0)でも見つかるようにする */
   KMAP = { byTitle, loose, core, per: {}, ref: CARDS };
   Object.keys(S.kian || {}).forEach(src => { const d = S.kian[src]; (d.rows || []).forEach(r => { const seen = {}; (r.ro || []).forEach(nm => { const c = kFind(nm, src); if (c && !seen[c.id]) { seen[c.id] = 1; const arr = (KMAP.per[c.id] = KMAP.per[c.id] || []); const ek0 = src + "|" + kn(r.q).slice(0, 40), nn = arr.filter(x => x.src === src && x.ek0 === ek0).length; arr.push({ src, ek0, ek: nn ? ek0 + "|" + (nn + 1) : ek0, yr: r.yr || d.yr || "", r }); } }); }); }); }
 function kImport(text, fname){
