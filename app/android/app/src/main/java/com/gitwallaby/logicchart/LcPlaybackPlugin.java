@@ -3,6 +3,10 @@ package com.gitwallaby.logicchart;
 import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -43,6 +47,40 @@ public class LcPlaybackPlugin extends Plugin {
     public void end(PluginCall call) {
         PlaybackService.end(getContext());
         call.resolve();
+    }
+
+    /**
+     * 画面の上下で、時計・通知のバーや下のボタン帯に隠れている高さ(CSS の px)を返す(g202612181550 (3)(a))。
+     * すでに画面の部品がバーの下に収まっている分は引く(二重に空けないため)。
+     */
+    @PluginMethod
+    public void insets(final PluginCall call) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                JSObject o = new JSObject();
+                o.put("top", 0);
+                o.put("bottom", 0);
+                try {
+                    View dec = getActivity().getWindow().getDecorView();
+                    WindowInsetsCompat wi = ViewCompat.getRootWindowInsets(dec);
+                    View wv = getBridge().getWebView();
+                    if (wi != null && wv != null) {
+                        Insets b = wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                        int[] loc = new int[2];
+                        wv.getLocationInWindow(loc);
+                        int topCover = Math.max(0, b.top - loc[1]);
+                        int botCover = Math.max(0, (loc[1] + wv.getHeight()) - (dec.getHeight() - b.bottom));
+                        float d = getContext().getResources().getDisplayMetrics().density;
+                        o.put("top", Math.round(topCover / d));
+                        o.put("bottom", Math.round(botCover / d));
+                    }
+                } catch (Exception e) {
+                    // 測れなければ 0 のまま(ページ側の既定の余白を使う)
+                }
+                call.resolve(o);
+            }
+        });
     }
 
     private void askNotifOnce() {

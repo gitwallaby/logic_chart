@@ -41,6 +41,13 @@
         </provider>
     </application>
 
+    <!-- 端末の読み上げ(TextToSpeech)の部品を見つけるため(Android 11 以上で必要) -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
