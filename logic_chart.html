@@ -411,13 +411,6 @@ body{padding-bottom:150px}
 .cv .m1,.cv .m2,.cv .m4{background:transparent}.cv .m3{background:transparent;box-shadow:none}
 .blk:has(.cv) .to,.blk:has(.cv) .cond{visibility:hidden}
 .pt.cm .m1{background:#7a3030;cursor:pointer}
-.hl.hcv{background:rgba(236,235,230,.16);border-radius:4px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.hl.hcv,.hl.hcv *{color:transparent !important}
-.hl.hcv .m1,.hl.hcv .m2{background:transparent}
-.hl.hcv .hn{color:var(--yellow) !important}
-.blk:has(.clzb){position:relative}
-.clzb{position:absolute;left:6px;top:-11px;height:20px;padding:0 8px;border-radius:10px;border:1px solid var(--edge);background:#3a404a;color:var(--w);font:inherit;font-size:11px;line-height:18px;cursor:pointer;z-index:2}
-.board:not(.clz) .clzb{display:none}
 .pt.cm .m1,.pt.cm .m1 *{color:transparent !important}
 .board.veil .t-extra{filter:blur(7px);cursor:pointer}
 .study{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
@@ -478,6 +471,7 @@ body{padding-bottom:150px}
 .cbviewsw{display:flex;gap:0;margin:10px 0 6px}.cbviewsw button{border-radius:0}.cbviewsw button:first-child{border-radius:8px 0 0 8px}.cbviewsw button:last-child{border-radius:0 8px 8px 0}.cbviewsw button[aria-pressed="true"]{background:#ffb347;border-color:#ffb347;color:#1b1206;font-weight:800}
 .cbt tr.inpl td{background:rgba(127,208,200,.16)}.cbt tr.inpl td:first-child{box-shadow:inset 3px 0 0 #7fd0c8}
 .plr .kid{color:#7fd0c8;font-size:12px;margin-right:4px}
+.plr .plgo{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(127,208,200,.5);text-underline-offset:3px}
 #fixTa{width:100%;min-height:6em}
 </style>
 </head>
@@ -564,6 +558,9 @@ body{padding-bottom:150px}
         <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="duck">他の音を小さくして重ねる</option><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
       </div>
       <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ</option><option value="vv">VOICEVOX</option></select></label>
+      <h3>縦並列の枠</h3>
+      <div class="act"><button class="grad" id="ladAll" type="button">縦並列に枠を一括でつける</button><button class="grad" id="ladUndo" type="button">一括でつけた枠を戻す</button></div>
+      <p class="small" id="ladMsg"></p>
     </details>
     <div class="gsync"><button class="grad" id="gBtn">☁ Googleドライブと同期</button><button class="grad" id="treeTop">🌳 ツリー</button><span class="small" id="verTag"></span><span class="small" id="gMsg"></span></div>
     <div class="panel rec" id="rec">
@@ -958,6 +955,7 @@ async function importFiles(files){
           Object.keys(o.cdel || {}).forEach(id => { if (!S.cdel[id]) S.cdel[id] = o.cdel[id]; });
           Object.keys(o.delbak || {}).forEach(id => { if (!S.delBak[id]) S.delBak[id] = o.delbak[id]; });
           Object.keys(o.cpar || {}).forEach(id => { if (!S.cpar) S.cpar = {}; if (!S.cpar[id]) S.cpar[id] = o.cpar[id]; });
+          Object.keys(o.rd || {}).forEach(id => { if (!S.rd) S.rd = {}; if (!S.rd[id]) S.rd[id] = o.rd[id]; });
           Object.keys(o.kian || {}).forEach(id => { if (!S.kian[id]) S.kian[id] = o.kian[id]; });
           Object.keys(o.tags || {}).forEach(id => { if (!S.tags[id]) S.tags[id] = o.tags[id]; });
           /* 別の置き場所に引っ越したとき用：まだPCに入れていない直し（図・重要度・科目）も戻す */
@@ -1117,7 +1115,7 @@ function ensureCv(){ const c = card();
   return S.cv[c.id]; }
 /* 枠の記号・バッジ・対応づけ・名前の中央・色・番号(fp)：直したカードは S.cv の fp、直していないカードは PC が data.json に入れたカードの fp(c.fp) を読む */
 function fpOf(id){ const v = S.cv[id]; if (v) return v.fp; const c = (typeof CARDS !== "undefined" && CARDS || []).find(x => x.id === id); return c && c.fp && Object.keys(c.fp).length ? c.fp : undefined; }
-function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); parAutoFill(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd) delete S.rd[id]; draftSync(id); save();
+function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); parAutoFill(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd && id in S.rd){ delete S.rd[id]; st("rd", id); } draftSync(id); save();
   const h = hist(id); h.u.push(h.cur); if (h.u.length > HMAX) h.u.shift(); h.r.length = 0; h.cur = cvSnap(id); }
 /* 取り消し・やり直し：このカードの「直し(S.cv)」の、保存のたびの状態を、最大 HMAX 回分ためておく（画面を閉じると消える） */
 const HIST = {}, HMAX = 50;
@@ -1760,25 +1758,31 @@ const rowKind = r => r.k || "one";
 /* g202612051205 (1): 並列の自動枠。並列でつないだとき、その行を『枠』(row.fr と cv.fp[id])でくくる。自動でできた枠は cv.fp[id].au=1 の印を持つ。手で直した枠(名前・色・番号・記号・バッジ・対応づけ・範囲)は印を外して手作りの枠にする。並列でなくなった行の自動の枠は、touch() で外す */
 const isAuId = (fp, id) => !!(fp && fp[id] && fp[id].au);
 const frKey = (r, fp) => JSON.stringify((r.fr || []).filter(id => !isAuId(fp, id)));
+const autoKind = r => !!r && (r.k === "par" || r.k === "ladder") && !!r.b && r.b.length > 1;      /* g202612181739 ④: 自動の枠が付く行=横並び(旧)・縦並列(はしご)で、2ブロック以上 */
+const newAuId = () => "a" + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36);
 function parAutoAdd(row){
-  if (!row || row.k !== "par" || !row.b || row.b.length < 2) return;
+  if (!row || !autoKind(row)) return;
   const cv = ensureCv(), fp = cv.fp || {};
   if ((row.fr || []).some(id => isAuId(fp, id))) return;
   const sets = frSets(flatRows(cv.sections)); if ((row.fr || []).some(id => sets[id] && sets[id].idx.size === 1)) return;     /* この行だけをぴったり囲う手作りの枠が、すでにあるときは足さない */
-  const id = "a" + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36);
+  const id = newAuId();
   row.fr = (row.fr || []).concat(id); cv.fp = cv.fp || {}; cv.fp[id] = { au: 1 };
 }
 function parAutoClean(cv){
   const fp = cv && cv.fp; if (!fp) return; const ids = Object.keys(fp).filter(id => fp[id] && fp[id].au); if (!ids.length) return;
   const rows = flatRows(cv.sections);
-  ids.forEach(id => { const mine = rows.filter(r => (r.fr || []).includes(id)); if (mine.some(r => r.k === "par" && r.b && r.b.length > 1)) return;
-    mine.forEach(r => { r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } }); delete fp[id]; });
+  ids.forEach(id => { const mine = rows.filter(r => (r.fr || []).includes(id)); if (!mine.length){ delete fp[id]; return; }
+    const keep = mine.filter(autoKind), drop = mine.filter(r => !autoKind(r));
+    drop.forEach(r => { r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } });
+    if (!keep.length){ delete fp[id]; return; }
+    keep.slice(1).forEach(r => { const nid = newAuId(); r.fr = r.fr.map(x => x === id ? nid : x); fp[nid] = { au: 1 }; if (r.fl && r.fl[id]){ r.fl[nid] = r.fl[id]; delete r.fl[id]; } });      /* 自動の枠は1行ごと(行が分かれたら、それぞれに自分の枠) */
+  });
   if (!Object.keys(fp).length) delete cv.fp;
 }
 /* g202612092124 ①: 並列の行(2ブロック以上)に自動の枠が無ければ、どの経路でできた並列でも、編集の保存(touch)のたびに足す。bro が自動の枠を削除した行(row.nf=1)には足さない */
 function parAutoFill(cv){
   if (!cv || !cv.sections) return;
-  flatRows(cv.sections).forEach(r => { if (r.k === "par" && r.b && r.b.length > 1 && !r.nf) parAutoAdd(r); });
+  flatRows(cv.sections).forEach(r => { if (autoKind(r) && !r.nf && !(r.k === "ladder" && S.ladAuto === false)) parAutoAdd(r); });
 }
 /* g202612172319 (2): 並列(横並び)は使わない。row.k==="par" の行は、左の線でつながる縦の形(はしご=ladder。つながるブロックの間の線の文字 row.jl はそのまま)に戻す。
    はしごにする理由=並列は『かつ・または』のようにブロックが1つのまとまりを作る意味で作られていて、左の線はその『まとまり』を縦でも残せるため。ブロックが1つしか無い par 行は普通の行(one)。
@@ -1798,6 +1802,43 @@ function parFixCard(c){
   return true;
 }
 function parFixAll(){ let n = 0; try { (typeof CARDS !== "undefined" && CARDS || []).forEach(c => { if (parFixCard(c)) n++; }); } catch(e){ console.warn("parFixAll", e); } if (n) save(); return n; }
+/* g202612181739 ④: 既存の縦並列(はしご=同じ親の直下の縦のかたまり)に枠を一括でつける・戻す。
+   つけた枠は自動の枠(cv.fp[id].au=1)=bro が名前・色などを直すと『bro の枠』になって、戻す操作では消えない。戻す=自動の枠だけ外して、以後は自動でつけない(S.ladAuto=false)。
+   直していないカードは、直しの欄(S.cv)に写してから枠をつける(文は変えない)。 */
+function cvOwnFor(c){
+  if (S.cv[c.id]) return S.cv[c.id];
+  const rv = reader(c);
+  S.cv[c.id] = { sig: sigOf(c.sections), qa: qaOf(c), sections: JSON.parse(JSON.stringify(c.sections)) };
+  if (c.fp && Object.keys(c.fp).length) S.cv[c.id].fp = JSON.parse(JSON.stringify(c.fp));
+  if (rv === "vv" && !(S.rd && S.rd[c.id])){ S.rd = S.rd || {}; S.rd[c.id] = "vv"; }
+  return S.cv[c.id];
+}
+function ladFrameCard(c){
+  const cv0 = S.cv[c.id], secs0 = cv0 ? cv0.sections : c.sections; if (!secs0) return 0;
+  const rows0 = flatRows(secs0), fp0 = (cv0 ? cv0.fp : c.fp) || {}, sets0 = frSets(rows0);
+  const idx = []; rows0.forEach((r, i) => { if (r.k === "ladder" && autoKind(r) && !r.nf && !(r.fr || []).some(id => isAuId(fp0, id) || (sets0[id] && sets0[id].idx.size === 1))) idx.push(i); });
+  if (!idx.length) return 0;
+  const cv = cvOwnFor(c), rows = flatRows(cv.sections);
+  idx.forEach(i => { const r = rows[i], id = newAuId(); r.fr = (r.fr || []).concat(id); cv.fp = cv.fp || {}; cv.fp[id] = { au: 1 }; });
+  cv.stamp = String(Date.now()); st("cv", c.id); try { draftSync(c.id); } catch(e){}
+  return idx.length;
+}
+function ladFrameAll(){
+  S.ladAuto = true; let n = 0, k = 0;
+  (typeof CARDS !== "undefined" && CARDS || []).forEach(c => { try { const m = ladFrameCard(c); if (m){ n += m; k++; } } catch(e){ console.warn("ladFrameAll", c && c.id, e); } });
+  save(); if (k && card()) render();
+  return { rows: n, cards: k };
+}
+function ladFrameUndo(){
+  S.ladAuto = false; let n = 0, k = 0;
+  Object.keys(S.cv || {}).forEach(id => { const cv = S.cv[id]; if (!cv || !cv.fp || !cv.sections) return;
+    const rows = flatRows(cv.sections); let m = 0;
+    Object.keys(cv.fp).filter(fid => cv.fp[fid] && cv.fp[fid].au).forEach(fid => { const mine = rows.filter(r => (r.fr || []).includes(fid)); if (!mine.length || !mine.every(r => r.k === "ladder")) return;
+      mine.forEach(r => { r.fr = r.fr.filter(x => x !== fid); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[fid]; if (!Object.keys(r.fl).length) delete r.fl; } }); delete cv.fp[fid]; m++; });
+    if (m){ if (!Object.keys(cv.fp).length) delete cv.fp; cv.stamp = String(Date.now()); st("cv", id); try { draftSync(id); } catch(e){} n += m; k++; } });
+  save(); if (k && card()) render();
+  return { rows: n, cards: k };
+}
 function frAdopt(id){ const c = card(), cv = c && S.cv[c.id]; if (!cv || !cv.fp || !cv.fp[id] || !cv.fp[id].au) return; delete cv.fp[id].au; if (!Object.keys(cv.fp[id]).length) delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; }
 function lsInfo(u){
   const R = refs[u]; if (!R || !R.row || !R.sec) return null; const rows = R.sec.rows, i = rows.indexOf(R.row), row = R.row, bi = row.b.indexOf(R.b), n = row.b.length, nx = rows[i + 1], pv = rows[i - 1];
@@ -1989,7 +2030,7 @@ function fpLit(){ board.querySelectorAll(".fpl").forEach(x => x.classList.remove
   ids.forEach(id => { board.querySelectorAll('.frm[data-f="' + id + '"]').forEach(x => x.classList.add("fpl")); board.querySelectorAll(".row").forEach(e => { if (e._row && (e._row.fr || []).includes(id)) e.querySelectorAll(".blk").forEach(x => x.classList.add("fpl")); }); }); }
 function frDelete(id){ frRemove(id); frSelId = null; blkLevel = "0"; blkDraw(); $("editMsg").textContent = "枠を削除しました（中のブロックはそのまま残っています）。"; }
 function frRemove(id){
-  const cv = ensureCv(), wasAu = !!(cv.fp && cv.fp[id] && cv.fp[id].au); if (cv.fp && cv.fp[id]){ delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; } flatRows(cv.sections).forEach(r => { if (r.fr && r.fr.includes(id)){ if (wasAu && r.k === "par") r.nf = 1; r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } } });
+  const cv = ensureCv(), wasAu = !!(cv.fp && cv.fp[id] && cv.fp[id].au); if (cv.fp && cv.fp[id]){ delete cv.fp[id]; if (!Object.keys(cv.fp).length) delete cv.fp; } flatRows(cv.sections).forEach(r => { if (r.fr && r.fr.includes(id)){ if (wasAu && (r.k === "par" || r.k === "ladder")) r.nf = 1; r.fr = r.fr.filter(x => x !== id); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[id]; if (!Object.keys(r.fl).length) delete r.fl; } } });
   touch(); render(); blkDraw(); $("editMsg").textContent = "枠を外しました。"; toast("枠を外しました。", "ok");
 }
 function frAutoCol(f){
@@ -2097,7 +2138,7 @@ function selShowUpdate(){
   s.textContent = l1 + "　／　追加先：" + (cur ? (cur.kind === "group" ? "括弧" : cur.text ? "「" + fullOf(cur.text).slice(0, 14) + (fullOf(cur.text).length > 14 ? "…" : "") + "」（入れると差し替え）" : "空の行（選んだ文字が、ここに入ります）") + "　※別の行は、下のツリーでタップ" : "なし（最初は「効果」を作ります）");
   document.querySelectorAll("#blkBody button[data-mk]").forEach(b => { const k = b.dataset.mk; b.disabled = !ok || (k !== "判断" && !cur) || ((k === "趣旨" || k === "入") && cur && cur.kind === "group"); });
 }
-$("selRd").onchange = e => { const c = card(); if (!c) return; if (!S.rd) S.rd = {}; S.rd[c.id] = e.target.value; save(); if (playing) stop(); load(false, true); };
+$("selRd").onchange = e => { const c = card(); if (!c) return; if (!S.rd) S.rd = {}; S.rd[c.id] = e.target.value; st("rd", c.id); save(); if (playing) stop(); load(false, true); };
 $("selEdAu").onchange = e => { S.edAu = e.target.value; save(); load(false, true); };
 $("selRdDef").onchange = e => { S.rdDef = e.target.value; save(); if (playing) stop(); load(false, true); };
 /* 取り込み直したとき：PCに入った直しは片付ける。前の版の「文字の直し」（S.tx）は、新しい形（S.cv）に移す */
@@ -2185,7 +2226,7 @@ $("editOut").onclick = async () => {
   if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.cj).length && !Object.keys(S.cjx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
   const d = new Date(), z = n => String(n).padStart(2, "0");
   const name = "編集_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + ".json";
-  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
+  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, rd: S.rd || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
   /* claude.ai の中では保存の確認が出る。PCで再生ページ.htmlを直接開いたときは、そのままダウンロードする */
   let dl = null;
   try { if (window.claude && window.claude.use) dl = await window.claude.use("downloads"); } catch(e){}
@@ -2308,7 +2349,6 @@ function render(){
   renderKian(); lrRender();
   renderCs(); renderPar(); renderPg(); try { renderRec(); } catch(e){}
   try { brMark(); } catch(e){}
-  try { clzMark(); } catch(e){}
   update();
 }
 /* g202612082334 (3): 改行の形。元の改行(16字ごとなど)のまま／画面の幅で折り返す（「→」「・」「①」などの前の改行だけ残す）／文ごと（。のあとで改行）。データは変えない（表示だけ） */
@@ -2333,31 +2373,6 @@ function qaOf(c){
 /* g202612050935 ②: 隠しているときも、いま文字を打っている/図解編集で選んでいるブロックの文字は普通に見せる（編集を終える・選びを外すと隠しに戻る） */
 function editBlk(){ if (!txMode) return null; try { const pt = edEl || (blkU != null ? board.querySelector('.pt[data-u="' + blkU + '"],.pt[data-vu="' + blkU + '"]') : null); return pt && pt.closest ? pt.closest(".blk") : null; } catch(e){ return null; } }
 function covered(i){ if (!S.hide || editing || dbMode || allShown || i < qaIdx || i <= shownTo || opened.has(i)) return false; const eb = editBlk(); if (eb && eb.querySelector('.pt[data-u="' + i + '"]')) return false; return true; }
-/* ---------- g202612161701 (4) 穴埋め表示（画面だけ。音声・読み上げは変えない）。隠す=要件事実ブロック(黄色 .y)の中の赤マーカー(.m1)の語だけ。赤マーカーが無い部分(具体的事実の摘示など)は黄色の文ぜんぶ。段階名・番号(①②)・理由づけ(.c)・条文(.q)・（適示：…）（要件事実：…）は見せる。
-   穴を押す=その部分だけ見える／ブロック左上の『穴』=そのブロックの穴を全部開く(もう一度で隠れる)／『答えを全部見る』／上のボタン『穴埋め』で入・切(カードを替えると既定に戻る)／設定『要件事実は穴埋めが既定』。穴を1つずつ全部開くと進捗を○に(未習・×・△のときだけ) ---------- */
-let clzOv = null, clzOpen = new Set(), clzN = 0, clzAuto = false;
-function clzCap(){ const c = card(); return !!(c && c.kind === "yk" && board.querySelector(".hl")); }
-function clzIs(){ const c = card(); if (!c || c.kind !== "yk" || editing || dbMode) return false; return clzOv != null ? clzOv : true; }   /* g202612181550 (3): 穴埋めのカードは、いつも穴埋めの形（切り替えボタンは無し） */
-function clzMark(){
-  clzN = 0; const c = card(); if (!c || c.kind !== "yk") return;
-  board.querySelectorAll(".blk").forEach(b => { let any = false;
-    b.querySelectorAll(".pt").forEach(pt => { if (pt.classList.contains("q") || pt.classList.contains("c")) return;
-      const ys = [...pt.querySelectorAll(".y")]; if (!ys.length) return;
-      const ms = [...pt.querySelectorAll(".y .m1")], tg = ms.length ? ms : ys.filter(y => !y.closest(".m1"));
-      if (!tg.length) return; let hg = "h" + (clzN++); any = true; const each = (c.tags || []).includes("具体穴埋め");   /* 具体穴埋め: 同じ文の中の穴も1つずつ開く */
-      tg.forEach((t, ti) => { if (each && ti){ hg = "h" + (clzN++); } t.classList.add("hl"); t.dataset.hg = hg;
-        const w = document.createTreeWalker(t, NodeFilter.SHOW_TEXT); const tn = w.nextNode();
-        if (tn){ const m = /^[\s→]*[①-⑳⑴-⒇]+/.exec(tn.data); if (m){ const rest = tn.splitText(m[0].length); const hn = el("span", "hn"); hn.textContent = tn.data; tn.replaceWith(hn); } } }); });
-    if (any){ const bt = mkBtn("clzb", "穴"); bt.title = "このブロックの穴を全部開く／隠す"; bt.setAttribute("aria-label", "このブロックの穴を全部開く／隠す"); b.append(bt); } });
-}
-function clzPaint(){
-  const cap = clzCap(), on = cap && clzIs(); board.classList.toggle("clz", !!on);
-  const eb = on ? editBlk() : null;
-  board.querySelectorAll(".hl").forEach(e => e.classList.toggle("hcv", !!on && !allShown && !clzOpen.has(e.dataset.hg) && !(eb && eb.contains(e))));
-  if (on){ hide($("showAll"), false); $("showAll").textContent = allShown ? "隠し直す" : "答えを全部見る"; }
-}
-function clzDoneCheck(){ if (clzAuto || allShown || !clzN) return; if (clzOpen.size < clzN) return; clzAuto = true; const c = card(); const v = progOf(c);
-  if (v === "n" || v === "x" || v === "d"){ pgSet(c, "o"); try { renderPg(); } catch(e){} toast("全部の穴に答えました。進捗を○にしました", "ok", 2600); } }
 function update(){
   if (cur > shownTo) shownTo = cur;
   board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u);
@@ -2382,7 +2397,6 @@ function update(){
   $("play").textContent = thinking ? "▶ 続き" : playing ? "⏸ 停止" : "▶ 再生"; $("ctl").classList.toggle("think", !!thinking);
   $("play").setAttribute("aria-label", playing ? "停止" : "再生");
   if (!thinking && cur >= 0 && cur < utts.length) $("now").textContent = (cur + 1) + "/" + utts.length + "　" + utts[cur].text;
-  try { clzPaint(); } catch(e){}
   try { nativeSync(); } catch(e){}
 }
 function show(i){ if (document.hidden) return; if (editSelecting() || !playing) return;   /* g202612152308 P3◎2: 自動で中央に出すのは『編集していない・再生中』のときだけ */ if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
@@ -2754,7 +2768,7 @@ async function load(autoplay, keep, pre){
   const my = ++tok; const c = card(), y0 = window.scrollY; if (!keep) secEd = -1;
   S.last = c.id; save(); $("selRd").value = reader(c); hist(c.id);
   ttsCancel();
-  endThink(false); shownTo = -1; opened = new Set(); clzOpen = new Set(); if (!keep){ allShown = false; clzOv = null; clzAuto = false; }      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
+  endThink(false); shownTo = -1; opened = new Set(); if (!keep){ allShown = false; }      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
   if (!pre) au.pause(); thinkDone = false; if (!keep){ treeSel = 0; gradedNow = false; csNow = false; pendNext = null; $("gr").classList.remove("need", "show"); $("csGr").classList.remove("need"); } try { csGrDraw(); } catch(e){} cur = -1; render(); window.scrollTo(0, keep ? y0 : 0);
   $("tm").textContent = "0:00 / " + fmt(c.dur);
   $("now").textContent = c.title;
@@ -2830,23 +2844,41 @@ function start(){
   else speak(cur < 0 ? 0 : cur);
   update();
 }
-/* 考える時間：表面を読み終わったところで、選んだ秒数だけ止まる（画面を見ているときだけ。画面を消しているときは止まらない） */
+/* 考える時間：表面を読み終わったところで、選んだ秒数だけ止まる。g202612181739 ⓪: 画面を消していても・ロック中でも止まって待つ。
+   待ちは「終わる時刻」で数える(タイマーが遅れても秒数がずれない)。アプリ(スマホ)では、Android 本体の無音の読み上げ(LcTts.silence)でも数え、ページのタイマーが止まっても本体側の合図で先へ進む。
+   待っている間は、音声ファイルのときも無音を再生し続けて、ブラウザに『音を出しているページ』と見せる(画面を消しても止められにくくする)。
+   「押すまで待つ」(S.think<0)のときだけ、画面が消えている間は待たずに進む(押す手段が無く止まったままになるのを避ける) */
+let thinkTok = 0, thinkEnd = 0, thinkSil = null;
+function ttsSilence(ms, onend){
+  if (!NTTS) return false;
+  const id = "s" + (++ttsSeq); ttsCb[id] = { s: null, e: onend }; thinkSil = id;
+  NTTS.silence({ ms: Math.round(ms), id }).catch(() => { delete ttsCb[id]; if (thinkSil === id) thinkSil = null; });
+  return true;
+}
 function think(){
-  if (!S.think || document.hidden || !playing) return false;
-  thinking = true; au.pause(); let left = S.think;
-  const msg = () => { $("now").textContent = S.think < 0 ? "考える時間：思い出せたら「続き」を押す" : "考える時間：あと " + left + " 秒（「続き」ですぐ進む）";
-    const tb = $("thinkBig"); hide(tb, false); tb.innerHTML = S.think < 0 ? "続き？" : String(left); };
+  if (!S.think || !playing) return false;
+  if (S.think < 0 && document.hidden) return false;
+  thinking = true; au.pause(); if (hasAudio) kaOn();
+  const my = ++thinkTok; thinkEnd = S.think > 0 ? Date.now() + S.think * 1000 : 0;
+  const left = () => Math.max(0, Math.ceil((thinkEnd - Date.now()) / 1000));
+  const msg = () => { $("now").textContent = S.think < 0 ? "考える時間：思い出せたら「続き」を押す" : "考える時間：あと " + left() + " 秒（「続き」ですぐ進む）";
+    const tb = $("thinkBig"); hide(tb, false); tb.innerHTML = S.think < 0 ? "続き？" : String(left()); };
   chimeReset();
   update(); msg();
-  if (S.think > 0) thinkT = setInterval(() => { left--; if (left <= 0) endThink(true); else msg(); }, 1000);
+  if (S.think > 0){
+    thinkT = setInterval(() => { if (Date.now() >= thinkEnd - 30) endThink(true); else msg(); }, 250);
+    ttsSilence(S.think * 1000, () => { if (my === thinkTok && thinking) endThink(true); });
+  }
   return true;
 }
 function endThink(resume){
-  if (!thinking) return; thinking = false; clearInterval(thinkT); thinkT = null; hide($("thinkBig"), true);
+  if (!thinking) return; thinking = false; thinkTok++; clearInterval(thinkT); thinkT = null; hide($("thinkBig"), true);
+  if (thinkSil){ const sid = thinkSil; thinkSil = null; if (ttsCb[sid]){ delete ttsCb[sid]; try { NTTS.stop().catch(() => {}); } catch(e){} } }
+  if (hasAudio) kaOff();
   if (resume && playing){ if (hasAudio) au.play().catch(() => {}); else speak(qaIdx); }
   update();
 }
-document.addEventListener("visibilitychange", () => { if (document.hidden) endThink(true); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && thinking && S.think < 0) endThink(true); });
 function stop(){ endThink(false); dropPreSoon(); playing = false; wakeOff(); kaOff(); tok++; au.pause(); ttsCancel(); try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; } catch(e){} update(); }
 function tick(){
   if (!hasAudio) return;
@@ -2931,13 +2963,15 @@ function dropPreSoon(){ }
 /* g202612082332 (8): 『（）』は「かっこ」「かっことじ」と読まず、短い間にする */
 function sayFix(t){ return String(t || "").replace(/、?かっことじ、?/g, "、").replace(/、?かっこ、?/g, "、").replace(/[（）()]/g, "、").replace(/、{2,}/g, "、").replace(/^、+/, ""); }
 /* 表面を読み終わったところで止まる：文と文の間の無音（3秒）の中で止める。裏面の1文字目がもれないよう、0.5秒手前で止める */
-setInterval(() => {
-  if (!S.think || !playing || thinking || !hasAudio || !synced || document.hidden || au.paused) return;
-  const c = card(); if (qaIdx < 1 || qaIdx >= c.t.length) return;
+function thinkCheck(){
+  if (!S.think || !playing || thinking || !hasAudio || !synced || au.paused) return;
+  if (S.think < 0 && document.hidden) return;
+  const c = card(); if (!c || qaIdx < 1 || qaIdx >= c.t.length) return;
   const T = c.t[qaIdx], t = au.currentTime;
   if (t < T - 0.9) thinkDone = false;
-  else if (!thinkDone && t >= T - 0.5 && t < T + 0.3){ thinkDone = true; think(); }
-}, 40);
+  else if (!thinkDone && t >= T - 0.5 && t < T + 2){ thinkDone = true; if (think() && t > T - 0.2){ try { au.currentTime = Math.max(0, T - 0.5); } catch(e){} } }   /* g202612181739 ⓪: 画面を消していてタイマーが遅れて裏面に入りかけていても、裏面の手前に戻して止まる */
+}
+setInterval(thinkCheck, 40); wire("timeupdate", thinkCheck);
 /* 再生位置を覚えておく（Braveが落ちても、開き直せば同じカードの同じ位置から続けられる） */
 setInterval(() => { if (hasAudio && playing && !au.paused && card()){ try { localStorage.setItem("rp_pos", JSON.stringify({ id: card().id, t: Math.round(au.currentTime * 10) / 10 })); } catch(e){} } }, 3000);
 
@@ -3203,11 +3237,10 @@ board.addEventListener("contextmenu", e => { if (e.target.closest && e.target.cl
 $("play").onclick = () => thinking ? endThink(true) : playing ? stop() : start();
 $("selHide").onchange = e => { S.hide = e.target.value; allShown = false; save(); update(); };
 $("selThink").onchange = e => { S.think = +e.target.value; save(); };
-$("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); clzOpen = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
+$("ladAll").onclick = () => { const r = ladFrameAll(); $("ladMsg").textContent = r.rows ? r.cards + "枚のカードの縦並列 " + r.rows + " か所に枠をつけました（☁で同期すると反映されます）" : "枠をつける縦並列は、もうありません"; };
+$("ladUndo").onclick = () => { const r = ladFrameUndo(); $("ladMsg").textContent = r.rows ? r.cards + "枚のカードの枠 " + r.rows + " か所を外しました。以後、自動ではつけません（『一括でつける』を押すと再開）" : "外す自動の枠はありません。以後、自動ではつけません"; };
+$("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
 $("lgBtn").onclick = () => { const b = $("lgBox"), o = b.hidden; hide(b, !o); $("lgBtn").setAttribute("aria-expanded", o ? "true" : "false"); };
-board.addEventListener("click", e => { if (!board.classList.contains("clz")) return; const bt = e.target.closest && e.target.closest(".clzb"), h = e.target.closest && e.target.closest(".hl");
-  if (bt){ e.stopPropagation(); e.preventDefault(); const b = bt.closest(".blk"), gs = [...new Set([...b.querySelectorAll(".hl")].map(x => x.dataset.hg))], allOpen = gs.every(g => clzOpen.has(g)); gs.forEach(g => { if (allOpen) clzOpen.delete(g); else clzOpen.add(g); }); update(); if (!allOpen) clzDoneCheck(); return; }
-  if (h && h.classList.contains("hcv")){ e.stopPropagation(); e.preventDefault(); clzOpen.add(h.dataset.hg); update(); clzDoneCheck(); } }, true);
 /* ---- 対応関係の光らせ方：対応づけたブロックは b.pr（同じ印）を持つ。どれか1つをタップすると、同じ印のブロックが一緒に光る。印は図の直し(S.cv)に入るので同期される ---- */
 function pairLit(gid){ board.querySelectorAll(".blk.pairlit").forEach(x => x.classList.remove("pairlit")); if (!gid) return 0; const m = [...board.querySelectorAll(".blk[data-pr]")].filter(x => x.dataset.pr === gid); if (m.length < 2) return 0; m.forEach(x => x.classList.add("pairlit")); return m.length; }
 board.addEventListener("click", e => { if (blkLevel === "pair") return; const b = e.target.closest && e.target.closest(".blk"); pairLit(b && b.dataset.pr ? b.dataset.pr : ""); }, true);
@@ -3254,8 +3287,8 @@ let npOn = false, npSig = "", npT = 0;
 function nativeSync(){
   if (!NPB || (!playing && !npOn)) return;
   const c = card(); if (!c) return;
-  const p = !!playing && !thinking;
-  const tx = thinking ? "考える時間（「続き」で進む）" : (cur >= 0 && cur < utts.length ? String(utts[cur].text || "") : "");
+  const p = !!playing;      /* g202612181739 ⓪: 考える時間のあいだも「再生中」のまま(本体の CPU を眠らせない・音声フォーカスを保つ。眠ると待ちの秒数がずれる) */
+  const tx = thinking ? "考える時間（一時停止ボタンで続きへ）" : (cur >= 0 && cur < utts.length ? String(utts[cur].text || "") : "");
   const sig = c.id + "|" + tx + "|" + p + "|" + (S.focus || "duck");
   if (sig === npSig) return; npSig = sig; npOn = true;
   NPB.set({ title: c.title || "ロジックチャート", text: tx.slice(0, 140), playing: p, mode: S.focus || "duck" }).catch(() => {});
@@ -3500,10 +3533,10 @@ $("txtAll").onclick = () => exportCards(false); $("txtChg").onclick = () => expo
 const G_FOLDER = "logic_chart_sync", G_FOLDER_OLD = "論証フローチャート同期", G_FILE = "編集データ.json", G_SCOPE = "https://www.googleapis.com/auth/drive.file", G_SCOPE_R = "https://www.googleapis.com/auth/drive.readonly";
 /* 名前を英語にそろえる前の名前。見つからないときは前の名前で探し、見つかったら新しい名前に直す（ドライブ側を先に直していなくても動く） */
 const OLD_NAME = { "decision_tree_inbox.json": "DB送信.json", "decision_tree_placement.json": "DB配置.json" };
-const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})]];
+const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
 let gTok = "", gExp = 0, gBusy = false, gTokR = "", gExpR = 0, gReadOff = false;
 function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S.newCards[k] && S.newCards[k].pend); if (!pend.length) return o; const r = Object.assign({}, o); pend.forEach(k => delete r[k]); return r; }   /* 保存していない新しいカードは同期しない */
-function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, study: { rev: S.rev, log: S.log } }; }
+function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rd: S.rd || {}, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
 /* g202612092124 ③: 混ぜる単位は『カード1枚×種類』ごと（図の直し cv は、カードの文・図・枠ぜんぶで1つ）。新しい時刻の方が丸ごと勝つので、同じカードを前回の同期のあとにこの端末とドライブの両方で直していたときは、負けた側の直しが消えていた。
@@ -3816,7 +3849,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612181609";
+const VER = "版 202612181805";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4954,7 +4987,10 @@ function renderPl(){
   d.ids.forEach((id, k) => { const r = el("div", "plr" + (d.off.includes(id) ? " off" : "") + (plSel.has(id) ? " sel" : "")), no = el("span", "pn"); no.textContent = String(k + 1); r.dataset.id = id;
     const h = el("span", "plh"); h.textContent = "⠿"; h.setAttribute("aria-label", plTitle(id) + "を動かす（ドラッグ）"); h.title = "ドラッグして動かす"; h.onpointerdown = e => plDragStart(e, id, r);
     const sk = el("input"); sk.type = "checkbox"; sk.className = "plsel"; sk.checked = plSel.has(id); sk.setAttribute("aria-label", plTitle(id) + "を選ぶ"); sk.onchange = () => { if (sk.checked) plSel.add(id); else plSel.delete(id); r.classList.toggle("sel", sk.checked); sl.textContent = plSel.size ? "選択中 " + plSel.size + " 枚" : ""; sc0.disabled = !plSel.size; };
-    const t = el("span", "pt"); t.textContent = plTitle(id); if (parOf(id)){ const kd = el("span", "kid", "↳"); kd.title = "親：" + plTitle(parOf(id)); t.prepend(kd); }
+    const t = el("span", "pt plgo"); t.textContent = plTitle(id); if (parOf(id)){ const kd = el("span", "kid", "↳"); kd.title = "親：" + plTitle(parOf(id)); t.prepend(kd); }
+    t.setAttribute("role", "button"); t.tabIndex = 0; t.setAttribute("aria-label", plTitle(id) + "を再生ページで開く");      /* g202612181739 ⑤: カード名を押すと、そのカードの再生ページ(プレイヤー)へ */
+    const go = () => { const n = CARDS.findIndex(c => c.id === id); if (n < 0){ toast("このカードは見つかりません", "ng", 2500); return; } try { if (!$("plDlg").hidden) dlgShow("pl", false); } catch(e){} openCardAt(n); };
+    t.onclick = go; t.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } };
     const ol = el("label"), oc = el("input"); oc.type = "checkbox"; oc.checked = d.off.includes(id); ol.append(oc, document.createTextNode("今回は外す")); oc.onchange = () => plPut({ ids: d.ids, off: oc.checked ? d.off.concat([id]) : d.off.filter(x => x !== id) });
     const x = mkBtn("grad", "×"); x.setAttribute("aria-label", plTitle(id) + "を再生順から消す"); x.onclick = () => plPut({ ids: d.ids.filter(v => v !== id), off: d.off });
     r.append(h, sk, no, t, ol, x); lst.append(r); });

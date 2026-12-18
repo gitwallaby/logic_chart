@@ -137,6 +137,33 @@ public class LcTtsPlugin extends Plugin {
         });
     }
 
+    /**
+     * 無音の読み上げ(g202612181739 ⓪)。「考える時間」の秒数を、画面を消していても Android 本体の側で数えるために使う。
+     * silence({ms, id}) → 前の読み上げが終わったあとに、ms ミリ秒の無音を入れる。始まり・終わりは tts イベント(id)で知らせる。
+     */
+    @PluginMethod
+    public void silence(final PluginCall call) {
+        Integer msObj = call.getInt("ms", 0);
+        final long ms = Math.max(0, Math.min(msObj == null ? 0 : msObj.intValue(), 600000));
+        final String id = call.getString("id", "s");
+        whenReady(new Runnable() {
+            @Override
+            public void run() {
+                if (!ready) {
+                    call.reject("端末の読み上げを始められませんでした");
+                    return;
+                }
+                try {
+                    int r = tts.playSilentUtterance(ms, TextToSpeech.QUEUE_ADD, id);
+                    if (r == TextToSpeech.SUCCESS) call.resolve();
+                    else call.reject("無音を受け付けませんでした");
+                } catch (Exception e) {
+                    call.reject("無音の待ちに失敗しました: " + e.getMessage());
+                }
+            }
+        });
+    }
+
     @PluginMethod
     public void stop(PluginCall call) {
         try {

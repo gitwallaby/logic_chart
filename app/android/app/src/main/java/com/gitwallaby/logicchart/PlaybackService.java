@@ -11,6 +11,11 @@ import android.content.pm.ServiceInfo;
 import android.graphics.drawable.Icon;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
+import android.media.MediaMetadata;
+import android.media.session.MediaSession;
+import android.media.session.PlaybackState;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Handler;
@@ -48,6 +53,10 @@ public class PlaybackService extends Service {
     private AudioManager am;
     private AudioFocusRequest focusReq;
     private String heldMode = null;
+    /** イヤホン・Bluetooth のボタンを受けるためのメディアセッション(g202612181739 ⑦) */
+    private MediaSession session;
+    /** 無音を鳴らし続けて、このアプリを『音を出しているアプリ』にする(イヤホンのボタンが、同時に鳴っている jazz radio などより先にこちらへ届くように) */
+    private AudioTrack silent;
 
     private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
         @Override
@@ -103,6 +112,102 @@ public class PlaybackService extends Service {
         ch.setDescription("カードの読み上げ中に、いま読んでいる文と操作ボタンを出します");
         ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
+        try {
+            session = new MediaSession(this, "logicchart");
+            session.setCallback(new MediaSession.Callback() {
+                @Override
+                public void onPlay() {
+                    LcPlaybackPlugin.emit("play");
+                }
+
+                @Override
+                public void onPause() {
+                    LcPlaybackPlugin.emit("pause");
+                }
+
+                @Override
+                public void onStop() {
+                    LcPlaybackPlugin.emit("pause");
+                }
+
+                @Override
+                public void onSkipToNext() {
+                    LcPlaybackPlugin.emit("next");
+                }
+
+                @Override
+                public void onSkipToPrevious() {
+                    LcPlaybackPlugin.emit("prev");
+                }
+            });
+        } catch (Exception e) {
+            session = null;
+        }
+    }
+
+    /** セッションの状態(再生中/一時停止)と表示を更新し、イヤホンのボタンの宛先を自分にする */
+    private void updateSession() {
+        if (session == null) return;
+        try {
+            long acts = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE
+                    | PlaybackState.ACTION_STOP | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+            PlaybackState ps = new PlaybackState.Builder()
+                    .setActions(acts)
+                    .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
+                            PlaybackState.PLAYBACK_POSITION_UNKNOWN, playing ? 1f : 0f)
+                    .build();
+            session.setPlaybackState(ps);
+            session.setMetadata(new MediaMetadata.Builder()
+                    .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, text)
+                    .build());
+            if (!session.isActive()) session.setActive(true);
+        } catch (Exception e) {
+            // セッションを更新できなくても再生は続ける
+        }
+    }
+
+    private void startSilent() {
+        if (silent != null) return;
+        try {
+            AudioAttributes aa = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build();
+            AudioFormat af = new AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(8000)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build();
+            byte[] zero = new byte[16000];
+            AudioTrack t = new AudioTrack.Builder()
+                    .setAudioAttributes(aa)
+                    .setAudioFormat(af)
+                    .setBufferSizeInBytes(zero.length)
+                    .setTransferMode(AudioTrack.MODE_STATIC)
+                    .build();
+            t.write(zero, 0, zero.length);
+            t.setLoopPoints(0, 8000, -1);
+            t.play();
+            silent = t;
+        } catch (Exception e) {
+            silent = null;
+        }
+    }
+
+    private void stopSilent() {
+        if (silent == null) return;
+        try {
+            silent.stop();
+        } catch (Exception e) {
+            // 止められなくても手放す
+        }
+        try {
+            silent.release();
+        } catch (Exception e) {
+            // 何もしない
+        }
+        silent = null;
     }
 
     @Override
@@ -148,10 +253,13 @@ public class PlaybackService extends Service {
         if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(NID, n);
         entered = true;
+        startSilent();
+        updateSession();
     }
 
     /** 再生中だけウェイクロックと音声フォーカスを持つ。一時停止のあいだは手放す(通知は残る) */
     private void sync() {
+        updateSession();
         if (playing) {
             if (wl == null) {
                 PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -218,7 +326,9 @@ public class PlaybackService extends Service {
         if (playing) b.addAction(action(android.R.drawable.ic_media_pause, "一時停止", A_PAUSE, 2));
         else b.addAction(action(android.R.drawable.ic_media_play, "再生", A_PLAY, 2));
         b.addAction(action(android.R.drawable.ic_media_next, "次へ", A_NEXT, 3));
-        b.setStyle(new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2));
+        Notification.MediaStyle ms = new Notification.MediaStyle().setShowActionsInCompactView(0, 1, 2);
+        if (session != null) ms.setMediaSession(session.getSessionToken());
+        b.setStyle(ms);
         return b.build();
     }
 
@@ -226,6 +336,12 @@ public class PlaybackService extends Service {
         if (wl != null && wl.isHeld()) wl.release();
         abandonFocus();
         entered = false;
+        stopSilent();
+        try {
+            if (session != null) session.setActive(false);
+        } catch (Exception e) {
+            // 何もしない
+        }
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
     }
@@ -240,6 +356,16 @@ public class PlaybackService extends Service {
     public void onDestroy() {
         if (wl != null && wl.isHeld()) wl.release();
         abandonFocus();
+        stopSilent();
+        try {
+            if (session != null) {
+                session.setActive(false);
+                session.release();
+            }
+        } catch (Exception e) {
+            // 何もしない
+        }
+        session = null;
         running = false;
         inst = null;
         super.onDestroy();
