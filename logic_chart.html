@@ -3875,7 +3875,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612182325";
+const VER = "版 202612231218";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4434,6 +4434,56 @@ function kNear(nm, src){ const cr = kCore(nm); if (!cr || !KMAP) return []; cons
 function kBuild(){ const byTitle = {}, loose = {}, core = {}; CARDS.forEach(c => { [c.title, c.title0].forEach((tt, i) => { if (i && (tt === undefined || tt === c.title)) return; const k = kn(tt); (byTitle[k] = byTitle[k] || []).push(c); const l = kLoose(tt); if (l) (loose[l] = loose[l] || []).push(c); const cr = kCore(tt); if (cr) (core[cr] = core[cr] || []).push(c); }); });   /* 版 202612182325: 題名を変えたカードは、変える前の題名(title0)でも見つかるようにする */
   KMAP = { byTitle, loose, core, per: {}, ref: CARDS };
   Object.keys(S.kian || {}).forEach(src => { const d = S.kian[src]; (d.rows || []).forEach(r => { const seen = {}; (r.ro || []).forEach(nm => { const c = kFind(nm, src); if (c && !seen[c.id]) { seen[c.id] = 1; const arr = (KMAP.per[c.id] = KMAP.per[c.id] || []); const ek0 = src + "|" + kn(r.q).slice(0, 40), nn = arr.filter(x => x.src === src && x.ek0 === ek0).length; arr.push({ src, ek0, ek: nn ? ek0 + "|" + (nn + 1) : ek0, yr: r.yr || d.yr || "", r }); } }); }); }); }
+/* 起案の振り返りCSV（g202612231200 ③。案12・案11）: 列=種類・設問・論証名・要点・起案の引用・あてはめ・ミスの種類。種類は「規範」か「落とした点」。
+   カードがある論証は補足に書き足すだけ。無い規範は題名だけの新しいカード（タグ『起案由来』。1ファイル10枚まで。規範の文は入れない）。落とした点は補足とタグ『ミスの種類:…』。同じファイルを取り込み直すと、その起案の分だけ置き換える */
+const KF_TYPES = ["拾い漏れ", "規範不足", "あてはめ不足"], KF_MAX = 10;
+function kfTry(text, fname){
+  const rows = csvParse(text); if (!rows.length) return null;
+  const head = rows[0].map(h => String(h).normalize("NFKC").trim()), ix = n => head.indexOf(n);
+  const c = { k: ix("種類"), q: ix("設問"), nm: ix("論証名"), pt: ix("要点"), qu: ix("起案の引用"), ap: ix("あてはめ"), ty: ix("ミスの種類") };
+  if (c.k < 0 || c.nm < 0 || c.pt < 0) return null;
+  const g = (r, i) => i >= 0 && r[i] != null ? String(r[i]).replace(/[⟦⟧]/g, "").trim() : "";
+  const all = rows.slice(1).map(r => ({ k: g(r, c.k), q: g(r, c.q), nm: g(r, c.nm).replace(/^[(（]\s*新規\s*[)）]\s*/, "").trim(), pt: g(r, c.pt), qu: g(r, c.qu), ap: g(r, c.ap), ty: g(r, c.ty) })).filter(o => o.pt || o.nm);
+  const src = String(fname || "起案").replace(/\.[A-Za-z0-9]+$/, "").replace(/\s*\(\d+\)$/, "").replace(/_振り返り.*$/, "") || "起案";
+  if (!KMAP || KMAP.ref !== CARDS) kBuild();
+  const made = [], over = [], near = [];
+  all.filter(o => o.k === "規範").forEach(o => { const nm = o.nm; if (!nm || /^[(（［\[]/.test(nm) || nm.length > 80 || kFind(nm, src)) return;
+    const k = kn(nm); if (Object.values(S.newCards || {}).some(n => n && !n.pend && kn(n.title || "") === k)) return;
+    if (made.length >= KF_MAX){ if (!over.includes(nm)) over.push(nm); return; }
+    const cand = kNear(nm, src);
+    const id = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); S.newCards[id] = { id, title: nm, deck: (kSubj(src) || [""])[0], imp: 2, front: "", back: "", tags: ["起案由来"], ts: Date.now(), auto: 1 }; st("new", id); made.push(nm);
+    if (cand.length) near.push({ nm, cand }); CARDS = liveCards(); kBuild(); });
+  const per = { r: new Map(), m: new Map() }, lost = []; let linked = 0, miss = 0;
+  all.forEach(o => { const isR = o.k === "規範"; if (!isR && o.k !== "落とした点") return;
+    const cd = o.nm ? kFind(o.nm, src) : null, q = o.q ? o.q + "｜" : "";
+    const line = isR ? q + o.pt + (o.qu ? "（起案：「" + o.qu + "」）" : "") + (o.ap ? "\n　あてはめ：" + o.ap : "") : q + (o.ty ? o.ty + "：" : "") + o.pt;
+    if (!cd){ if (!over.includes(o.nm)) lost.push((o.nm ? o.nm + "：" : "") + line); return; }
+    const m = isR ? per.r : per.m; if (!m.has(cd.id)) m.set(cd.id, { c: cd, lines: [], types: new Set() });
+    const e = m.get(cd.id); if (!e.lines.includes(line)) e.lines.push(line); if (!isR && KF_TYPES.includes(o.ty)) e.types.add(o.ty);
+    if (isR) linked++; else miss++; });
+  if (!S.kx) S.kx = {};
+  [["r", "kf-r:" + src, "起案で使った規範（" + src + "）"], ["m", "kf-m:" + src, "起案で落とした点（" + src + "）"]].forEach(([key, iid, name]) => {
+    const ids = new Set([...per[key].keys(), ...Object.keys(S.kx).filter(cid => (S.kx[cid] || []).some(x => x.id === iid))]);
+    ids.forEach(cid => { const before = S.kx[cid] || [], e = per[key].get(cid), arr = before.slice(), i = arr.findIndex(x => x.id === iid);
+      if (e){ const it = { id: iid, n: name, t: e.lines.join("\n") }; if (i >= 0) arr[i] = it; else arr.push(it); } else if (i >= 0) arr.splice(i, 1);
+      if (JSON.stringify(arr) === JSON.stringify(before)) return;
+      if (arr.length) S.kx[cid] = arr; else delete S.kx[cid]; st("kx", cid); }); });
+  per.m.forEach(e => { if (!e.types.size) return; const t = tagsOf(e.c).slice(); let ch = false; e.types.forEach(ty => { const tg = "ミスの種類:" + ty; if (!t.includes(tg)){ t.push(tg); ch = true; } }); if (ch) bulkSetTags(e.c, t); });
+  save(); kBuild();
+  return { src, n: all.length, made, over, near, linked, miss, lost };
+}
+/* 振り返りの取り込み結果 */
+function kfResult(out, r){
+  const box = el("div", "kres"), lines = [];
+  const h = el("div"); h.textContent = "✔ 起案の振り返り（" + r.src + "）：規範 " + r.linked + " 件・落とした点 " + r.miss + " 件をカードの補足へ。新しい題名だけのカード " + r.made.length + " 枚。"; box.append(h);
+  const sec = (title, list) => { if (!list.length) return; const b = el("div"); b.innerHTML = "<b></b>"; b.firstChild.textContent = title; box.append(b); const ul = el("ul"); list.forEach(x => { const li = el("li"); li.textContent = x; ul.append(li); lines.push("・" + x); }); box.append(ul); };
+  sec("新しく作ったカード", r.made);
+  sec("似た題名のカードがある新規カード（同じ内容なら片方を消す）", r.near.map(x => x.nm + "　→ 近い題名：" + x.cand.join(" ／ ")));
+  sec("10枚を超えたので作らなかったカード", r.over);
+  sec("カードが分からず入れられなかった点", r.lost);
+  if (lines.length) box.append(mkBtn("", "この一覧をコピー", () => kCopy("起案の振り返りの取り込み（" + r.src + "）\n" + lines.join("\n"))));
+  out.append(box);
+}
 function kImport(text, fname){
   const rows = csvParse(text); if (rows.length < 2) throw new Error("データの行がありません（1行目は列の名前です）。");
   const head = rows[0].map(h => String(h).normalize("NFKC")), col = (re, idx) => head.findIndex((h, i) => re.test(h) && (idx == null || (h.match(/([1-3])\s*$/) || [])[1] === String(idx)));
@@ -4754,13 +4804,16 @@ $("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.targe
   catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
 $("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; const out = $("kMsg"); out.textContent = "読み込み中…";
   /* g202612030927 ⑦: 複数のCSVを一度に選べる(Apps Script が1つのフォルダに出した起案チェックのCSVをまとめて取り込むため) */
-  const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, ng = [], rs = []; let kpN = 0;
+  const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, ng = [], rs = [], fr = []; let kpN = 0;
   for (const f of fs){
     try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
       { const pgN = kpTry(text); if (pgN != null){ kpN += pgN; continue; } }
+      { const x = kfTry(text, f.name); if (x){ fr.push(x); continue; } }
       const r = kImport(text, f.name); tot.f++; tot.n += r.n; tot.hit += r.hit; tot.auto += r.auto; tot.keep += r.keep; tot.made.push(...r.made); rs.push(r);
     } catch(err){ ng.push(f.name + "（" + (err && err.message || err) + "）"); }
   }
+  const kfShow = () => { fr.forEach(x => kfResult(out, x)); if (fr.length){ renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter(); } };
+  if (!rs.length && fr.length){ out.textContent = ng.length ? "取り込めなかったファイル：" + ng.join("／") : ""; kfShow(); toast("起案の振り返りを取り込みました", "ok"); return; }
   if (!rs.length && kpN && !ng.length){ out.textContent = "✔ 起案済みの印を " + kpN + " 件取り込みました（『過去問の進み』のタブで見られます）。"; toast("起案済みの印を取り込みました", "ok"); try { renderProg(); } catch(e){} return; }
   if (fs.length === 1 && rs.length === 1){ const r = rs[0];
     out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認必須にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "");
@@ -4769,6 +4822,7 @@ $("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); 
   }
   if (kpN){ const d = el("div"); d.textContent = "起案済みの印も " + kpN + " 件取り込みました。"; out.append(d); }
   rs.forEach(r => { if (rs.length > 1){ const h = el("div"); h.innerHTML = "<b>― " + String(r.src).replace(/[<>&]/g, "") + " ―</b>"; out.append(h); } kResultList(out, r); });
+  kfShow();
   if (rs.length){ toast("起案チェックを取り込みました", "ok"); renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter(); }
   else { out.textContent = "取り込めませんでした：" + ng.join("／"); toast("取り込めませんでした", "ng"); } };
 $("kClr").onclick = () => { if (!S.kian || !Object.keys(S.kian).length){ $("kMsg").textContent = "起案チェックのデータは、ありません。"; return; } if (!confirm("取り込んだ起案チェックのデータを、全部消します（同期すると、ほかの端末からも消えます）。よろしいですか？")) return; Object.keys(S.kian).forEach(k => st("kian", k)); S.kian = {}; save(); kBuild(); renderKian(); renderTags(true); renderTagFilter(); refilter(); $("kMsg").textContent = "消しました。"; };
