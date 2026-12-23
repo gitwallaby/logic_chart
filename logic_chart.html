@@ -3800,7 +3800,7 @@ async function gTokenR(){
   const r = await NAUTH.authorize({ scopes: [G_SCOPE_R] }); gTokR = r.accessToken; gExpR = Date.now() + 3000 * 1000; return gTokR;
 }
 async function gReadOthers(ownId){
-  const tok = await gTokenR(), hd = { Authorization: "Bearer " + tok };
+  const tok = NAUTH ? await gTokenR() : gTok, hd = { Authorization: "Bearer " + tok };   /* g202612231658 ⑨: PCのページも、アプリが作った編集データを読む */
   const lr = await fetch("https://www.googleapis.com/drive/v3/files?spaces=drive&pageSize=30&orderBy=modifiedTime%20desc&fields=files(id,name,modifiedTime,size)&q=" + Q("name='" + G_FILE + "' and trashed=false"), { headers: hd });
   if (!lr.ok) throw new Error("ドライブの一覧を読めません（" + lr.status + "）");
   const L = ((await lr.json()).files || []).filter(f => f.id !== ownId);
@@ -3829,12 +3829,12 @@ async function gSync(){
       n = mergeSnap(remote); }
     /* アプリだけ: PCのページが作った編集データも、読むだけの権限で探して混ぜる */
     let oth = null, othErr = "";
-    if (NAUTH && !gReadOff){
-      gMsg("PCのページが作った編集データを探しています…");
+    if ((NAUTH || gRead) && !gReadOff){
+      gMsg(NAUTH ? "PCのページが作った編集データを探しています…" : "アプリの編集データを確認中…");
       try { oth = await gReadOthers(fl ? fl.id : ""); n += oth.n; }
       catch(e){ othErr = String((e && e.message) || e); if (/許可|キャンセル|拒否|9301|12501|10:|16:|閉じ/.test(othErr)) gReadOff = true; }
     }
-    const othTxt = !NAUTH ? "" : oth ? (oth.got ? "　PC側の編集データ：" + oth.got + " 個を読み込みました（" + oth.n + " 件）" : "　PC側の編集データ：見つかりませんでした（ドライブに他の「" + G_FILE + "」は見えません）") : "　PC側の編集データ：読めませんでした（" + othErr + "）";
+    const othTxt = !NAUTH ? (oth && oth.got ? "　アプリの編集データも読み込みました（" + oth.n + " 件）" : othErr ? "　アプリの編集データ：読めませんでした（" + othErr + "）" : "") : oth ? (oth.got ? "　PC側の編集データ：" + oth.got + " 個を読み込みました（" + oth.n + " 件）" : "　PC側の編集データ：見つかりませんでした（ドライブに他の「" + G_FILE + "」は見えません）") : "　PC側の編集データ：読めませんでした（" + othErr + "）";
     if (noData){
       S.gLast = Date.now(); S.ejDirty = 0; save(); unsPaint();
       const have = (fl ? 1 : 0) + (oth ? oth.got : 0);
@@ -3988,7 +3988,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612231728";
+const VER = "版 202612231735";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
