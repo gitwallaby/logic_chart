@@ -474,6 +474,42 @@ body{padding-bottom:150px}
 .plr .kid{color:#7fd0c8;font-size:12px;margin-right:4px}
 .plr .plgo{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(127,208,200,.5);text-underline-offset:3px}
 #fixTa{width:100%;min-height:6em}
+
+/* g202612231426 ③: ボタンの意味が分かる小さな絵（文字はそのまま）と、控えめな動き */
+#tabPlay::before{content:"▶\00a0"}
+#tabCards::before,#plBrowse::before{content:"🗂\00a0"}
+#tabProg::before{content:"📊\00a0"}
+#prevCard::before,#prevCard2::before{content:"◀\00a0"}
+#showAll::before,#csvSample::before{content:"👁\00a0"}
+#reshuf::before{content:"🔀\00a0"}
+#qClr::before,#cbSelClr::before,#npCancel::before,#ncCancel::before{content:"✖\00a0"}
+#dAll::before,#cbSelAllF::before{content:"☑\00a0"}
+#dNone::before{content:"☐\00a0"}
+.grad[data-v=pl]::before{content:"🎵\00a0"}
+.grad[data-v=res]::before{content:"🔍\00a0"}
+#cbAddTop::before{content:"⤒\00a0"}
+#cbAddEnd::before{content:"⤓\00a0"}
+#cbMore::before,#tgAdd::before{content:"＋\00a0"}
+#rdAdd::before,#npSave::before,#ncSave::before,#fixOk::before,#gSave::before{content:"💾\00a0"}
+#ladAll::before{content:"🔲\00a0"}
+#ladUndo::before,#blkRevert::before{content:"↶\00a0"}
+#imp2::before{content:"🔄\00a0"}
+#ejIn::before,#csvIn::before,#kIn::before,#hxIn::before,#ncSample::before{content:"📄\00a0"}
+#kClr::before,#ncDel::before,#treeClr::before,button[data-op=del]::before{content:"🗑\00a0"}
+#csvOut::before,#txtAll::before,#txtChg::before,#kpOut::before,#editOut::before{content:"📤\00a0"}
+#tagPick::before{content:"🏷\00a0"}
+#cmTtlOk::before,#ncEdit::before{content:"✎\00a0"}
+#blkEnd::before{content:"✔\00a0"}
+#blkEndSync::before{content:"☁\00a0"}
+#fixSkip::before{content:"⏭\00a0"}
+#imp1::before{content:"📂\00a0"}
+#nextCard::after,#nextCard2::after{content:"\00a0▶"}
+@media (prefers-reduced-motion:no-preference){
+.grad,.cardnav button,.btns button,.tabs button,.speed button,.ctx button,#ctlStudy button,.tbar button,.act button,.cmbtn{transition:scale .12s,filter .12s}
+.grad:active,.cardnav button:active,.btns button:active,.tabs button:active,.speed button:active,.ctx button:active,#ctlStudy button:active,.tbar button:active,.act button:active,.cmbtn:active{scale:.95;filter:brightness(1.18)}
+@keyframes uiIn{from{opacity:0;translate:0 6px}}
+.ovl:not([hidden])>.ovlbox,dialog[open],.ctx:not([hidden]),details[open]>:not(summary){animation:uiIn .16s ease-out}
+}
 </style>
 </head>
 <body>
@@ -827,6 +863,7 @@ if (NPB){ insetPaint(); setTimeout(insetPaint, 700); setTimeout(insetPaint, 2500
 /* タグの条件（g202611271821）: S.tagRule = "auto"(種類ごと。既定) | "any"(どれか1つ) | "all"(全部含む)。前の S.tagMode の "all" は "all" に引き継ぐ。S.plCur = いま使うプレイリストの名前（端末ごと。"main" は前からある再生順＝『メイン』） */
 if (!["auto", "any", "all"].includes(S.tagRule)) S.tagRule = S.tagMode === "all" ? "all" : "auto";
 if (typeof S.plCur !== "string" || !S.plCur) S.plCur = "main";
+if (!S.ar || typeof S.ar !== "object") S.ar = {};      /* g202612231426 ①: 自動で読んだファイルの記録（同期あり kind ar）。"add"={v:追加ファイルの日時}、"csv:ファイルid"={v:中身の印} */
 if (!S.rdict || typeof S.rdict !== "object") S.rdict = {};      /* g202612181936 追記③: 読みの辞書。S.rdict[単語] = { r: 読み }（同期あり kind rdict。読み上げるときだけ置き換え、画面の文字は変えない） */
 if (!S.ttl || typeof S.ttl !== "object") S.ttl = {};      /* g202612181550 (4): 題名の変更。S.ttl[カードid] = { t: 新しい題名, ts }（同期あり kind ttl） */
 if (!S.cpar || typeof S.cpar !== "object") S.cpar = {};      /* g202612091246 ⑩: カードの親子。S.cpar[子のid] = { p: 親のid }（1枚の子に親は1枚。同期あり kind cpar） */
@@ -3559,10 +3596,12 @@ $("txtAll").onclick = () => exportCards(false); $("txtChg").onclick = () => expo
 const G_FOLDER = "logic_chart_sync", G_FOLDER_OLD = "論証フローチャート同期", G_FILE = "編集データ.json", G_SCOPE = "https://www.googleapis.com/auth/drive.file", G_SCOPE_R = "https://www.googleapis.com/auth/drive.readonly";
 /* 名前を英語にそろえる前の名前。見つからないときは前の名前で探し、見つかったら新しい名前に直す（ドライブ側を先に直していなくても動く） */
 const OLD_NAME = { "decision_tree_inbox.json": "DB送信.json", "decision_tree_placement.json": "DB配置.json" };
-const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})], ["rdict", o => o.rdict, () => S.rdict || (S.rdict = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
-let gTok = "", gExp = 0, gBusy = false, gTokR = "", gExpR = 0, gReadOff = false;
+const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})], ["rdict", o => o.rdict, () => S.rdict || (S.rdict = {})], ["ar", o => o.ar, () => S.ar || (S.ar = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
+let gTok = "", gExp = 0, gBusy = false, gTokR = "", gExpR = 0, gReadOff = false, gRead = false;
+/* g202612231426 ①: PCのページの許可＝今までの drive.file に、読むだけの drive.readonly を足す（断られたら S.readOff=1 で、足さずに同期する） */
+const gScope = () => S.readOff ? G_SCOPE : G_SCOPE + " " + G_SCOPE_R;
 function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S.newCards[k] && S.newCards[k].pend); if (!pend.length) return o; const r = Object.assign({}, o); pend.forEach(k => delete r[k]); return r; }   /* 保存していない新しいカードは同期しない */
-function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rd: S.rd || {}, rdict: S.rdict || {}, study: { rev: S.rev, log: S.log } }; }
+function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rd: S.rd || {}, rdict: S.rdict || {}, ar: S.ar || {}, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
 /* g202612092124 ③: 混ぜる単位は『カード1枚×種類』ごと（図の直し cv は、カードの文・図・枠ぜんぶで1つ）。新しい時刻の方が丸ごと勝つので、同じカードを前回の同期のあとにこの端末とドライブの両方で直していたときは、負けた側の直しが消えていた。
@@ -3584,7 +3623,7 @@ function cvConflictKeep(id, lost, o){
     cvc.stamp = String(Date.now()); st("new", nid); st("cv", nid); return true;
   } catch(e){ return false; }
 }
-function mergeSnap(o){
+function mergeSnap(o, opt){
   let n = 0; const cvBase = (() => { const b = baseGet(); return b && b.st && b.st.cv ? b : null; })();
   G_KINDS.forEach(([kind, pickR, pickL]) => {
     const R = pickR(o) || {}, L = pickL(), ids = new Set(Object.keys(R).concat(Object.keys(L)));
@@ -3594,7 +3633,7 @@ function mergeSnap(o){
       const adopt = rt > lt || (rt === lt && !hasL && hasR && !(k in S.ts));
       if (kind === "cv" && hasL && hasR && cvKey(L[id]) !== cvKey(R[id])){
         let lch, rch; if (cvBase){ const bk = cvBase.st.cv[id] ? cvKey(cvBase.st.cv[id]) : null; lch = cvKey(L[id]) !== bk; rch = cvKey(R[id]) !== bk; } else { const g = S.gLast || 0; lch = lt > g; rch = rt > g; }
-        if (lch && rch && cvConflictKeep(id, adopt ? L[id] : R[id], o)) n++;
+        if (lch && rch && (adopt || !(opt && opt.auto)) && cvConflictKeep(id, adopt ? L[id] : R[id], o)) n++;   /* 自動で読む追加ファイルは、ファイル側が古くて負けたときは競合カードを作らない */
       }
       if (!adopt) return;
       if (hasR){ if (JSON.stringify(L[id]) !== JSON.stringify(R[id])){ L[id] = R[id]; n++; } }
@@ -3620,6 +3659,71 @@ async function gBackup(fo, body){
   for (const f of all.slice(3)){ if (!f.id) continue; try { await gApi("https://www.googleapis.com/drive/v3/files/" + f.id, { method: "DELETE" }); } catch(e){ failed++; } }
   return { made: true, failed };
 }
+/* g202612231426 ①: ☁のとき、まだ読んでいないファイルを決まった2つのフォルダから自動で読む（読む許可だけを使い、ドライブのファイルは変えない）。
+   logic_chart_sync＝『編集データ_追加_(日時).json』のいちばん新しい1本（追加ファイルは前の分も中に入っているので、古いものは読まない）。
+   kian_check_csv＝起案チェック・起案の振り返り・起案の進みの CSV（中身が変わったものだけ。古い順） */
+const AR_FOLDERS = { add: "logic_chart_sync", csv: "kian_check_csv" }, AR_ADD_RE = /^編集データ_追加_[(（]?(\d{12})[)）]?\.json$/;
+async function gList(q, fields){
+  const out = []; let tok = "";
+  do { const j = await (await gApi("https://www.googleapis.com/drive/v3/files?spaces=drive&pageSize=1000&fields=nextPageToken,files(" + fields + ")&q=" + Q(q) + (tok ? "&pageToken=" + Q(tok) : ""))).json(); out.push(...(j.files || [])); tok = j.nextPageToken || ""; } while (tok);
+  return out;
+}
+async function gIn(folderName, fields){
+  const fos = await gList("name='" + folderName + "' and mimeType='application/vnd.google-apps.folder' and trashed=false and 'me' in owners", "id");
+  if (!fos.length) return [];
+  return gList("(" + fos.map(f => "'" + f.id + "' in parents").join(" or ") + ") and trashed=false and 'me' in owners", fields);
+}
+const gRaw = async id => await (await gApi("https://www.googleapis.com/drive/v3/files/" + id + "?alt=media")).arrayBuffer();
+function decText(buf){ try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e){ return new TextDecoder("shift_jis").decode(buf); } }
+async function gBackupPre(fo){      /* 追加ファイルを混ぜる前の状態をドライブに残す（このページが作ったものを3個まで） */
+  if (!fo) return;
+  const d = new Date(), z = n => String(n).padStart(2, "0"), name = "編集データ_取り込み前_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes()) + ".json";
+  const bd = "ronshoBoundary" + Date.now() + "p", meta = JSON.stringify({ name, parents: [fo.id], mimeType: "application/json" });
+  await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
+    body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(snapshot()) + "\r\n--" + bd + "--" });
+  const L = (await gList("name contains '編集データ_取り込み前_' and '" + fo.id + "' in parents and trashed=false", "id,name,isAppAuthorized")).filter(f => f.isAppAuthorized !== false).sort((a, b) => a.name < b.name ? 1 : -1);
+  for (const f of L.slice(3)){ try { await gApi("https://www.googleapis.com/drive/v3/files/" + f.id, { method: "DELETE" }); } catch(e){} }
+}
+async function gAutoRead(fo){
+  const res = { add: 0, csv: 0, n: 0, err: [] };
+  let backed = false; const pre = async () => { if (backed) return; backed = true; try { await gBackupPre(fo); } catch(e){} };      /* 中身を変える前に、1回だけ控えを作る */
+  try {      /* 追加ファイル */
+    const L = (await gIn(AR_FOLDERS.add, "id,name")).map(f => ({ f, m: String(f.name).match(AR_ADD_RE) })).filter(x => x.m).sort((a, b) => a.m[1] < b.m[1] ? 1 : -1);
+    const top = L[0], done = (S.ar.add && S.ar.add.v) || "";
+    if (top && top.m[1] > done){
+      const o = JSON.parse(decText(await gRaw(top.f.id)));
+      if (!o || o.app !== "ronsho-sync") res.err.push(top.f.name + "（編集データではありません）");
+      else {
+        await pre();
+        const before = liveCards().length, n = mergeSnap(o, { auto: 1 });
+        if (n) S.ejDirty = 1;
+        migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); } catch(e){}
+        res.add = 1; res.n += n; $("ejMsg").textContent = "自動で取り込みました：" + top.f.name + "　" + n + " 件（カード " + before + " → " + liveCards().length + " 枚）";
+      }
+      S.ar.add = { v: top.m[1] }; st("ar", "add"); save();
+    }
+  } catch(e){ res.err.push("追加ファイル（" + (e && e.message || e) + "）"); }
+  try {      /* 起案チェックなどの CSV */
+    try { CARDS = liveCards(); kBuild(); } catch(e){}
+    const L = (await gIn(AR_FOLDERS.csv, "id,name,md5Checksum,modifiedTime")).filter(f => /\.csv$/i.test(f.name)).sort((a, b) => a.modifiedTime < b.modifiedTime ? -1 : 1);
+    const items = [], mark = [];
+    for (const f of L){
+      const key = "csv:" + f.id, v = f.md5Checksum || f.modifiedTime;
+      if (S.ar[key] && S.ar[key].v === v) continue;
+      const src = f.name.replace(/\.[A-Za-z0-9]+$/, ""), had = S.kian && S.kian[src];
+      if (had && had.at >= Date.parse(f.modifiedTime)){ S.ar[key] = { v }; st("ar", key); continue; }   /* そのあとに手で取り込んである */
+      try { const text = decText(await gRaw(f.id));
+        if (text.split(/\r?\n/).filter(l => l.trim()).length < 2){ S.ar[key] = { v }; st("ar", key); continue; }   /* 見出しの行だけのファイルは、中身が入ってから読む */
+        items.push({ name: f.name, text }); mark.push([key, v]); }
+      catch(e){ res.err.push(f.name + "（" + (e && e.message || e) + "）"); }
+    }
+    if (items.length) await pre();
+    const bad = items.length ? kImportTexts(items, $("kMsg"), []) : [];      /* 取り込めなかったファイルは、読んだことにしない */
+    res.csv = items.length - bad.length; res.err.push(...bad);
+    mark.forEach(([key, v], i) => { if (bad.some(x => x.indexOf(items[i].name + "（") === 0)) return; S.ar[key] = { v }; st("ar", key); }); save();
+  } catch(e){ res.err.push("CSV（" + (e && e.message || e) + "）"); }
+  return res;
+}
 let gQuiet = false;
 function gMsg(t){ $("gMsg").textContent = t; if (!gQuiet) toast(t, /できません|失敗|エラー|見つかりません/.test(t) ? "ng" : "", 7000); }
 function gStatus(){ gQuiet = true; try { gStatus0(); } finally { gQuiet = false; } }
@@ -3632,14 +3736,19 @@ function loadGis(){ return new Promise((res, rej) => { if (window.google && goog
   document.head.append(x); }); }
 function gToken(){
   return new Promise((res, rej) => {
-    if (!gTok){ try { const o = JSON.parse(sessionStorage.getItem("rp_gtok") || "null"); if (o && o.t && Date.now() < o.e - 60000){ gTok = o.t; gExp = o.e; } } catch(e){} }   /* g202612082334 (5): 開き直しても1時間以内なら小窓（別のタブ）を出さない */
+    if (!gTok){ try { const o = JSON.parse(sessionStorage.getItem("rp_gtok") || "null"); if (o && o.t && Date.now() < o.e - 60000 && (NAUTH || o.s === gScope())){ gTok = o.t; gExp = o.e; gRead = !!o.r; } } catch(e){} }   /* g202612082334 (5): 開き直しても1時間以内なら小窓（別のタブ）を出さない */
     if (gTok && Date.now() < gExp - 60000) return res(gTok);
     if (NAUTH){        /* アプリの中: 端末の Google アカウントの許可画面（ページの小窓は使えない） */
       NAUTH.authorize({ scopes: [G_SCOPE] }).then(r => { gTok = r.accessToken; gExp = Date.now() + 3000 * 1000; try { sessionStorage.setItem("rp_gtok", JSON.stringify({ t: gTok, e: gExp })); } catch(e){} res(gTok); },
         e => rej(new Error(String((e && e.message) || e)))); return; }
     const ask = () => { try {
-      const tc = google.accounts.oauth2.initTokenClient({ client_id: S.gcid, scope: G_SCOPE,
-        callback: r => { if (r.error) rej(new Error(r.error_description || r.error)); else { gTok = r.access_token; gExp = Date.now() + (+r.expires_in || 3000) * 1000; try { sessionStorage.setItem("rp_gtok", JSON.stringify({ t: gTok, e: gExp })); } catch(e){} res(gTok); } },
+      const want = gScope();
+      const tc = google.accounts.oauth2.initTokenClient({ client_id: S.gcid, scope: want, include_granted_scopes: false,
+        callback: r => { if (r.error){ if (r.error === "access_denied" && !S.readOff){ S.readOff = 1; save(); rej(new Error("許可されませんでした。もう一度『☁』を押すと、ドライブを読む許可なしで、今までどおり同期します")); } else rej(new Error(r.error_description || r.error)); }
+          else { gTok = r.access_token; gExp = Date.now() + (+r.expires_in || 3000) * 1000;
+            gRead = false; try { gRead = !S.readOff && google.accounts.oauth2.hasGrantedAllScopes(r, G_SCOPE_R); } catch(e){}
+            if (!S.readOff && !gRead){ S.readOff = 1; save(); }      /* 読む許可のチェックを外したとき: 次からは聞かない */
+            try { sessionStorage.setItem("rp_gtok", JSON.stringify({ t: gTok, e: gExp, r: gRead, s: gScope() })); } catch(e){} res(gTok); } },
         error_callback: e => rej(new Error("ログインの小窓が開かない／閉じられました（" + ((e && e.type) || "") + "）")) });
       tc.requestAccessToken({ prompt: S.gOk ? "" : "consent" }); } catch(e){ rej(e); } };
     if (window.google && google.accounts && google.accounts.oauth2) ask();       /* ボタンを押した直後に小窓を開く（遅れるとブロックされる） */
@@ -3660,7 +3769,7 @@ async function gFind(name, extra, old){
   return f;
 }
 const gFolder = () => gFind(G_FOLDER, FOLDER_Q, G_FOLDER_OLD);
-async function gFind0(name, extra){ const j = await (await gApi("https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id,name)&q=" + Q("name='" + name + "' and trashed=false" + extra))).json(); return (j.files || [])[0] || null; }
+async function gFind0(name, extra){ const j = await (await gApi("https://www.googleapis.com/drive/v3/files?spaces=drive&fields=files(id,name,isAppAuthorized)&q=" + Q("name='" + name + "' and trashed=false" + extra))).json(); return (j.files || []).filter(f => f.isAppAuthorized !== false)[0] || null; }   /* g202612231426: 読む許可を足すと他のファイルも見えるので、書き先はこのページ（アプリ）が作ったものだけ */
 /* g202612181550 (1): アプリ(Android)では、権限 drive.file だと『PCのページが作った編集データ.json』が見えないことがある（アプリが自分で作った別のフォルダ・ファイルしか見えない）。
    そこで、アプリだけ、読むためだけの権限 drive.readonly を足して、ドライブのどこにある『編集データ.json』も読み、混ぜる（書くのは今までどおり、アプリ自身のファイルだけ）。 */
 async function gTokenR(){
@@ -3708,6 +3817,10 @@ async function gSync(){
       const have = (fl ? 1 : 0) + (oth ? oth.got : 0);
       gMsg((have ? "ドライブから編集データを " + n + " 件読み込みました。続けて「ファイルを選んで取り込む」で data.json を選んでください" : "ドライブに「" + G_FILE + "」が見つかりません。先に「ファイルを選んで取り込む」で data.json を入れてください") + othTxt); return;
     }
+    /* g202612231426 ①: PCのページだけ。まだ読んでいない追加ファイル・CSV を読んで混ぜてから、ドライブへ書く */
+    let ar = null;
+    if (!NAUTH && gRead){ gMsg("新しいファイルを確認中…"); ar = await gAutoRead(fo); if (ar.add || ar.csv) n = n + ar.n || 1; }
+    const arTxt = !ar ? "" : (ar.add || ar.csv ? "　自動で読み込み：" + [ar.add ? "追加ファイル 1本" : "", ar.csv ? "CSV " + ar.csv + "本" : ""].filter(Boolean).join("・") : "") + (ar.err.length ? "　読めなかったファイル：" + ar.err.join("／") : "");
     try { if (revAutoPl()) n = n || 1; } catch(e){}   /* g202612091651 ⑥: 混ぜたあと（最新の状態で）推奨のカードを足し、同じ同期で送る */
     gMsg("ドライブへ書き込み中…");
     const mxSnap = unsMax();            /* 書き込む内容を作った時点での「直した時刻」の最大。送っている間に新しく直した分は、送れていないので未保存のまま */
@@ -3719,14 +3832,15 @@ async function gSync(){
     const dirtyDuring = unsMax() > mxSnap;
     let bak = { made: false }; try { bak = await gBackup(fo, body); } catch(e){}
     /* g202612082334 (5): 取り込んだあとも、いま開いているカードのまま（以前は、カードの並びを作り直したあとに番号で探していたので、別のカードへ飛ぶことがあった）。再生も止めない */
+    if (ar && ar.csv){ try { renderCs(); renderKian(); renderTags(true); } catch(e){} }
     if (n){ const keepId = curIdBefore, y0 = window.scrollY, tab0 = $("app").classList.contains("cb") ? "cards" : "play"; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); parFixAll(); buildList(keepId); renderTagFilter(); const rk = reloadKeep(); if (rk && rk.then) rk.then(() => { try { if (tab0 === "cards") setTab("cards"); window.scrollTo(0, y0); } catch(e){} }); } catch(e){} }   /* g202612152308 P3◎1: タブも位置も元のまま */
     S.gLast = dirtyDuring ? mxSnap : Date.now(); if (!dirtyDuring) S.ejDirty = 0; save(); unsPaint(); if (!dirtyDuring) baseTake();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
     try { const t = await gGet("条文.json"); if (t && await jbxAccept(t)) renderKian(); } catch(e){}
-    gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。") + othTxt;
+    gStatus(); const doneTxt = $("gMsg").textContent + "　" + (fl ? "ドライブから " + n + " 件を取り込み、混ぜた結果を書き戻しました。" : "ドライブに新しく保存しました。") + arTxt + othTxt;
     gQuiet = true; try { gMsg(doneTxt); } finally { gQuiet = false; }
     if (dirtyDuring){ again = true; toast("同期の最中に直した分があります。もう一度同期します…", "", 3500); }
-    else toast((bak.made ? "ドライブに保存しました（控えも作成）" + (bak.failed ? "　古い控えは消せませんでした" : "") : "ドライブに保存しました（背景が元の色に戻ります）") + (NAUTH ? othTxt.replace(/^　/, "　") : ""), "ok", NAUTH ? 7000 : 3500);
+    else toast((bak.made ? "ドライブに保存しました（控えも作成）" + (bak.failed ? "　古い控えは消せませんでした" : "") : "ドライブに保存しました（背景が元の色に戻ります）") + arTxt + (NAUTH ? othTxt.replace(/^　/, "　") : ""), ar && ar.err.length ? "ng" : "ok", NAUTH || arTxt ? 7000 : 3500);
   } catch(e){ gMsg("同期できませんでした：" + (e && e.message || e) + (isUnsaved() ? "　（直した分はまだドライブに入っていません。画面が緑のままのうちは、このページを閉じないでください）" : "")); }
   finally { gBusy = false; $("gBtn").disabled = $("gBtn0").disabled = false; unsPaint(); }
   if (again) setTimeout(gSync, 300);      /* 送っている間に直した分は、もう一度だけ自動で送る（成功しなければ緑のまま） */
@@ -3862,7 +3976,7 @@ async function ejImport(f){
 $("ejIn").onclick = () => $("ejFile").click();
 $("ejFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) ejImport(f); };
 $("unsTag").onclick = () => gSync();
-$("gSave").onclick = () => { S.gcid = $("gcid").value.trim(); S.gOk = 0; gTok = ""; save(); gStatus(); if (S.gcid) loadGis().catch(() => {}); };
+$("gSave").onclick = () => { S.gcid = $("gcid").value.trim(); S.gOk = 0; gTok = ""; S.readOff = 0; try { sessionStorage.removeItem("rp_gtok"); } catch(e){} save(); gStatus(); if (S.gcid) loadGis().catch(() => {}); };
 
 /* ---------- 判断ロジックツリー（DB）へ送る ----------
    S.dbq[カードid] = { field:"法律/刑法", items:[{k, tag:"要件|規範|趣旨", title, text}], g:{ 要件のk: {v, sig} }, ts }
@@ -3875,7 +3989,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612231219";
+const VER = "版 202612231437";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4805,27 +4919,34 @@ $("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.targe
   catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
 $("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; const out = $("kMsg"); out.textContent = "読み込み中…";
   /* g202612030927 ⑦: 複数のCSVを一度に選べる(Apps Script が1つのフォルダに出した起案チェックのCSVをまとめて取り込むため) */
-  const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, ng = [], rs = [], fr = []; let kpN = 0;
-  for (const f of fs){
-    try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
+  const items = [], ng = [];
+  for (const f of fs){ try { items.push({ name: f.name, text: decText(await f.arrayBuffer()) }); } catch(err){ ng.push(f.name + "（" + (err && err.message || err) + "）"); } }
+  kImportTexts(items, out, ng); };
+/* g202612231426 ①: 手で選んだときも、☁で自動で読んだときも、同じ取り込み。items=[{name, text}]、ng=読めなかったファイル */
+function kImportTexts(items, out, ng){
+  const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, rs = [], fr = []; let kpN = 0; const nf = items.length + ng.length;
+  out.textContent = "";
+  for (const f of items){
+    try { const text = f.text;
       { const pgN = kpTry(text); if (pgN != null){ kpN += pgN; continue; } }
       { const x = kfTry(text, f.name); if (x){ fr.push(x); continue; } }
       const r = kImport(text, f.name); tot.f++; tot.n += r.n; tot.hit += r.hit; tot.auto += r.auto; tot.keep += r.keep; tot.made.push(...r.made); rs.push(r);
     } catch(err){ ng.push(f.name + "（" + (err && err.message || err) + "）"); }
   }
   const kfShow = () => { fr.forEach(x => kfResult(out, x)); if (fr.length){ renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter(); } };
-  if (!rs.length && fr.length){ out.textContent = ng.length ? "取り込めなかったファイル：" + ng.join("／") : ""; kfShow(); toast("起案の振り返りを取り込みました", "ok"); return; }
-  if (!rs.length && kpN && !ng.length){ out.textContent = "✔ 起案済みの印を " + kpN + " 件取り込みました（『過去問の進み』のタブで見られます）。"; toast("起案済みの印を取り込みました", "ok"); try { renderProg(); } catch(e){} return; }
-  if (fs.length === 1 && rs.length === 1){ const r = rs[0];
+  if (!rs.length && fr.length){ out.textContent = ng.length ? "取り込めなかったファイル：" + ng.join("／") : ""; kfShow(); toast("起案の振り返りを取り込みました", "ok"); return ng; }
+  if (!rs.length && kpN && !ng.length){ out.textContent = "✔ 起案済みの印を " + kpN + " 件取り込みました（『過去問の進み』のタブで見られます）。"; toast("起案済みの印を取り込みました", "ok"); try { renderProg(); } catch(e){} return ng; }
+  if (nf === 1 && rs.length === 1){ const r = rs[0];
     out.textContent = "✔ 「" + r.src + "」から " + r.n + " 行を取り込みました。論証をカードに結びつけた数：" + r.hit + "。新しく確認必須にしたカード：" + r.auto + " 枚（まだ状態の記録が無かったカードだけ。手で付けた状態には同期で必ず負けます）。変えなかったカード（完成・修正必須・確認中・手で未確認）：" + r.keep + " 枚" + (r.made.length ? "。新しく作った題名だけのカード：" + r.made.length + " 枚（" + r.made.join("／") + "）" : "");
   } else {
-    out.textContent = "✔ " + fs.length + " 個のファイルのうち " + tot.f + " 個から、合わせて " + tot.n + " 行を取り込みました。論証をカードに結びつけた数：" + tot.hit + "。新しく確認必須にしたカード：" + tot.auto + " 枚。変えなかったカード：" + tot.keep + " 枚" + (tot.made.length ? "。新しく作った題名だけのカード：" + tot.made.length + " 枚（" + tot.made.join("／") + "）" : "") + (ng.length ? "。取り込めなかったファイル：" + ng.length + " 個（" + ng.join("／") + "）" : "");
+    out.textContent = "✔ " + nf + " 個のファイルのうち " + tot.f + " 個から、合わせて " + tot.n + " 行を取り込みました。論証をカードに結びつけた数：" + tot.hit + "。新しく確認必須にしたカード：" + tot.auto + " 枚。変えなかったカード：" + tot.keep + " 枚" + (tot.made.length ? "。新しく作った題名だけのカード：" + tot.made.length + " 枚（" + tot.made.join("／") + "）" : "") + (ng.length ? "。取り込めなかったファイル：" + ng.length + " 個（" + ng.join("／") + "）" : "");
   }
   if (kpN){ const d = el("div"); d.textContent = "起案済みの印も " + kpN + " 件取り込みました。"; out.append(d); }
   rs.forEach(r => { if (rs.length > 1){ const h = el("div"); h.innerHTML = "<b>― " + String(r.src).replace(/[<>&]/g, "") + " ―</b>"; out.append(h); } kResultList(out, r); });
   kfShow();
   if (rs.length){ toast("起案チェックを取り込みました", "ok"); renderCs(); renderKian(); renderTags(true); renderTagFilter(); refilter(); }
-  else { out.textContent = "取り込めませんでした：" + ng.join("／"); toast("取り込めませんでした", "ng"); } };
+  else { out.textContent = "取り込めませんでした：" + ng.join("／"); toast("取り込めませんでした", "ng"); }
+  return ng; }
 $("kClr").onclick = () => { if (!S.kian || !Object.keys(S.kian).length){ $("kMsg").textContent = "起案チェックのデータは、ありません。"; return; } if (!confirm("取り込んだ起案チェックのデータを、全部消します（同期すると、ほかの端末からも消えます）。よろしいですか？")) return; Object.keys(S.kian).forEach(k => st("kian", k)); S.kian = {}; save(); kBuild(); renderKian(); renderTags(true); renderTagFilter(); refilter(); $("kMsg").textContent = "消しました。"; };
 
 /* ---------- 「ブラウザ」タブ（第1段）：一覧表。見出しで並び替え。題名を押すと「プレイヤー」タブでそのカードを開く。インポートは小窓 ---------- */
