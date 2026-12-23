@@ -17,11 +17,13 @@ import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.media.AudioManager;
+import android.view.KeyEvent;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 /**
  * 画面を消しても読み上げを続けるための前景サービス(g202612172319 アプリ化 g②)。
@@ -57,6 +59,8 @@ public class PlaybackService extends Service {
     private MediaSession session;
     /** 無音を鳴らし続けて、このアプリを『音を出しているアプリ』にする(イヤホンのボタンが、同時に鳴っている jazz radio などより先にこちらへ届くように) */
     private AudioTrack silent;
+    /** 直前にイヤホンの再生/一時停止ボタンを受けた時刻(1回の押下が2回届いたときに打ち消し合わないようにする) */
+    private long lastKeyAt = 0L;
 
     private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
         @Override
@@ -115,6 +119,31 @@ public class PlaybackService extends Service {
         try {
             session = new MediaSession(this, "logicchart");
             session.setCallback(new MediaSession.Callback() {
+                /*
+                 * g202612231658 ①: イヤホンの『再生』『一時停止』は、どちらが届いても「いまの逆」にする。
+                 * 一時停止中も無音を流しているので、イヤホン側は「まだ再生中」と思い込み、次に押しても『一時停止』を送ってくる。
+                 * そのまま従うと何も起きず、何度も押すことになる。
+                 */
+                @Override
+                @SuppressWarnings("deprecation")
+                public boolean onMediaButtonEvent(Intent intent) {
+                    KeyEvent ke = intent == null ? null : (KeyEvent) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT);
+                    if (ke != null) {
+                        int code = ke.getKeyCode();
+                        if (code == KeyEvent.KEYCODE_MEDIA_PLAY || code == KeyEvent.KEYCODE_MEDIA_PAUSE) {
+                            if (ke.getAction() == KeyEvent.ACTION_DOWN && ke.getRepeatCount() == 0) {
+                                long now = SystemClock.uptimeMillis();
+                                if (now - lastKeyAt > 350L) {
+                                    lastKeyAt = now;
+                                    LcPlaybackPlugin.emit("toggle");
+                                }
+                            }
+                            return true;
+                        }
+                    }
+                    return super.onMediaButtonEvent(intent);
+                }
+
                 @Override
                 public void onPlay() {
                     LcPlaybackPlugin.emit("play");

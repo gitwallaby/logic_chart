@@ -494,7 +494,7 @@ body{padding-bottom:150px}
 #ladAll::before{content:"🔲\00a0"}
 #ladUndo::before,#blkRevert::before{content:"↶\00a0"}
 #imp2::before{content:"🔄\00a0"}
-#ejIn::before,#csvIn::before,#kIn::before,#hxIn::before,#ncSample::before{content:"📄\00a0"}
+#csvIn::before,#hxIn::before,#ncSample::before{content:"📄\00a0"}
 #kClr::before,#ncDel::before,#treeClr::before,button[data-op=del]::before{content:"🗑\00a0"}
 #csvOut::before,#txtAll::before,#txtChg::before,#kpOut::before,#editOut::before{content:"📤\00a0"}
 #tagPick::before{content:"🏷\00a0"}
@@ -594,6 +594,7 @@ body{padding-bottom:150px}
         <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
         <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="duck">他の音を小さくして重ねる</option><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
       </div>
+      <label class="small">読み終わったあとの再生ボタン <select class="mini" id="selEndPlay" aria-label="読み終わったあとの再生ボタン"><option value="">いまのまま</option><option value="top">このカードを最初から</option><option value="last">最後のブロックだけもう一度</option><option value="next">次のカードへ</option><option value="first">並びの最初のカードへ</option></select></label>
       <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ</option><option value="vv">VOICEVOX</option></select></label>
       <h3>読みの辞書</h3>
       <div class="act"><input type="text" id="rdW" aria-label="単語" placeholder="単語（例 民訴）" autocomplete="off"><input type="text" id="rdR" aria-label="読み" placeholder="読み（例 みんそ）" autocomplete="off"><button class="grad" id="rdAdd" type="button">保存</button></div>
@@ -611,14 +612,12 @@ body{padding-bottom:150px}
     <details class="panel" id="impTop"><summary>📥 インポート</summary>
       <h3>カードと音声</h3>
       <div class="act"><button class="grad" id="imp2">カードと音声を取り込み直す</button></div>
-      <h3>編集データ（JSON）</h3>
-      <div class="act"><button class="grad" id="ejIn">編集データ(JSON)を選ぶ</button><input type="file" id="ejFile" accept=".json,application/json" hidden></div>
       <p class="small" id="ejMsg"></p>
       <h3>新規カード（CSV）</h3>
       <div class="act"><button class="grad" id="csvIn">CSVを取り込む</button> <button class="grad" id="csvSample">CSVの見本</button><input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" hidden></div>
       <p class="small" id="csvMsg2"></p>
       <h3>起案チェック（CSV）</h3>
-      <div class="act"><button class="grad" id="kIn">起案チェックのCSVを選ぶ</button> <button class="grad" id="kClr">起案チェックのデータを全部消す</button><input type="file" id="kFile" accept=".csv,.tsv,.txt,text/csv" multiple hidden></div>
+      <div class="act"><button class="grad" id="kClr">起案チェックのデータを全部消す</button></div>
       <p class="small" id="kMsg"></p>
       <h3>判例の一覧（CSV）</h3>
       <div class="act"><button class="grad" id="hxIn">判例の一覧のCSVを選ぶ</button><input type="file" id="hxFile" accept=".csv,.txt,text/csv" hidden></div>
@@ -1759,11 +1758,11 @@ function sgRemove(u){
 function drawSplits(){
   board.querySelectorAll(".sgl").forEach(x => x.remove()); board.querySelectorAll(".wire.sgd").forEach(w => w.classList.remove("sgd"));
   const G = {}; board.querySelectorAll(".row").forEach(e => { if (e._row && e._row.sg) (G[e._row.sg] = G[e._row.sg] || []).push(e); });
-  const br = board.getBoundingClientRect(), NS = "http://www.w3.org/2000/svg";
+  const br = lrect(board), NS = "http://www.w3.org/2000/svg";
   Object.values(G).forEach(els => {
-    const rc = els.map(e => e.getBoundingClientRect()); if (!rc.length || !(rc[0].height > 0)) return;
+    const rc = els.map(e => lrect(e)); if (!rc.length || !(rc[0].height > 0)) return;
     const nfr = Math.max(...els.map(e => (e._row.fr || []).length), 1), minL = Math.min(...rc.map(r => r.left)), tx = minL - (8 + 8 * (nfr - 1)) - 14, y0 = rc[0].top + 14, yB = rc[rc.length - 1].bottom;
-    const last = els[els.length - 1], w = last._row.sa ? last.nextElementSibling : null, nx = w && w.classList.contains("wire") ? w.nextElementSibling : null, nb = nx && (nx.querySelector(".blk") || nx), nr = nb && nb.getBoundingClientRect(), wr = w && w.getBoundingClientRect();
+    const last = els[els.length - 1], w = last._row.sa ? last.nextElementSibling : null, nx = w && w.classList.contains("wire") ? w.nextElementSibling : null, nb = nx && (nx.querySelector(".blk") || nx), nr = nb && lrect(nb), wr = w && lrect(w);
     const arrow = !!(nr && nr.width > 0 && wr && last._row.sa), cx = arrow ? nr.left + nr.width / 2 : 0, ey = arrow ? nr.top - 2 : 0;
     let d = "", yEnd = yB; const ym = arrow ? Math.max(yB + 4, (wr.top + wr.bottom) / 2) : yB;
     ["+", "-"].forEach(k => { const ii = els.map((e, i) => i).filter(i => els[i]._row.sk === k); if (!ii.length) return; const top = rc[ii[0]].top, bot = rc[ii[ii.length - 1]].bottom, yy = (top + bot) / 2 - y0, fl = Math.max(...ii.map(i => (els[i]._row.fr || []).length), 1), xe = Math.min(...ii.map(i => rc[i].left)) - (8 + 8 * (fl - 1)) - tx;
@@ -1979,7 +1978,7 @@ function drawLoops(){
   board.querySelectorAll(".wire.lof").forEach(w => {
     const a = w.previousElementSibling, b = w.nextElementSibling; if (!a || !b || !a.classList.contains("ladder")) return;
     const bl = [...a.children].filter(x => x.classList && x.classList.contains("blk")); if (bl.length < 2) return;
-    const f = bl[0].getBoundingClientRect(), l = bl[bl.length - 1].getBoundingClientRect(), wr = w.getBoundingClientRect(), nb = b.querySelector(".blk") || b, nr = nb.getBoundingClientRect();
+    const f = lrect(bl[0]), l = lrect(bl[bl.length - 1]), wr = lrect(w), nb = b.querySelector(".blk") || b, nr = lrect(nb);
     if (!(l.height > 0) || !(wr.height > 0) || !(nr.width > 0)) return;
     const tx = f.left - 16, ty = l.top + 19, cx = nr.left + nr.width / 2, ey = wr.bottom - 1; if (cx <= tx + 8) return;
     const X = cx - tx, H = Math.max(12, ey - ty), ym = Math.max(6, Math.min(H - 10, (wr.top + wr.bottom) / 2 - ty)), NS = "http://www.w3.org/2000/svg";
@@ -2082,6 +2081,9 @@ function frAutoCol(f){
     if (k){ try { const hv = pt.classList.contains("cv"), hm = pt.classList.contains("cm"); if (hv) pt.classList.remove("cv"); if (hm) pt.classList.remove("cm"); const c = getComputedStyle(pt).color; if (hv) pt.classList.add("cv"); if (hm) pt.classList.add("cm"); if (c) return c; } catch(e){} } } }   /* g202612050935 ①: 文字を隠している(.cv は文字を透明にする)間も、枠の色は本来の文字色で決める（透明を拾って枠の線が消えていた） */
   return "";
 }
+/* g202612231658 ④: 「文字の大きさ」(ページ全体の拡大・縮小)を変えていると、画面上で測った位置と、中で置く位置がずれて、枠や印が対象から離れた所に出ていた。図を描くときは、測った値を中の単位に直して使う */
+function zNow(){ const w = board.offsetWidth; if (!w) return 1; const z = board.getBoundingClientRect().width / w; return Math.abs(z - 1) < 0.015 ? 1 : z; }
+function lrect(e){ const r = e.getBoundingClientRect(), z = zNow(); return { left: r.left / z, top: r.top / z, right: r.right / z, bottom: r.bottom / z, width: r.width / z, height: r.height / z }; }
 let AUTO_N = 0;
 function funnelOn(w, wide){ if (w.classList.contains("funnel")) return; w.classList.add("funnel"); if (wide) w.classList.add("wide"); const f = el("span", "fun", wide ? "／\u00a0\u00a0\u00a0\u00a0＼" : "＼\u00a0\u00a0\u00a0\u00a0／"); f.setAttribute("aria-hidden", "true"); w.prepend(f); }
 function drawFrames(){
@@ -2094,12 +2096,15 @@ function drawFrames(){
   board.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { x.style.left = ""; x.style.right = ""; x.style.top = ""; x.style.transform = ""; });
   /* g202612050948 ①: 同じブロックにバッジと左の印(⊕⊖▲・番号)が重なって付くときは、ブロックの左の外側で縦に並べる（上から バッジ→左の印。ブロックの上下の真ん中に揃える） */
   board.querySelectorAll(".blk.hasbd").forEach(k => { const it = [...k.children].filter(x => x.classList && (x.classList.contains("bdg") || x.classList.contains("mkg"))); if (it.length < 2) return;
-    const hs = it.map(x => x.getBoundingClientRect().height), tot = hs.reduce((a, b) => a + b, 0) + 4 * (it.length - 1), bh = k.getBoundingClientRect().height; let y = bh / 2 - tot / 2;
+    const hs = it.map(x => lrect(x).height), tot = hs.reduce((a, b) => a + b, 0) + 4 * (it.length - 1), bh = lrect(k).height; let y = bh / 2 - tot / 2;
     it.forEach((x, i) => { x.style.top = y + "px"; x.style.transform = "none"; y += hs[i] + 4; }); });
   const fpAll = fpOf(card().id) || {};
   const mem = {}; board.querySelectorAll(".row").forEach(e => { e._afr = ""; if (e._row && e._row.fr) e._row.fr.forEach(id => { const f = mem[id] || (mem[id] = { id, els: [], label: "" }); f.els.push(e); if (e._row.fl && e._row.fl[id]) f.label = e._row.fl[id]; });
     /* g202612031832 (3): 関係線で『並列』につないだ行(row.k==="par"で2つ以上のブロック)は、表示のときだけ自動で枠で囲う。データには何も書かない（線を消す・つなぎ替えると枠も消える・変わる） */
     if (e._row && e._row.k === "par" && e._row.b && e._row.b.length > 1 && !(e._row.fr || []).some(id0 => isAuId(fpAll, id0))){ const id = "~a" + (e._ai = (e._ai || ++AUTO_N)); e._afr = id; mem[id] = { id, els: [e], label: "", auto: true }; } });
+  /* g202612231658 ④: 前からある縦並列（はしご）にも、表示のときだけ自動の枠（点線）を付ける。データには何も書かない。その行だけを囲う枠がもうある行・自動の枠を消した行(nf)・「一括でつけた枠を戻す」を押した端末には付けない */
+  if (S.ladAuto !== false) board.querySelectorAll(".row").forEach(e => { const r = e._row; if (!r || r.k !== "ladder" || !autoKind(r) || r.nf || (r.fr || []).some(id => isAuId(fpAll, id) || (mem[id] && mem[id].els.length === 1))) return;
+    const id = "~a" + (e._ai = (e._ai || ++AUTO_N)); e._afr = id; mem[id] = { id, els: [e], label: "", auto: true }; });
   const L = Object.values(mem); if (!L.length){ board.style.removeProperty("padding-left"); board.style.removeProperty("padding-right"); return; }
   L.forEach(f => { f.set = new Set(f.els); const o = f.auto ? null : fpAll[f.id], nl0 = o && o.n ? numLabel(o.n) : "", sy = o && MKS[o.sy] ? MKS[o.sy] : null, nl = nl0; f.sy = sy; f.lab = (nl ? nl + (f.label ? " " : "") : "") + f.label; f.bd = o && BD[o.bd] ? o.bd : ""; f.top = !!f.lab;
     f.bw = (f.bd ? 24 + 10 * BD[f.bd][0].length : 0); f.sw = f.sy ? 26 : 0; f.gw = Math.max(f.bw, f.sw) ? Math.max(f.bw, f.sw) + 8 : 0; });   /* g202612082333 (1): 枠のバッジ（R・E・具・限・Y）と記号は、枠の外の左に置く。その幅 */
@@ -2119,14 +2124,15 @@ function drawFrames(){
   /* 左の余白＝枠の外の左に置くバッジの分（いちばん外の枠まで積み重なった幅のうち最大）。右は線の分だけ */
   const padL = padX + Math.max(0, ...L.filter(f => !f.auto).map(f => (exM[f.id] || 0) + f.gw));
   board.style.paddingLeft = padL + "px"; board.style.paddingRight = padX + "px";
-  const br = board.getBoundingClientRect();
+  const br = lrect(board);
   const labs = [];
   L.sort((a, b) => lv[b.id] - lv[a.id]).forEach(f => {
     /* g202612082333 (2): 枠の線は、囲んでいるブロック（とブロックのバッジ）すれすれを通す。以前は行の幅（画面の横いっぱい）で囲っていたので、横の余白が大きかった */
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const addR = r => { if (!r || (!r.width && !r.height)) return; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); };
-    f.els.forEach(e => { const kids = [...e.children].filter(x => !x.classList.contains("dh") && !x.classList.contains("mh") && !x.classList.contains("edtag")); if (!kids.length) addR(e.getBoundingClientRect()); kids.forEach(x => addR(x.getBoundingClientRect()));
-      if (!f.auto) e.querySelectorAll(".blk>.bdg,.blk>.mkg").forEach(x => addR(x.getBoundingClientRect())); });
-    if (x0 > x1) f.els.forEach(e => addR(e.getBoundingClientRect()));
+    f.els.forEach(e => { const kids = [...e.children].filter(x => !x.classList.contains("dh") && !x.classList.contains("mh") && !x.classList.contains("edtag")); if (!kids.length) addR(lrect(e)); kids.forEach(x => addR(lrect(x)));
+      if (e.classList.contains("ladder")) e.querySelectorAll(":scope>.blk:not(.out)").forEach(x => { x0 = Math.min(x0, lrect(x).left - 18); });      /* g202612231658 ④: 縦並列の左の関係線（ブロックの左に描く線）まで囲む */
+      if (!f.auto) e.querySelectorAll(".blk>.bdg,.blk>.mkg").forEach(x => addR(lrect(x))); });
+    if (x0 > x1) f.els.forEach(e => addR(lrect(e)));
     const pad = 6 + 6 * lv[f.id], padH = 5 + 6 * lv[f.id], d = el("div", "frm l" + Math.min(lv[f.id], 3));
     const ex = exM[f.id] || 0; d.style.left = (x0 - br.left + board.scrollLeft - padH - ex) + "px"; d.style.top = (y0 - br.top + board.scrollTop - pad - (f.top ? 4 : 0)) + "px";
     d.style.width = (x1 - x0 + padH * 2 + ex) + "px"; d.style.height = (y1 - y0 + pad * 2 + (f.top ? 4 : 0)) + "px";
@@ -2143,25 +2149,25 @@ function drawFrames(){
       tb.onclick = e => { if (!txMode) return; e.stopPropagation(); if (tb._lp){ tb._lp = false; return; } if (drgMoved){ drgMoved = false; return; } if (blkLevel === "fpair"){ frPairTap(f.id); return; } frSelect(f.id); }; tb.onpointerdown = e => { if (!txMode) return; drgStart(e, flatRows(ecard().sections).filter(r => (r.fr || []).includes(f.id)), tb); }; d.append(tb); labs.push({ f, d, tb, named, lvl: lv[f.id] }); } board.append(d); });
   /* g202612041641 (CL51=C): 同じあたりに札が2つ以上あって重なるとき(入れ子の枠が同じ行から始まるとき)は、重ならないよう横一列に並べる。前に始まる(外側の)枠の札ほど左、並び全体は外側の枠の上辺の中央に揃える。札の高さ(枠の上辺に乗る位置)は変えない */
   try { const ls = labs.filter(x => x.named); if (ls.length > 1){
-    const rs = ls.map(x => x.tb.getBoundingClientRect()), par = ls.map((_, i) => i), fnd = i => par[i] === i ? i : (par[i] = fnd(par[i]));
+    const rs = ls.map(x => lrect(x.tb)), par = ls.map((_, i) => i), fnd = i => par[i] === i ? i : (par[i] = fnd(par[i]));
     for (let i = 0; i < ls.length; i++) for (let j = i + 1; j < ls.length; j++){ const A = rs[i], B = rs[j]; if (!(A.right + 2 <= B.left || B.right + 2 <= A.left || A.bottom <= B.top || B.bottom <= A.top)) par[fnd(i)] = fnd(j); }
     const gr = {}; ls.forEach((x, i) => { (gr[fnd(i)] = gr[fnd(i)] || []).push(x); });
     Object.values(gr).forEach(g => { if (g.length < 2) return; g.sort((a, b) => b.lvl - a.lvl);
-      const w = g.map(x => x.tb.getBoundingClientRect().width), gap = 6, total = w.reduce((a, b) => a + b, 0) + gap * (g.length - 1), o = g[0].d.getBoundingClientRect(), cx = o.left + o.width / 2;
-      let x = cx - total / 2; g.forEach((it, k) => { const dl = it.d.getBoundingClientRect().left; it.tb.style.left = (x - dl) + "px"; it.tb.style.transform = "none"; it.tb.dataset.grp = "1"; x += w[k] + gap; }); }); }
+      const w = g.map(x => lrect(x.tb).width), gap = 6, total = w.reduce((a, b) => a + b, 0) + gap * (g.length - 1), o = lrect(g[0].d), cx = o.left + o.width / 2;
+      let x = cx - total / 2; g.forEach((it, k) => { const dl = lrect(it.d).left; it.tb.style.left = (x - dl) + "px"; it.tb.style.transform = "none"; it.tb.dataset.grp = "1"; x += w[k] + gap; }); }); }
   } catch(e){}
   /* g202612042208 (2): 並列の自動枠の中のブロックに左の印・バッジがあるときは、枠の外の左側に出す */
-  try { L.filter(f => f.auto).forEach(f => { const d = board.querySelector('.frm[data-f="' + f.id + '"]'); if (!d) return; const fr = d.getBoundingClientRect(); let y = fr.top;
-    f.els.forEach(e => e.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { const bk = x.closest(".blk").getBoundingClientRect(); x.style.right = "auto"; x.style.transform = "none"; const w = x.getBoundingClientRect().width; x.style.left = (fr.left - 6 - w - bk.left) + "px"; x.style.top = (y - bk.top) + "px"; y += x.getBoundingClientRect().height + 4; })); }); } catch(e){}
+  try { L.filter(f => f.auto).forEach(f => { const d = board.querySelector('.frm[data-f="' + f.id + '"]'); if (!d) return; const fr = lrect(d); let y = fr.top;
+    f.els.forEach(e => e.querySelectorAll(".blk .mkg,.blk .bdg").forEach(x => { const bk = lrect(x.closest(".blk")); x.style.right = "auto"; x.style.transform = "none"; const w = lrect(x).width; x.style.left = (fr.left - 6 - w - bk.left) + "px"; x.style.top = (y - bk.top) + "px"; y += lrect(x).height + 4; })); }); } catch(e){}
   /* g202612042235: 枠の記号(＋－▲)は、枠の左の外側にバッジ(ブロックの左の印と同じ見た目)で付ける。枠1つにつき1つ。重なるときは左へずらす */
   /* g202612082333 (1): 枠のバッジ（R・E・具・限・Y＝frb）も、記号と同じく枠の左の外側に置く（以前は枠の右上）。両方あるときは、上からバッジ→記号の順に縦に並べ、枠の上下の真ん中に揃える */
   try { const fb = []; L.filter(f => (f.sy || f.bd) && !f.auto).sort((a, b) => lv[a.id] - lv[b.id]).forEach(f => { const d = board.querySelector('.frm[data-f="' + f.id + '"]'); if (!d) return;
       const its = []; if (f.bd){ const b = bdBadge(f.bd, "frb out"); b.dataset.f = f.id; its.push(b); }
       if (f.sy){ const g = el("span", "mkg mkf " + f.sy[1], f.sy[0]); g.dataset.f = f.id; g.setAttribute("aria-hidden", "true"); its.push(g); }
       its.forEach(g => { g.style.position = "absolute"; g.style.transform = "none"; g.style.zIndex = 4; board.append(g); });
-      const fr = d.getBoundingClientRect(), ws = its.map(g => g.getBoundingClientRect().width), hs = its.map(g => g.getBoundingClientRect().height), w = Math.max(...ws), tot = hs.reduce((a, b) => a + b, 0) + 4 * (its.length - 1);
+      const fr = lrect(d), ws = its.map(g => lrect(g).width), hs = its.map(g => lrect(g).height), w = Math.max(...ws), tot = hs.reduce((a, b) => a + b, 0) + 4 * (its.length - 1);
       let left = fr.left - 6 - w; const top = fr.top + (fr.height - tot) / 2;
-      const others = () => [...board.querySelectorAll(".mkg,.bdg,.frb")].filter(x => !its.includes(x)).map(x => x.getBoundingClientRect());
+      const others = () => [...board.querySelectorAll(".mkg,.bdg,.frb")].filter(x => !its.includes(x)).map(x => lrect(x));
       for (let k = 0; k < 20; k++){ const hit = others().find(r => left < r.right + 3 && left + w > r.left - 3 && top < r.bottom + 2 && top + tot > r.top - 2); if (!hit) break; left = hit.left - 4 - w; }
       let y = top; its.forEach((g, i) => { g.style.left = (left + (w - ws[i]) - br.left + board.scrollLeft) + "px"; g.style.top = (y - br.top + board.scrollTop) + "px"; y += hs[i] + 4; fb.push(g); });
       /* 『限定』の枠へ入る矢印は漏斗の形 */
@@ -2814,7 +2820,7 @@ function csGrDraw(){ const box = $("csGr"), c = card(); if (!box || !c) return; 
       const nx = () => { if (gradedNow && (pendNext || S.auto)) go(1, takePend()); }; if (k === "m" && was !== "m") fixAsk(c, nx); else nx(); }; box.append(b); }); }
 try { resumePos = JSON.parse(localStorage.getItem("rp_pos") || "null"); } catch(e){}
 async function load(autoplay, keep, pre){
-  const my = ++tok; const c = card(), y0 = window.scrollY; if (!keep) secEd = -1;
+  const my = ++tok; const c = card(), y0 = window.scrollY; if (!keep){ secEd = -1; endedId = ""; }
   S.last = c.id; save(); $("selRd").value = reader(c); hist(c.id);
   ttsCancel();
   endThink(false); shownTo = -1; opened = new Set(); if (!keep){ allShown = false; }      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
@@ -2843,7 +2849,8 @@ async function load(autoplay, keep, pre){
   if (hasAudio) prefetchNext();
 }
 let curBlob = null, triedData = false;
-function setSrc(why){ $("src").textContent = hasAudio ? (edited(card()) ? "音声：VOICEVOX（直す前の音声です" + (synced ? "" : "。文の数が変わったので、光る位置は音声と合いません") + "。PCで「作る.bat」を実行すると新しい音声になります）" : "音声：VOICEVOX") : "音声：端末の読み上げで代用中　理由：" + why; }
+function setSrc(why){ hide($("b5"), !hasAudio); hide($("f5"), !hasAudio);      /* g202612231658 ⑤: 端末の読み上げでは −5／+5 は ⇐／➾ と同じ動き(1文ずつ)なので出さない。音声ファイル(5秒ずつ)のときだけ出す */
+  $("src").textContent = hasAudio ? (edited(card()) ? "音声：VOICEVOX（直す前の音声です" + (synced ? "" : "。文の数が変わったので、光る位置は音声と合いません") + "。PCで「作る.bat」を実行すると新しい音声になります）" : "音声：VOICEVOX") : "音声：端末の読み上げで代用中　理由：" + why; }
 /* 音声を開けなかったとき：別の渡し方でもう1回試し、だめなら理由を表示して端末の読み上げに切り替える */
 wire("error", async () => {
   if (!curBlob) return;
@@ -2886,7 +2893,20 @@ function kaUrl(){ const n = 8000, h = new DataView(new ArrayBuffer(44 + n * 2)),
   return URL.createObjectURL(new Blob([h.buffer], { type: "audio/wav" })); }
 function kaOn(){ try { if (!kaEl){ kaEl = document.createElement("audio"); kaEl.loop = true; kaEl.src = kaUrl(); kaEl.setAttribute("playsinline", ""); kaEl.volume = 1; } const pr = kaEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch(e){} }
 function kaOff(){ try { if (kaEl) kaEl.pause(); } catch(e){} }
+/* g202612231658 ⑥: 最後まで読んで止まったあとに再生を押したときの動き（⚙ 再生の設定で選ぶ。端末ごと） */
+let endedId = "";
+function startAfterEnd(){
+  const m = S.endPlay || "", was = endedId; endedId = "";
+  if (!m || playing || !card() || was !== card().id) return false;
+  if (m === "next"){ go(1, true); return true; }
+  if (m === "first"){ pi = 0; load(true); return true; }
+  let u = 0;
+  if (m === "last") board.querySelectorAll(".blk[data-u0]").forEach(e => { u = Math.max(u, +e.dataset.u0); });
+  if (hasAudio){ au.currentTime = synced && u ? card().t[u] : 0; }
+  cur = u; return false;
+}
 function start(){
+  if (startAfterEnd()) return;
   if (!$("gr").classList.contains("need")) $("gr").classList.remove("show");   /* P3(4): 再生し直すと記憶度のボタンはまた隠れる */
   playing = true; wakeOn(); chimeStop(); if (hasAudio) kaOff(); else kaOn(); try { if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; } catch(e){}
   if (hasAudio) au.play().catch(e => { playing = false; update(); if (hasAudio) $("src").textContent = "音声：VOICEVOX（再生を始められませんでした：" + (e && e.name) + "）"; });
@@ -2943,7 +2963,7 @@ setInterval(() => { if (playing && hasAudio && !document.hidden) tick(); }, 150)
 let endTok = 0;
 function endAdv(fn){ $("gr").classList.add("show"); if (S.gate){ fn(); return; } const my = ++endTok, id0 = card() && card().id;
   setTimeout(() => { if (my === endTok && card() && card().id === id0 && playing) fn(); }, 2500); }
-wire("ended", () => { countHeard(card().id); S.heard[card().id] = 1; save();
+wire("ended", () => { endedId = card().id; countHeard(card().id); S.heard[card().id] = 1; save();
   const nx = CARDS[list[pi + 1]];
   endAdv(() => { if (playing && pre && nx && pre.id === nx.id && !gateWait()) fastNext(); else go(1, true); }); });
 wire("pause", () => { if (playing && hasAudio && !au.ended && !thinking){ playing = false; update(); } });
@@ -2951,6 +2971,7 @@ wire("play", () => { chimeStop(); if (!playing){ playing = true; update(); } if 
 wire("pause", () => { if ("mediaSession" in navigator && !thinking) navigator.mediaSession.playbackState = "paused"; });
 
 function jump(i){
+  endedId = "";
   if (thinking) endThink(true);
   i = Math.max(0, Math.min(i, utts.length - 1));
   if (hasAudio && synced){ au.currentTime = card().t[i]; cur = i; update(); if (!playing) show(i); }
@@ -2997,7 +3018,7 @@ try { speechSynthesis.addEventListener("voiceschanged", () => { _msv = undefined
 function speak(i){
   const my = ++tok; if (!ttsCan()) return;
   ttsCancel(); chimeStop(); cur = i; update(); show(i);
-  if (i >= utts.length){ countHeard(card().id); S.heard[card().id] = 1; save(); $("gr").classList.add("show"); setTimeout(() => { if (my === tok && playing) go(1, true); }, S.gate ? 1000 : 2500); return; }
+  if (i >= utts.length){ endedId = card().id; countHeard(card().id); S.heard[card().id] = 1; save(); $("gr").classList.add("show"); setTimeout(() => { if (my === tok && playing) go(1, true); }, S.gate ? 1000 : 2500); return; }
   /* g202612092124 ④: 文ごとの切り替えのすき間をなくすため、考える時間の手前(なければ最後)までの文を、先にまとめて読み上げの待ち行列へ入れる。最後の文が終わったら、これまでどおり考える時間→次へ */
   const last = (i < qaIdx && qaIdx > 0 && qaIdx < utts.length) ? qaIdx - 1 : utts.length - 1;
   for (let k = i; k <= last; k++){
@@ -3174,7 +3195,7 @@ function ctxPlace(){
   try { const pk = board.querySelector(".pt.pick"), bk = pk && pk.getBoundingClientRect();
     if (bk && bk.height < hgt * 0.6 && !(x + r.width < bk.left || x > bk.right || y + r.height < bk.top || y > bk.bottom)){
       if (bk.bottom + 8 + r.height <= hgt - 6) y = bk.bottom + 8; else if (bk.top - 8 - r.height >= 6) y = bk.top - 8 - r.height; else if (x > bk.left + (bk.width / 2)) x = Math.max(6, bk.left - r.width - 8); else x = Math.min(w - r.width - 6, bk.right + 8); } } catch(e){}
-  ctxEl.style.left = x + "px"; ctxEl.style.top = y + "px";
+  ctxEl.style.left = x / zNow() + "px"; ctxEl.style.top = y / zNow() + "px";
 }
 function ctxOpen(u, x, y, startCat){
   ctxFV = {};
@@ -3296,6 +3317,7 @@ board.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - lpx, e.c
 board.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("button,input,select,textarea")) return; lpx = e.clientX; lpy = e.clientY; const fn = lpPlan(e); if (!fn) return; e.preventDefault(); lpGo(fn); });
 
 /* ---------- 操作 ---------- */
+if ($("selEndPlay")){ $("selEndPlay").value = S.endPlay || ""; $("selEndPlay").onchange = e => { S.endPlay = e.target.value; save(); }; }
 $("play").onclick = () => thinking ? endThink(true) : playing ? stop() : start();
 $("selHide").onchange = e => { S.hide = e.target.value; allShown = false; save(); update(); };
 $("selThink").onchange = e => { S.think = +e.target.value; save(); };
@@ -3362,6 +3384,7 @@ if (NPB){
   NPB.addListener("action", e => { const n = e && e.name;
     if (n === "play"){ if (thinking) endThink(true); else start(); }
     else if (n === "pause"){ if (thinking) endThink(true); else stop(); }
+    else if (n === "toggle"){ if (thinking) endThink(true); else if (playing) stop(); else start(); }      /* g202612231658 ①: イヤホンの再生/一時停止は、どちらが届いても「いまの逆」 */
     else if (n === "next") blkStep(1); else if (n === "prev") blkStep(-1); });
   const fr = $("fFocusRow"); if (fr){ fr.hidden = false; const fs = $("fFocus"); fs.value = S.focus || "duck";
     fs.onchange = () => { S.focus = fs.value; save(); npSig = ""; try { nativeSync(); } catch(e){} }; }
@@ -3951,30 +3974,6 @@ async function devAutoSave(){
   } catch(e){}
 }
 setInterval(devAutoSave, 60000);
-/* g202612101151 (0): 『編集データ(JSON)を選ぶ』。Claude が作った『編集データ_追加_』などのファイルを、ドライブの名前変更なしで取り込む。
-   混ぜ方は同期と同じ mergeSnap（カード×種類ごとに直した時刻 ts の新しい方を採る。両方で直した図は『競合：題名』のカードで残す）。取り込む前の状態は
-   『編集データ_取り込み前_日時.json』としてダウンロードする（g202612101830: ブラウザの中の控え rp_bak は、書くだけで使っておらず保存量を食うのでやめた）。取り込んだら続けて☁（同期）でドライブに書く */
-async function ejImport(f){
-  const msg = (t, ng) => { $("ejMsg").textContent = t; toast(t, ng ? "ng" : "ok", 9000); };
-  try {
-    let o = null, rerr = null; try { o = JSON.parse(await f.text()); } catch(e){ rerr = e; }
-    if (!o || o.app !== "ronsho-sync"){ msg(rerr && !(rerr instanceof SyntaxError) ? "ファイルを読み込めませんでした（この端末のメモリ不足の可能性）。PCの再生ページで取り込み、☁で同期してください" : "編集データ(JSON)ではありません（" + f.name + "）", 1); return; }
-    const z = n => String(n).padStart(2, "0"), d = new Date(), stamp = d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + z(d.getHours()) + z(d.getMinutes());
-    const before = liveCards().length, curId = list.length && card() ? card().id : null;
-    try { await dlText("編集データ_取り込み前_" + stamp + ".json", JSON.stringify(snapshot()), "application/json"); } catch(e){}
-    const n = mergeSnap(o);
-    if (n) S.ejDirty = 1;
-    migrateDbq(); tidyTx(); migrateMemo();
-    try { CARDS = liveCards(); parFixAll(); buildList(curId); renderTagFilter(); reloadKeep(); } catch(e){}
-    save(); unsPaint();
-    const after = liveCards().length;
-    o = null;
-    msg("取り込みました：" + n + " 件（カード " + before + " → " + after + " 枚、" + (after - before >= 0 ? "+" : "") + (after - before) + "）");
-    if (n && gOn()) gSync();
-  } catch(e){ const m = String(e && e.message || e); msg("取り込めませんでした（" + m + "）" + (/quota|memory|メモリ|容量|allocation/i.test(m + (e && e.name || "")) ? "　この端末では重すぎます。PCの再生ページで取り込み、☁で同期してください" : ""), 1); }
-}
-$("ejIn").onclick = () => $("ejFile").click();
-$("ejFile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) ejImport(f); };
 $("unsTag").onclick = () => gSync();
 $("gSave").onclick = () => { S.gcid = $("gcid").value.trim(); S.gOk = 0; gTok = ""; S.readOff = 0; try { sessionStorage.removeItem("rp_gtok"); } catch(e){} save(); gStatus(); if (S.gcid) loadGis().catch(() => {}); };
 
@@ -3989,7 +3988,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612231437";
+const VER = "版 202612231728";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4909,7 +4908,6 @@ function renderKian(){
   if (kxEd === "cj"){ const d = el("div", "kq"); d.append(cjForm(c)); bot.append(d); }
   hide(bot, false);
 }
-$("kIn").onclick = () => $("kFile").click();
 ovlReg("jbDlg", () => hide($("jbDlg"), true), "jbClose");
 $("hxIn").onclick = () => $("hxFile").click();
 ovlReg("hdDlg", hdClose, "hdClose");
@@ -4917,12 +4915,7 @@ $("hxFile").onchange = async e => { const f = (e.target.files || [])[0]; e.targe
   try { const buf = await f.arrayBuffer(); let text; try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch(e2){ text = new TextDecoder("shift_jis").decode(buf); }
     const n = hxImport(text, f.name), kd = hxImport.kind || "一覧"; out.textContent = "✔ 判例の" + kd + " " + n + " 件を取り込みました。"; toast("判例の" + kd + "を取り込みました", "ok"); renderKian(); }
   catch(err){ out.textContent = "取り込めませんでした：" + (err && err.message || err); toast("取り込めませんでした", "ng"); } };
-$("kFile").onchange = async e => { const fs = Array.from(e.target.files || []); e.target.value = ""; if (!fs.length) return; const out = $("kMsg"); out.textContent = "読み込み中…";
-  /* g202612030927 ⑦: 複数のCSVを一度に選べる(Apps Script が1つのフォルダに出した起案チェックのCSVをまとめて取り込むため) */
-  const items = [], ng = [];
-  for (const f of fs){ try { items.push({ name: f.name, text: decText(await f.arrayBuffer()) }); } catch(err){ ng.push(f.name + "（" + (err && err.message || err) + "）"); } }
-  kImportTexts(items, out, ng); };
-/* g202612231426 ①: 手で選んだときも、☁で自動で読んだときも、同じ取り込み。items=[{name, text}]、ng=読めなかったファイル */
+/* 起案チェックの CSV の取り込み（☁で自動で読んだもの）。items=[{name, text}]、ng=読めなかったファイル */
 function kImportTexts(items, out, ng){
   const tot = { f: 0, n: 0, hit: 0, auto: 0, keep: 0, made: [] }, rs = [], fr = []; let kpN = 0; const nf = items.length + ng.length;
   out.textContent = "";
@@ -5308,9 +5301,10 @@ function bkMarkdown(scope){
   return out.join("\n");
 }
 const bkStamp = () => new Date(Date.now() + 9 * 3600e3).toISOString().replace(/[-:T]/g, "").slice(0, 12);
+const EXPORT_FOLDER = "logic_chart_export";      /* g202612231658 ③: 書き出しは、いつもこのフォルダ（マイドライブの直下にページが作る） */
 async function gPutText(name, text, mime){
-  await gToken(); let fo = await gFolder();
-  if (!fo) fo = await (await gApi("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: G_FOLDER, mimeType: "application/vnd.google-apps.folder" }) })).json();
+  await gToken(); let fo = await gFind(EXPORT_FOLDER, FOLDER_Q);
+  if (!fo) fo = await (await gApi("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: EXPORT_FOLDER, mimeType: "application/vnd.google-apps.folder" }) })).json();
   const bd = "ronshoBoundary" + Date.now() + "k", meta = JSON.stringify({ name, parents: [fo.id], mimeType: mime || "text/markdown" });
   const r = await (await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name", { method: "POST", headers: { "Content-Type": "multipart/related; boundary=" + bd },
     body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: " + (mime || "text/markdown") + "; charset=UTF-8\r\n\r\n" + text + "\r\n--" + bd + "--" })).json();
@@ -5324,9 +5318,9 @@ function bkOpen(){
   row(sc);
   const msg = el("p", "small"); msg.id = "bkMsg";
   const mk = (t, f) => { const x = mkBtn("grad", t); x.onclick = async () => { x.disabled = true; try { await f(); } catch(e){ msg.textContent = "できませんでした：" + ((e && e.message) || e); } x.disabled = false; }; return x; };
-  row(mk("☁ ドライブに置く（NotebookLM 用 .md）", async () => { msg.textContent = "書き出しています…"; const L = bkCards(sc.value), nm = "ロジックチャート_カード_(" + bkStamp() + ").md"; const r = await gPutText(nm, bkMarkdown(sc.value));
-    msg.textContent = L.length + " 枚を、ドライブの「" + G_FOLDER + "」に「" + nm + "」として置きました。"; }));
-  row(mk("⬇ ダウンロード（.md）", async () => { const nm = "ロジックチャート_カード_(" + bkStamp() + ").md"; await dlText(nm, bkMarkdown(sc.value), "text/markdown"); msg.textContent = nm + " を書き出しました。"; }));
+  row(mk("☁ ドライブに置く（.md）", async () => { msg.textContent = "書き出しています…"; const L = bkCards(sc.value), nm = "ロジックチャート_カード_(" + bkStamp() + ").md"; const r = await gPutText(nm, bkMarkdown(sc.value));
+    msg.textContent = "置いた場所：ドライブ ＞ " + EXPORT_FOLDER + " ＞ " + nm + "（" + L.length + "枚）"; toast(msg.textContent, "ok", 9000); }));
+  row(mk("⬇ ダウンロード（.md）", async () => { const nm = "ロジックチャート_カード_(" + bkStamp() + ").md"; await dlText(nm, bkMarkdown(sc.value), "text/markdown"); msg.textContent = "置いた場所：この端末の「ダウンロード」フォルダ ＞ " + nm; toast(msg.textContent, "ok", 9000); }));
   row(mk("📖 本の形（いま開いているカード1枚の試作）", async () => { bkBookTrial(); msg.textContent = ""; }));
   b.append(msg);
   const fr = el("div"); fr.id = "bkFrWrap"; b.append(fr);
