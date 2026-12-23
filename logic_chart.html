@@ -3875,7 +3875,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612231218";
+const VER = "版 202612231219";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4418,8 +4418,9 @@ function kBig(t){ const a = []; for (let i = 0; i < t.length - 1; i++) a.push(t.
 function kDice(a, b){ const A = kBig(a), B = kBig(b), m = {}; A.forEach(x => m[x] = (m[x] || 0) + 1); let n = 0; B.forEach(x => { if (m[x]){ m[x]--; n++; } }); return 2 * n / (A.length + B.length); }
 function kFind(nm, src){ const r = kFindHow(nm, src); return r ? r.c : null; }
 function kFindHow(nm, src){
-  const k = kn(nm); if (!k || !KMAP) return null; const B = KMAP.byTitle; if (B[k]) return { c: B[k][0], how: "same" };
-  const l = kLoose(nm); if (l && KMAP.loose[l]) return { c: KMAP.loose[l][0], how: "loose" };
+  const k = kn(nm); if (!k || !KMAP) return null; const B = KMAP.byTitle; if (B[k]){ const sj = kSubj(src);   /* 同じ題名のカードが科目違いで2枚あるときは、起案の科目の方を選ぶ */
+    return { c: (sj && B[k].find(c => sj.includes(deckOf(c)) || sj.includes(c.deck))) || B[k][0], how: "same" }; }
+  const l = kLoose(nm); if (l && KMAP.loose[l]){ const sj = kSubj(src); return { c: (sj && KMAP.loose[l].find(c => sj.includes(deckOf(c)) || sj.includes(c.deck))) || KMAP.loose[l][0], how: "loose" }; }
   if (l.length >= 5){ const hit = []; Object.keys(KMAP.loose).forEach(x => { if (x.length >= 5 && (x.startsWith(l) || l.startsWith(x))) hit.push(x); }); if (hit.length === 1) return { c: KMAP.loose[hit[0]][0], how: "prefix" }; }
   const cr = kCore(nm); if (cr.length >= 3 && KMAP.core[cr] && KMAP.core[cr].length === 1) return { c: KMAP.core[cr][0], how: "core" };
   const sub = kSubj(src), pool = KMAP.ref.filter(c => !sub || sub.includes(deckOf(c)) || sub.includes(c.deck));
