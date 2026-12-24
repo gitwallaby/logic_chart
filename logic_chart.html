@@ -468,7 +468,6 @@ body{padding-bottom:150px}
 .parlist{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}.parlist button{text-align:left}
 .tkinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tkinds button{min-width:7em}
 .cmttl{display:flex;gap:6px;margin:4px 0}.cmttl input{flex:1;min-width:0;font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--btnline);background:var(--page);color:var(--ink)}
-.bkfr{width:100%;height:60vh;border:1px solid var(--btnline);background:#fff;border-radius:6px}
 .cbviewsw{display:flex;gap:0;margin:10px 0 6px}.cbviewsw button{border-radius:0}.cbviewsw button:first-child{border-radius:8px 0 0 8px}.cbviewsw button:last-child{border-radius:0 8px 8px 0}.cbviewsw button[aria-pressed="true"]{background:#ffb347;border-color:#ffb347;color:#1b1206;font-weight:800}
 .cbt tr.inpl td{background:rgba(127,208,200,.16)}.cbt tr.inpl td:first-child{box-shadow:inset 3px 0 0 #7fd0c8}
 .plr .kid{color:#7fd0c8;font-size:12px;margin-right:4px}
@@ -2516,7 +2515,7 @@ function tagsOf(c){ return S.tags[c.id] || c.tags || []; }
 const LOCKTAG = "編集ロック";
 function isLocked(){ const c = card(); return !!c && tagsOf(c).includes(LOCKTAG); }
 function lockMsg(){ toast("編集ロック中です。タグを外すと編集できます", "", 3500); try { $("editMsg").textContent = "編集ロック中です。タグを外すと編集できます"; } catch(e){} }
-function editOn(){ return !isLocked() && !editing; }
+function editOn(){ return !isLocked() && !editing && !xpOn; }
 let lockWas = null;
 function lockSync(){ const l = isLocked(); if (l === lockWas) return; lockWas = l; if (edEl){ try { commit(); } catch(e){} } blkLevel = ""; blkU = null; dbMode = false; try { ctxClose(); } catch(e){} txMode = editOn(); try { blkDraw(); render(); } catch(e){} }
 /* 起案チェックから自動で付くタグ（出題・関連判例の名前）。S.tags には入れない（取り込んだ起案データから毎回作る）。押すと絞り込み、×では外せない */
@@ -3988,7 +3987,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612231735";
+const VER = "版 202612241740";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5293,8 +5292,8 @@ function bkCards(scope){
   const L = scope === "list" ? list.map(i => CARDS[i]).filter(Boolean) : CARDS.slice();
   return L.map((c, i) => ({ c, i })).sort((a, b) => deckNo(deckOf(a.c)) - deckNo(deckOf(b.c)) || a.i - b.i).map(x => x.c);
 }
-function bkMarkdown(scope){
-  const L = bkCards(scope), out = []; let last = null;
+function bkMarkdown(L){
+  const out = []; let last = null;
   out.push("# ロジックチャート カードの書き出し（" + L.length + "枚）\n");
   L.forEach(c => { const d = deckOf(c); if (d !== last){ out.push("## " + d + "\n"); last = d; }
     const fb = cardFB(c); out.push("### " + c.title + "\n\n問い（前提）：\n" + (muPlain(fb.front) || "（なし）") + "\n\n答え：\n" + (muPlain(fb.back) || "（なし）") + "\n\n---\n"); });
@@ -5310,38 +5309,309 @@ async function gPutText(name, text, mime){
     body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: " + (mime || "text/markdown") + "; charset=UTF-8\r\n\r\n" + text + "\r\n--" + bd + "--" })).json();
   return r;
 }
+/* ---------- g202612241725 ① 図解の書き出し（PDF・画像・Word）。画面の図解をそのまま画像にする（外の部品は使わない） ---------- */
+let xpOn = false, xpAbort = false, xpBusy = false;
+const XP_W = 720, XP_M = 24, XP_PW = XP_W + XP_M * 2, XP_PH = Math.round(XP_PW * 297 / 210), XP_TOP = 28, XP_AVAIL = XP_PH - XP_TOP - 40, XP_TOC = 36;
+const XP_FONT = '"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif';
+/* 見出しと補足の形は、画面で高さを測るときと画像にするときで同じものを使う */
+{ const sty = document.createElement("style"); sty.textContent = ".xp-hd{padding:0 2px 8px;color:#16202a;line-height:1.5}.xp-deck{font-size:12px;color:#5a6672}.xp-ttl{font-size:19px;font-weight:700;line-height:1.4}.xp-tags{font-size:11.5px;color:#5a6672;margin-top:3px}.xp-sup{padding:10px 2px 6px;color:#16202a;font-size:13px;line-height:1.7}.xp-sup b{display:block;margin-top:6px}.xp-sup div{white-space:pre-wrap;overflow-wrap:anywhere}"; document.head.append(sty); }
+function xpCss(){
+  return [...document.querySelectorAll("style")].map(s => s.textContent).join("\n") +
+    "\nhtml,svg{padding:0!important}body.xp{margin:0!important;padding:0!important;min-height:0!important;width:" + XP_W + "px;background:#fff!important}" +
+    "body.xp main,body.xp #app{display:block!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important;border:0!important;background:none!important;min-height:0!important}" +
+    "body.xp #board{width:" + XP_W + "px!important;margin:0!important;box-sizing:border-box;overflow:visible!important}" +
+    "body.xp *{transition:none!important;animation:none!important}";
+}
+/* 画面に出ている文字の、行ごとの位置（PDF の中の見えない文字にする。検索や AI の読み取り用） */
+function xpLines(root){
+  const base = root.getBoundingClientRect(), out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), rg = document.createRange();
+  while (w.nextNode()){
+    const tn = w.currentNode, t = tn.data; if (!/\S/.test(t)) continue;
+    const pe = tn.parentElement; if (!pe || pe.closest("[hidden],style,script,svg")) continue;
+    const st2 = getComputedStyle(pe); if (st2.visibility === "hidden" || st2.display === "none") continue;
+    let line = null;
+    for (let i = 0; i < t.length;){
+      const n = t.codePointAt(i) > 0xffff ? 2 : 1; rg.setStart(tn, i); rg.setEnd(tn, i + n); const r = rg.getClientRects()[0], ch = t.slice(i, i + n); i += n;
+      if (!r || !r.height) continue;
+      if (line && Math.abs(r.top - line.top) < r.height * 0.5){ line.s += ch; line.r = Math.max(line.r, r.right); }
+      else { if (line) out.push(line); line = { s: ch, top: r.top, l: r.left, r: r.right, h: r.height }; }
+    }
+    if (line) out.push(line);
+  }
+  return out.filter(l => l.s.trim()).map(l => ({ s: l.s.replace(/\s+/g, " "), x: l.l - base.left, y: l.top - base.top, w: l.r - l.l, h: l.h }));
+}
+/* 1枚を画面に一度描いて写し取り、すぐ元に戻す（間に待ちをはさまないので、画面はちらつかない） */
+function xpSnap(idx, opt){
+  if (edEl) commit();
+  const app = $("app"), keep = { list, pi, cur, allShown, shownTo, opened: new Set(opened), zoom: document.body.style.zoom, cls: app.className, bst: board.getAttribute("style"), hidden: app.hidden, x: window.scrollX, y: window.scrollY };
+  let host = null, res = null;
+  try {
+    xpOn = true; list = [idx]; pi = 0; cur = -1; allShown = true; shownTo = -1; opened = new Set();
+    document.body.style.zoom = ""; app.hidden = false; app.classList.remove("cb", "pgm");
+    board.style.width = XP_W + "px"; board.style.maxWidth = "none"; board.style.margin = "0"; board.style.boxSizing = "border-box"; board.style.overflow = "visible";
+    render();
+    const c = card();
+    board.querySelectorAll(".pbtn,.dh,.edtag").forEach(e => e.remove()); board.querySelectorAll(".blk.hasp").forEach(e => e.classList.remove("hasp"));
+    board.querySelectorAll(".blk.on,.blk.past,.pt.on,.lit,.pairon,.fpon").forEach(e => e.classList.remove("on", "past", "lit", "pairon", "fpon"));
+    drawFrames();
+    /* 写し取り：見出し＋図解（＋補足）を、画面と同じ入れ子にして組む */
+    const bodyCls = [...document.body.classList].filter(x => !["txon", "locked", "sheeton", "notplay", "pgmb", "tedit"].includes(x)).concat("xp").join(" ");
+    host = el("div"); host.setAttribute("style", "position:absolute;left:0;top:0;width:" + XP_W + "px;background:#fff");
+    const hd = el("div", "xp-hd"); const dk = el("div", "xp-deck"); dk.textContent = deckOf(c); const tl = el("div", "xp-ttl"); tl.textContent = c.title; hd.append(dk, tl);
+    if (opt.tags){ const tg = allTagsOf(c); if (tg.length){ const t = el("div", "xp-tags"); t.textContent = "タグ：" + tg.join("　"); hd.append(t); } }
+    app.parentElement.insertBefore(host, app);
+    const slot = el("div"); host.append(hd, slot);
+    const mark = document.createComment("b"); board.before(mark); slot.append(board);
+    let sup = null;
+    if (opt.sup){
+      sup = el("div", "xp-sup");
+      const hj = []; try { $("kTop").querySelectorAll(".kh").forEach(k => { if (/^関連判例：/.test(k.textContent)) [...k.children].forEach(x => { const t = x.textContent.replace(/[↗×✕]/g, "").trim(); if (t) hj.push(t); }); }); } catch(e){}
+      if (hj.length){ const b = el("b"); b.textContent = "関連判例"; const d = el("div"); d.textContent = hj.join("、"); sup.append(b, d); }
+      kxList(c).forEach(it => { const b = el("b"); b.textContent = it.n; const d = el("div"); d.textContent = muPlain(it.t); sup.append(b, d); });
+      if (sup.childNodes.length) host.append(sup); else sup = null;
+    }
+    const lines = xpLines(host), H = Math.ceil(host.getBoundingClientRect().height), top = host.getBoundingClientRect().top;
+    const cuts = [];
+    host.querySelectorAll("#board > *, section.sec > *, .xp-sup > b").forEach(e => { const r = e.getBoundingClientRect(); if (e.matches(".row,.sec-hd,section,.qadiv,b")) cuts.push(Math.floor(r.top - top - 6)); });
+    const ser = new XMLSerializer();
+    const part = e => e ? ser.serializeToString(e) : "";
+    const xml = '<svg xmlns="http://www.w3.org/2000/svg" data-theme="light" width="' + XP_W + '" height="' + H + '"><style>' + xpCss().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</style>" +
+      '<foreignObject x="0" y="0" width="' + XP_W + '" height="' + H + '"><body xmlns="http://www.w3.org/1999/xhtml" class="' + bodyCls + '"><main>' + part(hd) + '<div id="app">' + part(board) + "</div>" + part(sup) + "</main></body></foreignObject></svg>";
+    mark.replaceWith(board);
+    res = { id: c.id, title: c.title, deck: deckOf(c), h: H, lines, cuts, xml };
+  } finally {
+    if (board.parentElement !== app && host && host.contains(board)){ const mk = [...app.childNodes].find(n => n.nodeType === 8 && n.data === "b"); if (mk) mk.replaceWith(board); else app.append(board); }
+    if (host) host.remove();
+    xpOn = false; list = keep.list; pi = keep.pi; cur = keep.cur; allShown = keep.allShown; shownTo = keep.shownTo; opened = keep.opened;
+    if (keep.bst == null) board.removeAttribute("style"); else board.setAttribute("style", keep.bst);
+    try { render(); } catch(e){}
+    document.body.style.zoom = keep.zoom; app.className = keep.cls; app.hidden = keep.hidden;
+    window.scrollTo(keep.x, keep.y);
+  }
+  return res;
+}
+function xpImage(xml){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("図解を画像にできませんでした")); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")); }); }
+function xpCanvas(w, h, s){ const c = document.createElement("canvas"); c.width = Math.round(w * s); c.height = Math.round(h * s); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); return [c, g]; }
+async function xpBytes(cv, type, q){ const b = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej(new Error("画像が大きすぎて作れませんでした")), type, q)); cv.width = cv.height = 1; return new Uint8Array(await b.arrayBuffer()); }
+/* 1枚のカードを A4 のページに分ける。少しはみ出すだけなら縮めて1ページ。長いものは、ブロックの行の切れ目で分ける */
+function xpPlan(sn){
+  if (sn.h <= XP_AVAIL) return [{ y: 0, h: sn.h, k: 1 }];
+  if (sn.h <= XP_AVAIL * 1.18) return [{ y: 0, h: sn.h, k: XP_AVAIL / sn.h }];
+  const out = []; let y = 0;
+  while (sn.h - y > XP_AVAIL){
+    const fit = c => c > y + XP_AVAIL * 0.4 && c <= y + XP_AVAIL;
+    let ok = sn.cuts.filter(fit); if (!ok.length) ok = sn.lines.map(l => Math.floor(l.y - 3)).filter(fit);      /* 行の切れ目が無い長いブロックは、文字の行の間で分ける */
+    const c = ok.length ? Math.max(...ok) : y + XP_AVAIL;
+    out.push({ y, h: c - y, k: 1 }); y = c;
+  }
+  out.push({ y, h: sn.h - y, k: 1 }); return out;
+}
+function xpFoot(g, s, no){ g.fillStyle = "#6b7280"; g.font = (11 * s) + "px " + XP_FONT; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(String(no), XP_PW * s / 2, (XP_PH - 16) * s); g.textAlign = "left"; }
+/* 目次（カードが2枚以上のとき） */
+async function xpTocPages(items, s){
+  const pages = [];
+  for (let p = 0; p < Math.ceil(items.length / XP_TOC); p++){
+    const [cv, g] = xpCanvas(XP_PW, XP_PH, s), lines = [], links = [];
+    g.textBaseline = "top"; const put = (t, x, y, px, col) => { g.fillStyle = col; g.font = px * s + "px " + XP_FONT; g.fillText(t, x * s, y * s); lines.push({ s: t, x, y, w: g.measureText(t).width / s, h: px * 1.2 }); };
+    put("目次", XP_M, XP_TOP, 18, "#111");
+    items.slice(p * XP_TOC, (p + 1) * XP_TOC).forEach((it, i) => {
+      const y = XP_TOP + 40 + i * 27; g.font = 13 * s + "px " + XP_FONT;
+      let t = it.title, max = (XP_W - 130) * s; if (g.measureText(t).width > max){ while (t && g.measureText(t + "…").width > max) t = t.slice(0, -1); t += "…"; }
+      put(t, XP_M, y, 13, "#111"); put(it.deck, XP_M + XP_W - 118, y + 1, 11, "#6b7280");
+      g.textAlign = "right"; g.fillStyle = "#111"; g.font = 12 * s + "px " + XP_FONT; g.fillText(String(it.page), (XP_M + XP_W) * s, y * s); g.textAlign = "left";
+      g.fillStyle = "#d1d5db"; g.fillRect(XP_M * s, (y + 21) * s, XP_W * s, Math.max(1, s * 0.6));
+      links.push({ x: XP_M, y: y - 3, w: XP_W, h: 24, to: it.page });
+    });
+    xpFoot(g, s, p + 1);
+    pages.push({ w: cv.width, h: cv.height, data: await xpBytes(cv, "image/jpeg", 0.88), lines, links });
+  }
+  return pages;
+}
+/* ---- PDF を組み立てる（画像のページ＋見えない文字＋目次のリンク＋しおり） ---- */
+function xpPdf(pages, marks){
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0, n = 0;
+  const raw = b => { const u = typeof b === "string" ? enc.encode(b) : b; parts.push(u); len += u.length; };
+  const obj = (id, body, stream) => { off[id] = len; raw(id + " 0 obj\n" + body); if (stream){ raw("\nstream\n"); raw(stream); raw("\nendstream"); } raw("\nendobj\n"); };
+  const newId = () => ++n;
+  const hex16 = s => { let h = ""; for (let i = 0; i < s.length; i++) h += s.charCodeAt(i).toString(16).padStart(4, "0"); return h; };
+  const txt = s => "<FEFF" + hex16(s) + ">";
+  raw("%PDF-1.6\n"); raw(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  const cat = newId(), tree = newId(), font = newId(), cid = newId(), fd = newId(), outl = newId();
+  const ids = pages.map(() => ({ pg: newId(), ct: newId(), im: newId() }));
+  const PW = 595.28, PH = 841.89, k = PW / XP_PW, f = v => +v.toFixed(2);
+  const mk = marks.map(() => newId());
+  obj(cat, "<< /Type /Catalog /Pages " + tree + " 0 R" + (marks.length ? " /Outlines " + outl + " 0 R" : "") + " >>");
+  obj(tree, "<< /Type /Pages /Count " + pages.length + " /Kids [" + ids.map(i => i.pg + " 0 R").join(" ") + "] >>");
+  obj(font, "<< /Type /Font /Subtype /Type0 /BaseFont /HeiseiKakuGo-W5 /Encoding /UniJIS-UCS2-H /DescendantFonts [" + cid + " 0 R] >>");
+  obj(cid, "<< /Type /Font /Subtype /CIDFontType0 /BaseFont /HeiseiKakuGo-W5 /CIDSystemInfo << /Registry (Adobe) /Ordering (Japan1) /Supplement 2 >> /FontDescriptor " + fd + " 0 R /DW 1000 >>");
+  obj(fd, "<< /Type /FontDescriptor /FontName /HeiseiKakuGo-W5 /Flags 4 /FontBBox [0 -200 1000 900] /ItalicAngle 0 /Ascent 880 /Descent -120 /CapHeight 880 /StemV 90 >>");
+  obj(outl, "<< /Type /Outlines" + (marks.length ? " /Count " + marks.length + " /First " + mk[0] + " 0 R /Last " + mk[mk.length - 1] + " 0 R" : "") + " >>");
+  marks.forEach((m, i) => obj(mk[i], "<< /Title " + txt(m.t) + " /Parent " + outl + " 0 R /Dest [" + ids[m.page - 1].pg + " 0 R /Fit]" + (i ? " /Prev " + mk[i - 1] + " 0 R" : "") + (i < marks.length - 1 ? " /Next " + mk[i + 1] + " 0 R" : "") + " >>"));
+  pages.forEach((p, i) => {
+    const d = ids[i];
+    let c = "q " + PW + " 0 0 " + PH + " 0 0 cm /Im Do Q\nBT 3 Tr\n";
+    p.lines.forEach(l => {
+      const s = l.s.replace(/[\ud800-\udfff]/g, ""); if (!s) return;
+      let units = 0; for (const ch of s) units += ch.charCodeAt(0) < 0x100 ? 0.5 : 1;
+      const size = f(l.h * 0.75 * k), natural = units * size, tz = natural ? Math.max(20, Math.min(300, l.w * k / natural * 100)) : 100;
+      c += "/F " + size + " Tf " + f(tz) + " Tz 1 0 0 1 " + f(l.x * k) + " " + f(PH - (l.y + l.h * 0.78) * k) + " Tm <" + hex16(s) + "> Tj\n";
+    });
+    c += "ET\n";
+    const annots = (p.links || []).filter(a => ids[a.to - 1]).map(a => "<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [" + f(a.x * k) + " " + f(PH - (a.y + a.h) * k) + " " + f((a.x + a.w) * k) + " " + f(PH - a.y * k) + "] /Dest [" + ids[a.to - 1].pg + " 0 R /Fit] >>");
+    obj(d.pg, "<< /Type /Page /Parent " + tree + " 0 R /MediaBox [0 0 " + PW + " " + PH + "] /Resources << /XObject << /Im " + d.im + " 0 R >> /Font << /F " + font + " 0 R >> >> /Contents " + d.ct + " 0 R" + (annots.length ? " /Annots [" + annots.join(" ") + "]" : "") + " >>");
+    const cb = enc.encode(c); obj(d.ct, "<< /Length " + cb.length + " >>", cb);
+    obj(d.im, "<< /Type /XObject /Subtype /Image /Width " + p.w + " /Height " + p.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + p.data.length + " >>", p.data);
+  });
+  const xref = len; raw("xref\n0 " + (n + 1) + "\n0000000000 65535 f \n");
+  for (let i = 1; i <= n; i++) raw(String(off[i]).padStart(10, "0") + " 00000 n \n");
+  raw("trailer\n<< /Size " + (n + 1) + " /Root " + cat + " 0 R >>\nstartxref\n" + xref + "\n%%EOF\n");
+  return new Blob(parts, { type: "application/pdf" });
+}
+/* ---- ZIP（圧縮なし）。画像のまとめと Word に使う ---- */
+const XP_CRC = (() => { const t = []; for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function xpZip(files, mime){
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const now = new Date(), dt = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)), dd = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate());
+  const rec = a => { const u = []; a.forEach(([v, n]) => { for (let i = 0; i < n; i++) u.push((v >>> (8 * i)) & 255); }); return new Uint8Array(u); };
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = typeof f.data === "string" ? enc.encode(f.data) : f.data;
+    let c = 0xffffffff; for (let i = 0; i < data.length; i++) c = XP_CRC[(c ^ data[i]) & 255] ^ (c >>> 8); c = (c ^ 0xffffffff) >>> 0;
+    const lh = rec([[0x04034b50, 4], [20, 2], [0x800, 2], [0, 2], [dt, 2], [dd, 2], [c, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2]]);
+    parts.push(lh, name, data);
+    cen.push(rec([[0x02014b50, 4], [20, 2], [20, 2], [0x800, 2], [0, 2], [dt, 2], [dd, 2], [c, 4], [data.length, 4], [data.length, 4], [name.length, 2], [0, 2], [0, 2], [0, 2], [0, 2], [0, 4], [off, 4]]), name);
+    off += lh.length + name.length + data.length;
+  });
+  const size = cen.reduce((a, b) => a + b.length, 0);
+  const end = rec([[0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [size, 4], [off, 4], [0, 2]]);
+  return new Blob(parts.concat(cen, [end]), { type: mime || "application/zip" });
+}
+/* ---- Word（.docx）。図解の画像を1ページずつ貼る ---- */
+function xpDocx(pages, toc){
+  const x = t => String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const p = (t, sz, brk) => "<w:p>" + (brk ? "<w:pPr><w:pageBreakBefore/></w:pPr>" : "") + "<w:r><w:rPr><w:sz w:val=\"" + sz + "\"/></w:rPr><w:t xml:space=\"preserve\">" + x(t) + "</w:t></w:r></w:p>";
+  let body = "", first = true;
+  if (toc.length > 1){ body += p("目次", 32) + toc.map(t => p(t.title + "（" + t.deck + "）", 20)).join(""); first = false; }
+  const files = [], rels = [], CX = 6840000;
+  pages.forEach((pg, i) => {
+    const n = i + 1, cy = Math.round(CX * pg.h / pg.w);
+    files.push({ name: "word/media/image" + n + ".jpeg", data: pg.data });
+    rels.push('<Relationship Id="rId' + n + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image' + n + '.jpeg"/>');
+    body += "<w:p><w:pPr>" + (first && i === 0 ? "" : "<w:pageBreakBefore/>") + '<w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + CX + '" cy="' + cy + '"/><wp:docPr id="' + n + '" name="page' + n + '" descr="' + x(pg.alt || "") + '"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="' + n + '" name="image' + n + '.jpeg"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId' + n + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + CX + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+  });
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  files.unshift(
+    { name: "[Content_Types].xml", data: H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>' },
+    { name: "_rels/.rels", data: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+    { name: "word/document.xml", data: H + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="567" w:right="567" w:bottom="567" w:left="567" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>' },
+    { name: "word/_rels/document.xml.rels", data: H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + rels.join("") + "</Relationships>" });
+  return xpZip(files, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+}
+const xpSafe = t => String(t).replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 60);
+/* 本体。form = pdf / png / docx。out = { files:[{name, blob}] } */
+async function xpBuild(idxs, form, opt, prog){
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const n = idxs.length, s = n <= 30 ? 2 : n <= 120 ? 1.6 : 1.4, jq = n <= 120 ? 0.86 : 0.8, stamp = bkStamp(), base = "ロジックチャート_図_(" + stamp + ")";
+  const pages = [], items = [], pngs = [], tocN = n > 1 ? Math.ceil(n / XP_TOC) : 0;
+  let pageNo = tocN;
+  for (let i = 0; i < n; i++){
+    if (xpAbort) throw new Error("中止しました");
+    prog((i + 1) + " / " + n);
+    await new Promise(r => setTimeout(r, 0));
+    const sn = xpSnap(idxs[i], opt), im = await xpImage(sn.xml);
+    items.push({ title: sn.title, deck: sn.deck, page: pageNo + 1 });
+    if (form === "png"){
+      const s2 = Math.min(s, 16000 / (sn.h + XP_M * 2)), [cv, g] = xpCanvas(XP_PW, sn.h + XP_M * 2, s2);
+      g.drawImage(im, XP_M * s2, XP_M * s2, XP_W * s2, sn.h * s2);
+      pngs.push({ name: String(i + 1).padStart(String(n).length, "0") + "_" + xpSafe(sn.title) + ".png", data: await xpBytes(cv, "image/png") });
+      continue;
+    }
+    for (const pl of xpPlan(sn)){
+      const [cv, g] = xpCanvas(XP_PW, XP_PH, s), w = XP_W * pl.k, x = (XP_PW - w) / 2;
+      g.save(); g.beginPath(); g.rect(0, XP_TOP * s, cv.width, Math.ceil(pl.h * pl.k * s)); g.clip();
+      g.drawImage(im, x * s, (XP_TOP - pl.y * pl.k) * s, w * s, sn.h * pl.k * s); g.restore();
+      pageNo++; xpFoot(g, s, pageNo);
+      const lines = sn.lines.filter(l => l.y + l.h / 2 >= pl.y && l.y + l.h / 2 < pl.y + pl.h).map(l => ({ s: l.s, x: x + l.x * pl.k, y: XP_TOP + (l.y - pl.y) * pl.k, w: l.w * pl.k, h: l.h * pl.k }));
+      pages.push({ w: cv.width, h: cv.height, data: await xpBytes(cv, "image/jpeg", jq), lines, alt: sn.title, first: pl.y === 0, title: sn.title });
+    }
+  }
+  prog("まとめています…");
+  if (form === "png") return { n, files: pngs.map(p => ({ name: p.name, blob: new Blob([p.data], { type: "image/png" }) })), base, zip: () => xpZip(pngs) };
+  if (form === "docx") return { n, files: [{ name: base + ".docx", blob: xpDocx(pages, items) }], base };
+  const toc = n > 1 ? await xpTocPages(items, s) : [];
+  const marks = n > 1 ? items.map(it => ({ t: it.title, page: it.page })) : [];
+  return { n, pages: toc.length + pages.length, files: [{ name: base + ".pdf", blob: xpPdf(toc.concat(pages), marks) }], base };
+}
+/* ---- ドライブに置く（大きいファイルも送れる形） ---- */
+async function gExportFolder(){
+  let fo = await gFind(EXPORT_FOLDER, FOLDER_Q);
+  if (!fo) fo = await (await gApi("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: EXPORT_FOLDER, mimeType: "application/vnd.google-apps.folder" }) })).json();
+  return fo;
+}
+async function gPutBlob(name, blob, parent){
+  const r = await gApi("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name", { method: "POST", headers: { "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": blob.type }, body: JSON.stringify({ name, parents: [parent], mimeType: blob.type }) });
+  const loc = r.headers.get("Location"); if (!loc) throw new Error("ドライブの送り先を受け取れませんでした");
+  return (await gApi(loc, { method: "PUT", headers: { "Content-Type": blob.type }, body: blob })).json();
+}
+function xpSaveLocal(name, blob){ const a = el("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+function xpScopes(){
+  const out = [], c = card();
+  if (c) out.push(["one", "いま開いているカード（1枚）", () => [CARDS.indexOf(c)]]);
+  out.push(["list", "いま再生する範囲（" + list.length + "枚）", () => bkCards("list").map(x => CARDS.indexOf(x))]);
+  plKeys().forEach(k => { const at = new Map(CARDS.map((x, i) => [x.id, i])), ids = plData(k).ids.filter(id => at.has(id)); if (ids.length) out.push(["pl:" + k, "プレイリスト：" + plLabel(k) + "（" + ids.length + "枚）", () => ids.map(id => at.get(id))]); });
+  [...new Set(CARDS.map(deckOf))].sort((a, b) => deckNo(a) - deckNo(b)).forEach(d => { const m = bkCards("all").filter(x => deckOf(x) === d); out.push(["deck:" + d, "科目：" + d + "（" + m.length + "枚）", () => m.map(x => CARDS.indexOf(x))]); });
+  out.push(["all", "全カード（" + CARDS.length + "枚）", () => bkCards("all").map(x => CARDS.indexOf(x))]);
+  return out;
+}
 function bkOpen(){
   const b = $("bkBody"); b.textContent = "";
   const row = (...x) => { const d = el("div", "act"); x.forEach(e => d.append(e)); b.append(d); return d; };
-  const sc = el("select", "mini"); sc.id = "bkScope"; sc.setAttribute("aria-label", "書き出す範囲");
-  [["list", "いま再生する範囲（" + list.length + "枚）"], ["all", "全カード（" + CARDS.length + "枚）"]].forEach(([v, t]) => { const o = el("option"); o.value = v; o.textContent = t; sc.append(o); });
-  row(sc);
+  const sel = (id, label, opts) => { const s = el("select", "mini"); s.id = id; s.setAttribute("aria-label", label); opts.forEach(([v, t]) => { const o = el("option"); o.value = v; o.textContent = t; s.append(o); }); return s; };
+  const scopes = xpScopes(), sc = sel("bkScope", "書き出す範囲", scopes.map(x => [x[0], x[1]])); sc.value = "list";
+  const fm = sel("bkForm", "形", [["pdf", "PDF"], ["png", "画像（PNG）"], ["docx", "Word（.docx）"], ["md", "文字だけ（.md）"]]);
+  row(sc, fm);
+  const chk = (id, t) => { const l = el("label", "small"), i = el("input"); i.type = "checkbox"; i.id = id; l.append(i, document.createTextNode(" " + t)); return [l, i]; };
+  const [l1, cSup] = chk("bkSup", "補足"), [l2, cTag] = chk("bkTag", "タグ"); const opts = row(l1, l2);
+  fm.onchange = () => hide(opts, fm.value === "md");
   const msg = el("p", "small"); msg.id = "bkMsg";
-  const mk = (t, f) => { const x = mkBtn("grad", t); x.onclick = async () => { x.disabled = true; try { await f(); } catch(e){ msg.textContent = "できませんでした：" + ((e && e.message) || e); } x.disabled = false; }; return x; };
-  row(mk("☁ ドライブに置く（.md）", async () => { msg.textContent = "書き出しています…"; const L = bkCards(sc.value), nm = "ロジックチャート_カード_(" + bkStamp() + ").md"; const r = await gPutText(nm, bkMarkdown(sc.value));
-    msg.textContent = "置いた場所：ドライブ ＞ " + EXPORT_FOLDER + " ＞ " + nm + "（" + L.length + "枚）"; toast(msg.textContent, "ok", 9000); }));
-  row(mk("⬇ ダウンロード（.md）", async () => { const nm = "ロジックチャート_カード_(" + bkStamp() + ").md"; await dlText(nm, bkMarkdown(sc.value), "text/markdown"); msg.textContent = "置いた場所：この端末の「ダウンロード」フォルダ ＞ " + nm; toast(msg.textContent, "ok", 9000); }));
-  row(mk("📖 本の形（いま開いているカード1枚の試作）", async () => { bkBookTrial(); msg.textContent = ""; }));
+  const stopB = mkBtn("grad", "中止", () => { xpAbort = true; }); stopB.id = "bkStop";
+  const btns = [];
+  const run = async (where) => {
+    if (xpBusy) return; xpBusy = true; xpAbort = false; btns.forEach(x => x.disabled = true); hide(stopB, false);
+    try {
+      if (playing) stop();
+      const form = fm.value, done = t => { msg.textContent = t; toast(t, "ok", 9000); };
+      if (where === "drive"){ msg.textContent = "準備しています…"; await gToken(); }
+      const idxs = scopes.find(x => x[0] === sc.value)[2]().filter(i => i >= 0);
+      if (!idxs.length) throw new Error("この範囲にカードがありません");
+      if (form === "md"){
+        const nm = "ロジックチャート_カード_(" + bkStamp() + ").md", text = bkMarkdown(idxs.map(i => CARDS[i]));
+        if (where === "drive"){ await gPutText(nm, text); done("置いた場所：ドライブ ＞ " + EXPORT_FOLDER + " ＞ " + nm + "（" + idxs.length + "枚）"); }
+        else { await dlText(nm, text, "text/markdown"); done("置いた場所：この端末の「ダウンロード」フォルダ ＞ " + nm); }
+      } else {
+        const r = await xpBuild(idxs, form, { sup: cSup.checked, tags: cTag.checked }, t => msg.textContent = t);
+        if (where === "drive"){
+          msg.textContent = "ドライブに送っています…"; const fo = await gExportFolder();
+          if (form === "png" && r.files.length > 1){
+            const sub = await (await gApi("https://www.googleapis.com/drive/v3/files?fields=id", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: r.base, parents: [fo.id], mimeType: "application/vnd.google-apps.folder" }) })).json();
+            for (let i = 0; i < r.files.length; i++){ if (xpAbort) throw new Error("中止しました"); msg.textContent = "送っています " + (i + 1) + " / " + r.files.length; await gPutBlob(r.files[i].name, r.files[i].blob, sub.id); }
+            done("置いた場所：ドライブ ＞ " + EXPORT_FOLDER + " ＞ " + r.base + "（画像 " + r.files.length + "枚）");
+          } else { const f = r.files[0], nm = form === "png" ? r.base + ".png" : f.name; await gPutBlob(nm, f.blob, fo.id); done("置いた場所：ドライブ ＞ " + EXPORT_FOLDER + " ＞ " + nm + "（" + r.n + "枚）"); }
+        } else {
+          const nm = form === "png" ? r.base + (r.files.length > 1 ? ".zip" : ".png") : r.files[0].name;
+          xpSaveLocal(nm, form === "png" && r.files.length > 1 ? r.zip() : r.files[0].blob);
+          done("置いた場所：この端末の「ダウンロード」フォルダ ＞ " + nm + "（" + r.n + "枚）");
+        }
+      }
+    } catch(e){ msg.textContent = (e && e.message) === "中止しました" ? "中止しました" : "できませんでした：" + ((e && e.message) || e); }
+    xpBusy = false; btns.forEach(x => x.disabled = false); hide(stopB, true);
+  };
+  btns.push(mkBtn("grad", "☁ ドライブに置く", () => run("drive")));
+  if (!NPLUG) btns.push(mkBtn("grad", "⬇ ダウンロード", () => run("local")));
+  hide(stopB, true); row(...btns, stopB);
   b.append(msg);
-  const fr = el("div"); fr.id = "bkFrWrap"; b.append(fr);
   hide($("bkDlg"), false); $("bkClose").focus();
 }
-function bkBookHtml(cs){
-  const esc = t => String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const para = t => esc(muPlain(t)).split(/\n{2,}/).map(p => "<p>" + p.replace(/\n/g, "<br>") + "</p>").join("");
-  let h = '<!doctype html><meta charset="utf-8"><style>@page{size:A4 portrait;margin:18mm 16mm}body{margin:0;font:10.5pt/1.85 "Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif;color:#111}h1{font-size:17pt;margin:0 0 8mm;border-bottom:1.6pt solid #111;padding-bottom:3mm}h2{font-size:10.5pt;margin:7mm 0 2mm;padding-left:3mm;border-left:3pt solid #333}.toc li{list-style:none;display:flex;gap:6px;border-bottom:.4pt dotted #888;padding:1mm 0}.toc li span:first-child{flex:1}.pg{page-break-before:always}p{margin:0 0 2.5mm}.deck{font-size:9pt;color:#555}</style><body><h1>目次</h1><ul class="toc" style="padding:0">';
-  cs.forEach((c, i) => { h += "<li><span>" + esc(c.title) + ' <span class="deck">' + esc(deckOf(c)) + "</span></span><span>" + (i + 2) + "</span></li>"; });
-  h += "</ul>";
-  cs.forEach(c => { const fb = cardFB(c); h += '<div class="pg"><div class="deck">' + esc(deckOf(c)) + "</div><h1>" + esc(c.title) + "</h1><h2>問い（前提）</h2>" + para(fb.front) + "<h2>答え</h2>" + para(fb.back) + "</div>"; });
-  return h + "</body>";
-}
-function bkBookTrial(){
-  const c = card(); if (!c) return; const w = $("bkFrWrap"); w.textContent = "";
-  const fr = el("iframe", "bkfr"); fr.setAttribute("title", "本の形の試作"); fr.srcdoc = bkBookHtml([c]);
-  const pb = mkBtn("grad", "🖨 印刷／PDFにする", () => { try { fr.contentWindow.focus(); fr.contentWindow.print(); } catch(e){ toast("この画面では印刷を開けませんでした", "ng", 3000); } });
-  const d = el("div", "act"); d.append(pb); w.append(d, fr);
-}
-$("bkOpen").onclick = bkOpen; ovlReg("bkDlg", () => hide($("bkDlg"), true), "bkClose");
+$("bkOpen").onclick = bkOpen; ovlReg("bkDlg", () => { xpAbort = true; hide($("bkDlg"), true); }, "bkClose");
 </script>
 </body>
 </html>
