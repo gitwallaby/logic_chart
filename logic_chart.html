@@ -35,6 +35,7 @@ html.unsaved:root{--page:#10261c; --ink:#dfe9e3; --sub:#9bb5a6; --bar:#173629; -
 .unstag[hidden]{display:none}.unstag.busy{background:#9fc4d8;color:#10202a}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{overscroll-behavior-x:none}
 body{margin:0;background:var(--page);color:var(--ink);
   font-family:"BIZ UDPGothic","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;
   font-size:15px;line-height:1.6;padding-bottom:150px}
@@ -3351,6 +3352,27 @@ board.addEventListener("touchend", e => { const p = fgT; fgT = null; if (!p || l
   if (!board.contains(p.b)) return; const u = uOfBlk(p.b); if (u == null || !refs[u]) return;
   clearTimeout(lpT); if (e.cancelable) e.preventDefault(); ctxClose(); moreMenu(u); if (blkU === u){ navU = u; fgOn = true; fgPaint(); } });
 
+/* g202612241756 ④: 横にはらって プレイヤー⇔ブラウザ。プレイヤーで左→右＝ブラウザ、ブラウザで右→左＝プレイヤー（プレイヤーの右→左は、ブロックの図解編集のまま）。
+   横に動かせる所・文字の入力欄・つまんで動かす所・文や図を選んでいるとき・画面の左右の端（端末の「戻る」のはらい）では切り替えない */
+let tswT = null, tswY = 0;
+function tswSkip(t){
+  if (!t || !t.closest || t.closest("input,select,textarea,[contenteditable=true],[draggable=true],.dh,.frl")) return true;
+  for (let n = t; n && n !== document.body; n = n.parentElement){ if (getComputedStyle(n).touchAction === "none") return true; }
+  return fgScrollX(t);
+}
+$("app").addEventListener("touchstart", e => { tswT = null; if (e.touches.length !== 1) return; const x = e.touches[0].clientX, w = window.innerWidth;
+  const app = $("app"), tab = app.classList.contains("cb") ? "cards" : app.classList.contains("pgm") ? "prog" : "play";
+  if (tab === "prog" || x < 24 || x > w - 24 || tswSkip(e.target) || lpBusy() || msMode || msel.length || editSelecting() || (typeof sg !== "undefined" && sg) || (ctxEl && !ctxEl.hidden)) return;
+  tswT = { tab, x, y: e.touches[0].clientY, at: Date.now() }; }, { passive: true });
+$("app").addEventListener("touchmove", e => { if (e.touches.length !== 1) tswT = null; }, { passive: true });
+$("app").addEventListener("touchcancel", () => { tswT = null; }, { passive: true });
+$("app").addEventListener("touchend", e => { const p = tswT; tswT = null; if (!p || lpFired || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - p.x, dy = e.changedTouches[0].clientY - p.y;
+  if (Date.now() - p.at > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.min(45, Math.abs(dx) * .5) || (p.tab === "play") !== (dx > 0)) return;
+  clearTimeout(lpT); if (e.cancelable) e.preventDefault();
+  if (p.tab === "play"){ tswY = window.scrollY; CB.shown = 50; setTab("cards"); window.scrollTo(0, 0); }
+  else { setTab("play"); window.scrollTo(0, tswY); } });
+
 /* ---------- 操作 ---------- */
 if ($("selEndPlay")){ $("selEndPlay").value = S.endPlay || ""; $("selEndPlay").onchange = e => { S.endPlay = e.target.value; save(); }; }
 $("play").onclick = () => thinking ? endThink(true) : playing ? stop() : start();
@@ -4040,7 +4062,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612241805";
+const VER = "版 202612241810";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
