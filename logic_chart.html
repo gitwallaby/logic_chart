@@ -58,7 +58,7 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .dh{display:none}.board.txm .row>.dh{display:flex;position:absolute;top:2px;height:30px;align-items:center;justify-content:center;font-size:18px;color:#7fd0c8;touch-action:none;z-index:3;user-select:none;-webkit-user-select:none;background:rgba(20,22,26,.6);border-radius:6px}
 .board.txm .row>.dh{right:-8px;width:24px;cursor:grab}
 .board.txm .frm .frl{touch-action:none}.row.dropb{box-shadow:0 -4px 0 0 #ffd54a}.row.dropa{box-shadow:0 4px 0 0 #ffd54a}.row.drgsrc{opacity:.45}
-.kbpad{display:inline-flex;flex-wrap:wrap;gap:4px}.kbpad button{padding:4px 8px;font-size:12.5px}
+.fgpad{position:fixed;right:4px;top:52%;z-index:95;display:flex;flex-direction:column;gap:10px}.fgpad[hidden]{display:none}.fgpad button{width:46px;height:46px;font-size:21px;padding:0;border-radius:23px;opacity:.92;box-shadow:0 2px 8px rgba(0,0,0,.45)}.kbpad{display:inline-flex;flex-wrap:wrap;gap:4px}.kbpad button{padding:4px 8px;font-size:12.5px}
 .frm.auto{border-style:dashed;border-width:1.5px;opacity:.9}.board.txm .bdg,.board.txm .frb,.board.txm .mkg{pointer-events:auto;cursor:pointer}.frm.fpl,.frm.fpon,.blk.fpl,.blk.fpon{outline:2px solid #ffd54a;outline-offset:2px;box-shadow:0 0 12px 3px rgba(255,213,74,.65);transition:box-shadow .15s}
 .frm.l1{border-color:#e8c64a}.frm.l2{border-color:#c58ae8}.frm.l3{border-color:#f08a6b}
 .frm .frl{position:absolute;left:50%;transform:translateX(-50%);top:-11px;background:var(--board);color:#7fd0c8;font-size:11.5px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;white-space:nowrap;max-width:85%;overflow:hidden;text-overflow:ellipsis}
@@ -3204,7 +3204,7 @@ function ctxOpen(u, x, y, startCat){
   if (edEl && !commit()) return;
   moreMenu(u);                         /* そのブロックを「選ばれています」にする（まだ打てない状態） */
   if (!ctxEl){ ctxEl = document.createElement("div"); ctxEl.className = "ctx"; ctxEl.id = "ctxMenu"; ctxEl.setAttribute("role", "menu"); hide(ctxEl, true); document.body.append(ctxEl);
-    document.addEventListener("pointerdown", e => { if (ctxEl && !ctxEl.hidden && !ctxEl.contains(e.target)) ctxClose(); }, true);
+    document.addEventListener("pointerdown", e => { if (ctxEl && !ctxEl.hidden && !ctxEl.contains(e.target) && !(e.target.closest && e.target.closest("#fgPad"))) ctxClose(); }, true);
     document.addEventListener("keydown", e => { if (ctxEl && !ctxEl.hidden && e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); ctxClose(); } }, true);
     window.addEventListener("scroll", () => { if (ctxEl && !ctxEl.hidden) ctxPlace(); }, true); }
   ctxU = u; ctxPos = x == null ? null : { x, y }; hide(ctxEl, false); ctxDraw(startCat || "");
@@ -3314,6 +3314,34 @@ board.addEventListener("pointerup", () => clearTimeout(lpT));
 board.addEventListener("pointercancel", () => { if (Date.now() - lpAt < 300) clearTimeout(lpT); });
 board.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - lpx, e.clientY - lpy) > 16) clearTimeout(lpT); });
 board.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("button,input,select,textarea")) return; lpx = e.clientX; lpy = e.clientY; const fn = lpPlan(e); if (!fn) return; e.preventDefault(); lpGo(fn); });
+
+/* g202612241725 ③: スマホ＝ブロックを右から左へはらうと図解編集に入り、右端の ↑↓ でブロック・矢印・枠を順に選んで直せる */
+let fgOn = false, fgT = null;
+const fgPadEl = (() => { const d = el("div", "fgpad"); d.id = "fgPad"; d.hidden = true;
+  [["↑", -1, "前を選ぶ"], ["↓", 1, "次を選ぶ"]].forEach(([t, n, a]) => { const b = mkBtn("", t); b.setAttribute("aria-label", a); b.onpointerdown = e => e.preventDefault(); b.onclick = e => { e.stopPropagation(); navSeqStep(n); fgPaint(); }; d.append(b); });
+  document.body.append(d); return d; })();
+function fgPaint(){
+  if (!fgOn){ hide(fgPadEl, true); return; }
+  const menu = ctxEl && !ctxEl.hidden, sel = txMode && !edEl && !dbMode && (blkLevel === "0" || blkLevel === "fsel" || menu);
+  if (!txMode || edEl || (!blkLevel && !menu)) fgOn = false;   /* 選びを外した・文を打ち始めた＝終わり */
+  hide(fgPadEl, !(fgOn && sel));
+}
+{ let t = 0; const later = () => { clearTimeout(t); t = setTimeout(fgPaint, 0); };
+  const b0 = blkDraw; blkDraw = function(){ const r = b0.apply(this, arguments); later(); return r; };
+  const c0 = ctxClose; ctxClose = function(){ const r = c0.apply(this, arguments); later(); return r; }; }
+/* 横に動かせる所（はみ出して横スクロールする図など）では、はらいを図解編集に使わない */
+function fgScrollX(t){ for (let n = t; n && n !== document.body; n = n.parentElement){ if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return true; }
+  const d = document.scrollingElement; return d.scrollWidth > d.clientWidth + 2; }
+board.addEventListener("touchstart", e => { fgT = null; if (e.touches.length !== 1) return; const t = e.target; if (!t || !t.closest || t.closest(".dh,.frl,button,input,select,textarea")) return;
+  const b = t.closest(".blk"); if (!b || !board.contains(b) || (edEl && b.contains(edEl)) || lpBusy() || dbMode || msMode || msel.length || (typeof sg !== "undefined" && sg) || isLocked() || fgScrollX(b)) return;
+  fgT = { b, x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() }; }, { passive: true });
+board.addEventListener("touchmove", e => { if (e.touches.length !== 1) fgT = null; }, { passive: true });
+board.addEventListener("touchcancel", () => { fgT = null; }, { passive: true });
+board.addEventListener("touchend", e => { const p = fgT; fgT = null; if (!p || lpFired || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - p.x, dy = e.changedTouches[0].clientY - p.y;
+  if (Date.now() - p.at > 700 || dx > -60 || Math.abs(dy) > Math.min(45, -dx * .6)) return;
+  if (!board.contains(p.b)) return; const u = uOfBlk(p.b); if (u == null || !refs[u]) return;
+  clearTimeout(lpT); if (e.cancelable) e.preventDefault(); ctxClose(); moreMenu(u); if (blkU === u){ navU = u; fgOn = true; fgPaint(); } });
 
 /* ---------- 操作 ---------- */
 if ($("selEndPlay")){ $("selEndPlay").value = S.endPlay || ""; $("selEndPlay").onchange = e => { S.endPlay = e.target.value; save(); }; }
@@ -4003,7 +4031,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612241741";
+const VER = "版 202612241744";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4291,7 +4319,7 @@ function dbRows(){
   return rows;
 }
 const _render = render; render = function(){ _render.apply(this, arguments); try { applyDbMarks(); blkPick(); renderTree(); drawFrames(); frMark(); } catch(e){} };
-function blkPick(){ board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); board.querySelectorAll(".edtag.sel").forEach(x => x.remove()); if (txMode && blkU != null && (blkLevel === "0" || blkLevel === "lside" || blkLevel === "lchg")){ const pt = board.querySelector('.pt[data-u="' + blkU + '"],.pt[data-vu="' + blkU + '"]'); if (pt){ pt.classList.add("pick"); const bk = pt.closest(".blk"); if (bk && !bk.querySelector(".edtag")){ const tg = el("span", "edtag sel", "選ばれています（まだ打てません。打つときは文をタップ）"); tg.setAttribute("aria-hidden", "true"); bk.append(tg); } } } }
+function blkPick(){ board.querySelectorAll(".pt.pick").forEach(x => x.classList.remove("pick")); board.querySelectorAll(".edtag.sel").forEach(x => x.remove()); if (txMode && blkU != null && (blkLevel === "0" || blkLevel === "lside" || blkLevel === "lchg")){ const pt = board.querySelector('.pt[data-u="' + blkU + '"],.pt[data-vu="' + blkU + '"]'); if (pt){ pt.classList.add("pick"); } } }
 const TREE_URL = "https://gitwallaby.github.io/decisions/decisions.html";
 const DB_PLACE_FILE = "decision_tree_placement.json";
 /* 送るidと同じ計算（バージョンは動かさない）。効果1つのまとまりごとに、末尾が -v2 などになる */
