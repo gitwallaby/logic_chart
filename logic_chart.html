@@ -3810,6 +3810,21 @@ async function gReadOthers(ownId){
   }
   return { n, found: L.length, got };
 }
+/* g202612241725 ②: A（勉強の記録のアプリ）が読むための学習の要約。☁の同期のたびに logic_chart_sync の1ファイルを上書きする。数だけで、カード名・本文は入れない */
+const SUM_FILE = "学習の要約.json";
+function studySummary(){
+  const zero = () => ({ "枚数": 0, "未習": 0, "苦手": 0, "うろ覚え": 0, "覚えかけ": 0, "自信あり": 0, "復習の期限": 0 });
+  const PK = { n: "未習", x: "苦手", d: "うろ覚え", o: "覚えかけ", g: "自信あり" }, by = {}, all = zero(), today = dayKey();
+  CARDS.forEach(c => { if (S.newCards[c.id] && S.newCards[c.id].pend) return; const d = deckOf(c), o = by[d] || (by[d] = zero()), k = PK[progOf(c)] || "未習", due = revDue(c), late = !!due && due <= today;
+    [o, all].forEach(x => { x["枚数"]++; x[k]++; if (late) x["復習の期限"]++; }); });
+  const t = S.log[today] || {}, kian = []; let K = 0, M = 0, N = 0;
+  KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; its.forEach(y => { k += kpK(sc, y); m += kpM(sc, y); }); K += k; M += m; N += its.length; kian.push({ "科目": nm, "起案": k, "論証": m, "全体": its.length }); });
+  const j = new Date(Date.now() + 9 * 3600e3).toISOString();
+  return { app: "logic_chart-summary", v: 1, updated: j.slice(0, 19) + "+09:00", "日付": today,
+    "科目別": Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)).map(d => Object.assign({ "科目": d }, by[d])), "全体": all,
+    "今日": { "聞いた": t.h || 0, "自信あり": t.g || 0, "覚えかけ": t.o || 0, "うろ覚え": t.d || 0, "苦手": t.x || 0 },
+    "過去問の進み": { "起案": K, "論証": M, "全体": N, "科目別": kian } };
+}
 async function gSync(){
   if (gBusy) return;
   if (!gOn()){ $("setup").open = true; $("gcid").focus(); gStatus(); return; }
@@ -3853,6 +3868,7 @@ async function gSync(){
         body: "--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + meta + "\r\n--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + body + "\r\n--" + bd + "--" }); }
     const dirtyDuring = unsMax() > mxSnap;
     let bak = { made: false }; try { bak = await gBackup(fo, body); } catch(e){}
+    try { if (CARDS.length) await gPut(SUM_FILE, JSON.stringify(studySummary())); } catch(e){}   /* g202612241725 ②: 要約が書けなくても、同期は成功のまま */
     /* g202612082334 (5): 取り込んだあとも、いま開いているカードのまま（以前は、カードの並びを作り直したあとに番号で探していたので、別のカードへ飛ぶことがあった）。再生も止めない */
     if (ar && ar.csv){ try { renderCs(); renderKian(); renderTags(true); } catch(e){} }
     if (n){ const keepId = curIdBefore, y0 = window.scrollY, tab0 = $("app").classList.contains("cb") ? "cards" : "play"; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); parFixAll(); buildList(keepId); renderTagFilter(); const rk = reloadKeep(); if (rk && rk.then) rk.then(() => { try { if (tab0 === "cards") setTab("cards"); window.scrollTo(0, y0); } catch(e){} }); } catch(e){} }   /* g202612152308 P3◎1: タブも位置も元のまま */
@@ -3987,7 +4003,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612241740";
+const VER = "版 202612241741";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
