@@ -27,13 +27,16 @@ import android.os.SystemClock;
 
 /**
  * 画面を消しても読み上げを続けるための前景サービス(g202612172319 アプリ化 g②)。
- * ・通知欄に「いま読んでいる文」と 前へ/一時停止(再生)/次へ を出す
+ * ・通知欄に「いま再生中のブロックの文」と 前へ/一時停止(再生)/次へ を出す
+ * ・本文を最後まで読めるように、本文だけの通知(広げると全部出る。音は鳴らない)をもう1つ出す(g202612251130)
  * ・再生中だけ CPU を眠らせない(部分的なウェイクロック)
  * ・他の音との重なり方(音声フォーカス): mix=何もしない / duck=小さくしてもらう(既定) / exclusive=他を止める
  */
 public class PlaybackService extends Service {
     static final String CH = "lc_playback";
     static final int NID = 4101;
+    static final String CH_TEXT = "lc_text";
+    static final int NID_TEXT = 4102;
     static final String A_START = "lc.START";
     static final String A_STOP = "lc.STOP";
     static final String A_PLAY = "lc.PLAY";
@@ -116,6 +119,10 @@ public class PlaybackService extends Service {
         ch.setDescription("カードの読み上げ中に、いま読んでいる文と操作ボタンを出します");
         ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
+        NotificationChannel ct = new NotificationChannel(CH_TEXT, "読み上げの本文", NotificationManager.IMPORTANCE_LOW);
+        ct.setShowBadge(false);
+        ct.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ct);
         try {
             session = new MediaSession(this, "logicchart");
             session.setCallback(new MediaSession.Callback() {
@@ -188,12 +195,48 @@ public class PlaybackService extends Service {
             session.setPlaybackState(ps);
             session.setMetadata(new MediaMetadata.Builder()
                     .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                    .putString(MediaMetadata.METADATA_KEY_ARTIST, text)
+                    .putString(MediaMetadata.METADATA_KEY_ARTIST, oneLine(text))
                     .build());
             if (!session.isActive()) session.setActive(true);
         } catch (Exception e) {
             // セッションを更新できなくても再生は続ける
         }
+    }
+
+    private static String oneLine(String s) {
+        return s.replace('\n', ' ');
+    }
+
+    /** ブロックの文を全部読める通知。広げると本文が出る */
+    private void showText() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            if (text.length() == 0) {
+                nm.cancel(NID_TEXT);
+                return;
+            }
+            Intent open = new Intent(this, MainActivity.class);
+            open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+            PendingIntent content = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            nm.notify(NID_TEXT, new Notification.Builder(this, CH_TEXT)
+                    .setSmallIcon(R.drawable.ic_stat_lc)
+                    .setContentTitle(title)
+                    .setContentText(oneLine(text))
+                    .setStyle(new Notification.BigTextStyle().bigText(text))
+                    .setContentIntent(content)
+                    .setOnlyAlertOnce(true)
+                    .setShowWhen(false)
+                    .setGroup(CH_TEXT)
+                    .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    .setCategory(Notification.CATEGORY_STATUS)
+                    .build());
+        } catch (Exception e) {
+            // 本文の通知を出せなくても再生は続ける
+        }
+    }
+
+    private void cancelText() {
+        ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(NID_TEXT);
     }
 
     private void startSilent() {
@@ -289,6 +332,7 @@ public class PlaybackService extends Service {
     /** 再生中だけウェイクロックと音声フォーカスを持つ。一時停止のあいだは手放す(通知は残る) */
     private void sync() {
         updateSession();
+        showText();
         if (playing) {
             if (wl == null) {
                 PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
@@ -344,7 +388,7 @@ public class PlaybackService extends Service {
         Notification.Builder b = new Notification.Builder(this, CH)
                 .setSmallIcon(R.drawable.ic_stat_lc)
                 .setContentTitle(title)
-                .setContentText(text)
+                .setContentText(oneLine(text))
                 .setContentIntent(content)
                 .setOngoing(playing)
                 .setOnlyAlertOnce(true)
@@ -366,6 +410,7 @@ public class PlaybackService extends Service {
         abandonFocus();
         entered = false;
         stopSilent();
+        cancelText();
         try {
             if (session != null) session.setActive(false);
         } catch (Exception e) {
@@ -386,6 +431,7 @@ public class PlaybackService extends Service {
         if (wl != null && wl.isHeld()) wl.release();
         abandonFocus();
         stopSilent();
+        cancelText();
         try {
             if (session != null) {
                 session.setActive(false);

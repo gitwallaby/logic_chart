@@ -479,6 +479,9 @@ body{padding-bottom:150px}
 #tabPlay::before{content:"▶\00a0"}
 #tabCards::before,#plBrowse::before{content:"🗂\00a0"}
 #tabProg::before{content:"📊\00a0"}
+#tabKeys::before{content:"⌨\00a0"}
+#plRen::before{content:"✎\00a0"}#plDelPl::before{content:"🗑\00a0"}#plUse::before{content:"▶\00a0"}#plMake::before{content:"🗂\00a0"}#plRestore::before{content:"↶\00a0"}#plClear::before{content:"✖\00a0"}
+.csbar .cs-u::before{content:"○\00a0"}.csbar .cs-m::before{content:"❗\00a0"}.csbar .cs-d::before{content:"✔\00a0"}
 #prevCard::before,#prevCard2::before{content:"◀\00a0"}
 #showAll::before,#csvSample::before{content:"👁\00a0"}
 #reshuf::before{content:"🔀\00a0"}
@@ -505,11 +508,18 @@ body{padding-bottom:150px}
 #imp1::before{content:"📂\00a0"}
 #nextCard::after,#nextCard2::after{content:"\00a0▶"}
 @media (prefers-reduced-motion:no-preference){
-.grad,.cardnav button,.btns button,.tabs button,.speed button,.ctx button,#ctlStudy button,.tbar button,.act button,.cmbtn{transition:scale .12s,filter .12s}
-.grad:active,.cardnav button:active,.btns button:active,.tabs button:active,.speed button:active,.ctx button:active,#ctlStudy button:active,.tbar button:active,.act button:active,.cmbtn:active{scale:.95;filter:brightness(1.18)}
+button{transition:scale .12s,filter .12s}
+button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
+@keyframes cvOpen{from{opacity:.1;filter:blur(5px)}}
+.pt.rv{animation:cvOpen .35s ease-out}
 @keyframes uiIn{from{opacity:0;translate:0 6px}}
 .ovl:not([hidden])>.ovlbox,dialog[open],.ctx:not([hidden]),details[open]>:not(summary){animation:uiIn .16s ease-out}
 }
+/* g202612251130 (1)⑤ ボタンは3種類: 主(再生・次のカードへ=明るい塗り)・副(切り替え=丸いボタン)・小(足す操作=点線)。入っている切り替えは同じ明るい塗り */
+#nextCard,#nextCard2{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.parAdd,#parAdd,#kxAdd,#cjAdd{border-style:dashed;background:transparent}
+.tabs button[aria-selected=true],.cbv button[aria-pressed=true],.cbviewsw button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:800}
+.blkbar:has(#blkTitle:empty):has(#blkBody:empty):has(#editMsg:empty):not(:has(>.tbar:last-of-type>:not([hidden]):not(#blkMs))){display:none}   /* 中身が何もないときは枠ごと出さない(画面下の速度ボタンに重なっていた) */
 </style>
 </head>
 <body>
@@ -774,13 +784,13 @@ body{padding-bottom:150px}
       <button data-g="n" aria-label="未習">未習</button><button data-g="x" aria-label="苦手">× 苦手</button><button data-g="d" aria-label="うろ覚え">△ うろ覚え</button><button data-g="o" aria-label="覚えかけ">○ 覚えかけ</button><button data-g="g" aria-label="自信あり">◎ 自信あり</button></div>
     <div class="gr csgr" id="csGr" hidden><span id="csGrInfo">状態</span></div>
     <div class="plcnt" id="plCnt"></div>
-    <div class="now" id="now">再生を押すと、音声に合わせてブロックが光ります</div>
+    <div class="now" id="now"></div>
     <div class="btns">
-      <button id="pBlk" aria-label="前のブロック">⇐</button>
+      <button id="pBlk" aria-label="前のブロック">⏮ 前</button>
       <button id="b5" aria-label="5秒戻る">−5</button>
       <button id="play" class="main" aria-label="再生">▶ 再生</button>
       <button id="f5" aria-label="5秒進む">+5</button>
-      <button id="nBlk" aria-label="次のブロック">➾</button>
+      <button id="nBlk" aria-label="次のブロック">次 ⏭</button>
     </div>
     <div class="sub">
       <span hidden><span class="tm" id="tm">0:00 / 0:00</span></span>
@@ -2432,8 +2442,9 @@ function editBlk(){ if (!txMode) return null; try { const pt = edEl || (blkU != 
 function covered(i){ if (!S.hide || editing || dbMode || allShown || i < qaIdx || i <= shownTo || opened.has(i)) return false; const eb = editBlk(); if (eb && eb.querySelector('.pt[data-u="' + i + '"]')) return false; return true; }
 function update(){
   if (cur > shownTo) shownTo = cur;
-  board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u);
-    e.classList.toggle("cv", cv && S.hide === "all"); e.classList.toggle("cm", cv && S.hide === "m1"); });
+  board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u), was = e.classList.contains("cv") || e.classList.contains("cm");
+    e.classList.toggle("cv", cv && S.hide === "all"); e.classList.toggle("cm", cv && S.hide === "m1");
+    if (cv) e.classList.remove("rv"); else if (was) e.classList.add("rv"); });   /* 穴が開くときは、ふわっと出す */
   board.classList.toggle("veil", S.hide === "all" && !editing && !dbMode && !allShown && shownTo < utts.length - 1 && !editBlk());
   board.querySelectorAll("section.sec").forEach(sc => { const hd = sc.querySelector(".sec-hd"); if (!hd) return; const ps = sc.querySelectorAll(".pt[data-u]");
     hd.classList.toggle("cvh", S.hide === "all" && ps.length > 0 && [...ps].every(p => p.classList.contains("cv"))); });
@@ -2454,6 +2465,7 @@ function update(){
   $("play").textContent = thinking ? "▶ 続き" : playing ? "⏸ 停止" : "▶ 再生"; $("ctl").classList.toggle("think", !!thinking);
   $("play").setAttribute("aria-label", playing ? "停止" : "再生");
   if (!thinking && cur >= 0 && cur < utts.length) $("now").textContent = (cur + 1) + "/" + utts.length + "　" + utts[cur].text;
+  try { msSync(); } catch(e){}
   try { nativeSync(); } catch(e){}
 }
 function show(i){ if (document.hidden) return; if (editSelecting() || !playing) return;   /* g202612152308 P3◎2: 自動で中央に出すのは『編集していない・再生中』のときだけ */ if (i >= 0 && i < utts.length) utts[i].el.scrollIntoView({ block:"center", behavior: reduce ? "auto" : "smooth" }); }
@@ -2660,7 +2672,7 @@ let tagOpen = false, tkCur = null, tqFindOn = false;
 function renderTagFilter(){
   const n = allTagsF(), names = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1));
   S.tagSel = S.tagSel.filter(t => t === NOTAG || t in n);
-  $("tagSumm").textContent = names.filter(t => !isSysTag(t)).length ? names.filter(t => !isSysTag(t)).length + " 種類" + (S.tagSel.length ? "・" + S.tagSel.length + " 個を選択中" : "") : "まだタグがありません（カードの題名の下の「＋タグ」から付けられます）";
+  $("tagSumm").textContent = names.filter(t => !isSysTag(t)).length ? names.filter(t => !isSysTag(t)).length + " 種類" + (S.tagSel.length ? "・" + S.tagSel.length + " 個を選択中" : "") : "タグはまだありません";
   const ch = $("tagChips"); ch.innerHTML = "";
   if (S.tagQ){ const b = mkBtn("tgchip", "タグ検索「" + S.tagQ + "」を含む ×"); b.setAttribute("aria-label", "タグ検索の言葉を外す"); b.onclick = () => { S.tagQ = ""; if (tqOn) $("qIn").value = ""; save(); renderTagFilter(); refilter(); renderTagSug(); }; ch.append(b); }
   S.tagSel.forEach(t => { const nm = t === NOTAG ? "タグなし" : t, w = el("span", "tgcw"), b = mkBtn("tgchip" + (isPlTag(t) ? " tgpl" : ""), nm + " ×"); b.setAttribute("aria-label", nm + " の選択を外す");
@@ -2838,7 +2850,7 @@ async function load(autoplay, keep, pre){
   hasAudio = false; curBlob = null; triedData = false; let why = "";
   try {
     if (pre){ objUrl = pre.url; curBlob = pre.blob; hasAudio = true; au.defaultPlaybackRate = S.rate; au.playbackRate = S.rate; }
-    else if (reader(c) === "tts") why = (S.rd && S.rd[c.id] === "tts") ? "このカードの読み手を端末の読み上げにしています" : rdDef() === "tts" ? "読み手の既定が端末の読み上げです" : "直したカードなので、直した文を端末の読み上げで読んでいます";
+    else if (reader(c) === "tts") why = (S.rd && S.rd[c.id] === "tts") || rdDef() === "tts" ? "" : "直したカードなので、直した文を端末の読み上げで読んでいます";
     else if (!c.au || !DATA.bundles) why = "このカードの音声は、まだPCで作られていません";
     else { const b = await bundle(c.au.b);
       if (!b) why = "音声ファイル「" + DATA.bundles[c.au.b] + "」が取り込まれていません（「カードと音声を取り込み直す」で audio_○○.bin も全部選んでください）";
@@ -2852,13 +2864,14 @@ async function load(autoplay, keep, pre){
   if (my !== tok) return;
   setSrc(why);
   if ("mediaSession" in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: c.title, artist: deckOf(c), album: "論証フローチャート" });
+  msSig = "";
   renderDbp();
   if (autoplay) start();
   if (hasAudio) prefetchNext();
 }
 let curBlob = null, triedData = false;
 function setSrc(why){ hide($("b5"), !hasAudio); hide($("f5"), !hasAudio);      /* g202612231658 ⑤: 端末の読み上げでは −5／+5 は ⇐／➾ と同じ動き(1文ずつ)なので出さない。音声ファイル(5秒ずつ)のときだけ出す */
-  $("src").textContent = hasAudio ? (edited(card()) ? "音声：VOICEVOX（直す前の音声です" + (synced ? "" : "。文の数が変わったので、光る位置は音声と合いません") + "。PCで「作る.bat」を実行すると新しい音声になります）" : "音声：VOICEVOX") : "音声：端末の読み上げで代用中　理由：" + why; }
+  $("src").textContent = hasAudio ? (edited(card()) ? "音声：VOICEVOX（直す前の音声です" + (synced ? "" : "。文の数が変わったので、光る位置は音声と合いません") + "。PCで「作る.bat」を実行すると新しい音声になります）" : "音声：VOICEVOX") : why ? "音声：端末の読み上げで代用中　理由：" + why : ""; }
 /* 音声を開けなかったとき：別の渡し方でもう1回試し、だめなら理由を表示して端末の読み上げに切り替える */
 wire("error", async () => {
   if (!curBlob) return;
@@ -3425,15 +3438,41 @@ if ("mediaSession" in navigator){
   h("seekbackward", e => skip(-(e.seekOffset || 10))); h("seekforward", e => skip(e.seekOffset || 10));
 }
 /* g202612172319 アプリ化 g②: 通知欄（いま読んでいる文・前へ／一時停止／次へ）と、画面を消しても続く再生（前景サービス）。アプリの中だけ。 */
-let npOn = false, npSig = "", npT = 0;
+let npOn = false, npSig = "", npT = 0, npPrev = null, msSig = "";
+/* g202612251130 (2): 通知欄・再生欄に、いま再生中の「ブロックの文」を出す。画面で隠している文は「…」にする */
+function npBlock(){
+  if (cur < 0 || cur >= utts.length || !utts[cur].el) return "";
+  const blk = utts[cur].el.closest(".blk[data-u0]"), out = [];
+  const pts = blk ? [...blk.querySelectorAll(".pt[data-u]")] : [utts[cur].el];
+  let hid = false;
+  pts.forEach(p => { const cv = covered(+p.dataset.u);
+    if (cv && S.hide === "all"){ hid = true; if (out[out.length - 1] !== "…") out.push("…"); return; }
+    const q = p.cloneNode(true); q.querySelectorAll("br").forEach(b => b.replaceWith("\n"));
+    if (cv && S.hide === "m1") q.querySelectorAll(".m1").forEach(m => { m.textContent = "＿＿"; });
+    const t = q.textContent.trim(); if (t) out.push(t); });
+  const cd = blk && !hid && blk.querySelector(":scope > .cond");
+  if (cd && cd.textContent.trim()) out.unshift("〔" + cd.textContent.trim() + "〕");
+  return out.join("\n");
+}
+function npText(c){      /* 読み終わりなどで今のブロックが無いときは、同じカードの直前の文を残す */
+  const t = npBlock(); if (t){ npPrev = [c.id, t]; return t; }
+  return npPrev && npPrev[0] === c.id ? npPrev[1] : "";
+}
+function msSync(){      /* ブラウザの再生欄(音声ファイルのときに出る)にも同じ文を出す */
+  if (!playing || !("mediaSession" in navigator) || !window.MediaMetadata) return;
+  const c = card(); if (!c) return;
+  const tx = npText(c).replace(/\n+/g, " "), sig = c.id + "|" + tx;
+  if (sig === msSig) return; msSig = sig;
+  navigator.mediaSession.metadata = new MediaMetadata({ title: c.title || "ロジックチャート", artist: tx || deckOf(c), album: "論証フローチャート" });
+}
 function nativeSync(){
   if (!NPB || (!playing && !npOn)) return;
   const c = card(); if (!c) return;
   const p = !!playing;      /* g202612181739 ⓪: 考える時間のあいだも「再生中」のまま(本体の CPU を眠らせない・音声フォーカスを保つ。眠ると待ちの秒数がずれる) */
-  const tx = thinking ? "考える時間（一時停止ボタンで続きへ）" : (cur >= 0 && cur < utts.length ? String(utts[cur].text || "") : "");
+  let tx = npText(c); if (thinking) tx = "⏸ 考える時間" + (tx ? "\n" + tx : "");
   const sig = c.id + "|" + tx + "|" + p + "|" + (S.focus || "duck");
   if (sig === npSig) return; npSig = sig; npOn = true;
-  NPB.set({ title: c.title || "ロジックチャート", text: tx.slice(0, 140), playing: p, mode: S.focus || "duck" }).catch(() => {});
+  NPB.set({ title: c.title || "ロジックチャート", text: tx.slice(0, 1500), playing: p, mode: S.focus || "duck" }).catch(() => {});
   clearTimeout(npT); if (!p) npT = setTimeout(npEnd, 10 * 60 * 1000);      /* 10分止まったままなら通知と前景サービスを閉じる */
 }
 function npEnd(){ npOn = false; npSig = ""; clearTimeout(npT); if (NPB) NPB.end().catch(() => {}); }
@@ -4062,7 +4101,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612241810";
+const VER = "版 202612251202";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5230,7 +5269,7 @@ function renderPl(){
     db.onclick = () => { if (!confirm("プレイリスト「" + plLabel(k0) + "」（" + d.ids.length + "枚）を消します。カードそのものは消えません。よろしいですか？")) return; plMadeNow.delete(k0); plPut({ ids: [], off: [] }, k0); S.plCur = "main"; if (S.scope === "pl" && !plIdx().length) S.scope = "filter"; save(); refilter(); renderPl(); renderCb(); renderTagFilter(); };
     pk.append(ni, nb, rb, db); v.append(pk); }
   const onPl = scopeOf() === "pl", sbx = el("div", "plscope" + (onPl ? " on" : "")); sbx.id = "plScope";
-  const st1 = el("b"); st1.id = "plScopeT"; st1.textContent = onPl ? "いまの再生する範囲: プレイリスト「" + plLabel(plCurK()) + "」。再生は、下のこの順番です。" : "いまの再生する範囲: " + (scopeOf() === "all" ? "全カード" : "いまの絞り込み") + "。再生はまだ、下の再生順の順番ではありません。"; sbx.append(st1);
+  const st1 = el("b"); st1.id = "plScopeT"; st1.textContent = "再生する範囲: " + (onPl ? "プレイリスト「" + plLabel(plCurK()) + "」" : scopeOf() === "all" ? "全カード" : "いまの絞り込み"); sbx.append(st1);
   if (!onPl){ const ub = mkBtn("grad", "このプレイリストで再生する", null, { id: "plUse" }); ub.disabled = !d.ids.length; ub.onclick = () => { S.scope = "pl"; $("scopeSel").value = "pl"; save(); refilter(); renderCb(); toast("再生する範囲を『再生順』にしました", "ok", 2500); }; sbx.append(document.createTextNode(" "), ub); }
   v.append(sbx);
   const c2 = el("div", "cbctl"); const mk = (id, t, f) => { const b = mkBtn("grad"); b.id = id; b.textContent = t; b.onclick = f; c2.append(b); return b; };
