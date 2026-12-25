@@ -4246,7 +4246,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612251709";
+const VER = "版 202612251712";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5338,7 +5338,7 @@ function renderCb0(){
   $("cbFilt").textContent = "いまの絞り込み: " + filtText(); trashBtn();
   const sel = $("cbSort"); if (!sel.options.length){ const o0 = el("option"); o0.value = ""; o0.textContent = "再生の順"; sel.append(o0); } if (sel.options.length === 1){ CBCOLS.concat([["pl", "再生順の番号"]]).forEach(([k, l]) => { const o = el("option"); o.value = k; o.textContent = l; sel.append(o); }); }
   sel.value = CB.key; $("cbDir").textContent = CB.dir > 0 ? "↑ 昇順" : "↓ 降順";
-  const it = cbItems(), show = it.slice(0, CB.shown), t = $("cbT"); t.innerHTML = "";
+  const qk = CB.quick; CB.quick = false; const it = cbItems(), show = it.slice(0, qk ? 15 : CB.shown), t = $("cbT"); t.innerHTML = "";
   $("cbCnt").textContent = "いまの条件（絞り込み＋検索）に合うカード " + it.length + " 枚中 " + show.length + " 枚を表示";
   const hr = el("tr"); CBCOLS.forEach(([k, l]) => { const th = el("th"); th.setAttribute("scope", "col"); if (k === "title"){ const ca = el("input"); ca.type = "checkbox"; ca.id = "cbSelAll"; ca.setAttribute("aria-label", "見えている行を全部選ぶ・全部外す"); ca.checked = show.length > 0 && show.every(x => CB.sel.has(x.c.id));
       ca.onchange = () => { show.forEach(x => { if (ca.checked) CB.sel.add(x.c.id); else CB.sel.delete(x.c.id); }); renderCb(); }; th.append(ca, document.createTextNode(" ")); } const b = mkBtn("", l + (CB.key === k ? (CB.dir > 0 ? " ↑" : " ↓") : ""), () => { if (CB.key === k) CB.dir = -CB.dir; else { CB.key = k; CB.dir = 1; } CB.shown = 50; renderCb(); }); th.append(b); hr.append(th); });
@@ -5352,6 +5352,7 @@ function renderCb0(){
     td(plAt[x.c.id] ? plAt[x.c.id] + "番目" : "", "nw");
     tb.append(tr); });
   t.append(tb);
+  if (qk && it.length > 15) requestAnimationFrame(() => setTimeout(() => { if ($("app").classList.contains("cb")) renderCb(); }, 0));      /* g202612251651 (5): タブを開いた瞬間は見える分の15行だけ出し、すぐ続けて残りを出す */
   cbSelUpd(it);
   const mo = $("cbMore"); hide(mo, it.length <= show.length); mo.textContent = "50枚ふやす（あと " + (it.length - show.length) + " 枚）";
 }
@@ -5629,7 +5630,7 @@ function setTab(t){ const cards = t === "cards", prog = t === "prog", home = t =
   [["tabHome", home], ["tabPlay", !cards && !prog && !home], ["tabCards", cards], ["tabProg", prog]].forEach(([id, on]) => $(id).setAttribute("aria-selected", on ? "true" : "false"));
   if (home){ renderHome(); window.scrollTo(0, 0); }
   if (prog){ try { renderProg(); } catch(e){ $("pgTab").textContent = "表示できませんでした：" + (e && e.message || e); } window.scrollTo(0, 0); }
-  if (cards){ if (csDirty){ csDirty = false; refilter(); } renderCb(); } }
+  if (cards){ if (csDirty){ csDirty = false; refilter(); } CB.quick = true; renderCb(); CB.quick = false; } }
 $("kpOut").onclick = kpOut;
 $("plBrowse").onclick = () => { CB.shown = 50; setTab("cards"); window.scrollTo(0, 0); };
 $("scopeSel").onchange = () => { const v = $("scopeSel").value; if (v === "pl" && !plIdx().length){ $("scopeSel").value = scopeOf(); toast("再生順にカードがありません。先に『ブラウザ』でカードを入れてください", "ng", 3500); return; } S.scope = v; save(); refilter(); };
