@@ -528,11 +528,23 @@ button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
 button.stat{cursor:pointer}
 .stat b{font-size:var(--fs-l);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat span{font-size:var(--fs-s);color:var(--sub);white-space:nowrap}
+/* g202612252108: グラフ(部品 Chart)。値は --v・--x・--y で受け取り、大きさ・色はここだけが持つ */
 .meter{display:block;width:100%;height:5px;border-radius:3px;background:var(--barline);overflow:hidden}
 .meter i{display:block;height:100%;width:var(--v,0%);background:var(--accent)}
 .stat .meter{margin-top:2px}
-.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--barline);margin:var(--sp-2) 0 var(--sp-1)}
-.stack i{flex:var(--v,0) 1 0;background:var(--c)}
+.stack{display:flex;gap:1px;height:10px;border-radius:4px;overflow:hidden;margin:var(--sp-1) 0}
+.stack i{flex:var(--v,0) 1 0;min-width:0;background:var(--c)}
+.stack.tall{height:30px;border-radius:var(--r)}.stack.tall i{display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:var(--fs-s);font-weight:700;color:#1f2328;white-space:nowrap}
+.chd{display:flex;justify-content:space-between;gap:var(--sp-2);margin:var(--sp-2) 0 0;font-size:var(--fs-s);color:var(--sub)}.chd b{color:var(--ink)}.chd span{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cdays{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));font-size:var(--fs-s);line-height:1.3;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
+.cday{display:flex;flex-direction:column;justify-content:flex-end;height:74px;color:var(--ink);cursor:default}
+.cday i{display:block;height:calc(var(--v,0)*54px);min-height:2px;margin:0 2px;border-radius:4px 4px 0 0;background:var(--accent)}.cday.zero i{background:var(--barline);border-radius:0}
+.cday:hover,.cday.on{background:var(--sel-bg)}
+.cdn.on{color:var(--ink);font-weight:700}
+.cline{position:relative;height:40px;margin:var(--sp-1) 0;border-top:1px solid var(--barline);border-bottom:1px solid var(--barline)}
+.cline svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cline polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cline i{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bar)}
+.crow{display:grid;grid-template-columns:5em 1fr 2.4em;gap:var(--sp-2);align-items:center;margin:var(--sp-1) 0;font-size:var(--fs-s)}.crow .meter{height:12px;border-radius:4px}.crow b{text-align:right;font-size:var(--fs-m);font-variant-numeric:tabular-nums}.crow.down .meter i{background:var(--sub)}
 .chips{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);margin:var(--sp-1) 0 0;font-size:var(--fs-s);color:var(--sub);line-height:1.7}
 .chip{white-space:nowrap}
 .chip[data-st]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:var(--sp-1);background:var(--c)}
@@ -575,7 +587,9 @@ body.tedit #ncBtn{display:none!important}
 .wm{display:grid;grid-template-columns:5.4em repeat(5,minmax(0,1fr));gap:4px;font-size:var(--fs-m)}
 .wm button{font:inherit;min-height:38px;padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--ink);cursor:pointer}.wm button:disabled{cursor:default;color:var(--sub);opacity:.6}
 .wm .wmh{font-size:var(--fs-s);font-weight:700;align-self:center;color:var(--ink)}.wm button.wmh{border-bottom:3px solid var(--c);border-radius:0;min-height:30px}
-.wm .wmd{text-align:left;font-size:var(--fs-s);font-weight:700;white-space:nowrap}
+.wm .wmd{text-align:left;font-size:var(--fs-s);font-weight:700;white-space:nowrap;grid-row:span 2;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;line-height:1.25}
+.wmd .av{display:flex;align-items:center;gap:var(--sp-1);font-variant-numeric:tabular-nums}.wmd .av .meter{flex:1;height:8px;border-radius:4px}.wmd .av span:last-child{min-width:1.7em;text-align:right}
+.wm .stack{grid-column:2/-1;margin:0 0 var(--sp-1)}
 .wm .wmc{font-variant-numeric:tabular-nums;background:var(--wmb,var(--btn))}
 .wmc[data-lv="1"]{--wmb:color-mix(in srgb,var(--c) var(--wm1),var(--btn))}.wmc[data-lv="2"]{--wmb:color-mix(in srgb,var(--c) var(--wm2),var(--btn))}
 .wmc[data-lv="3"]{--wmb:color-mix(in srgb,var(--c) 72%,var(--btn))}.wmc[data-lv="4"]{--wmb:color-mix(in srgb,var(--c) 86%,var(--btn))}.wmc[data-lv="5"]{--wmb:var(--c)}
@@ -2938,21 +2952,48 @@ function grade(g){
   if (pendNext || S.auto || RC.on || SES.on) go(1, takePend()); else renderGrade();
 }
 $("gr").querySelectorAll("button").forEach(b => b.onclick = () => grade(b.dataset.g));
-/* g202612251346 (2): 部品。棒(meter)・数字の札(stat)・帯(stack)・印つきの数(chips)。値は --v で渡し、見た目はCSSだけが持つ */
-function mkMeter(v, max){ const m = el("span", "meter"), i = el("i"); i.style.setProperty("--v", (max ? Math.min(100, v / max * 100) : 0).toFixed(1) + "%"); m.append(i); return m; }
+/* g202612252108: グラフの部品 Chart。どれも数字を受け取って要素を返すだけ(保存・計算の決まり・画面の場所は知らない)。
+   head=図の名前と右端の数字 / meter=横棒1本 / stack=記憶度の帯 / rows=名前・横棒・数字の行 / days=日ごとの棒と、その下の割合の線(目盛りが違うので、1つの図に重ねない) */
+const Chart = {
+  head(name, val){ const h = el("div", "chd"); h.append(el("b", "", name), el("span", "", val)); return h; },
+  meter(v, max){ const m = el("span", "meter"), i = el("i"); i.style.setProperty("--v", (max ? Math.min(100, v / max * 100) : 0).toFixed(1) + "%"); m.append(i); return m; },
+  stack(keys, m, tall){ const d = el("div", tall ? "stack tall" : "stack"), sum = keys.reduce((n, k) => n + (m[k] || 0), 0);
+    keys.forEach(k => { if (!m[k]) return; const r = m[k] / sum, i = el("i", "", tall && r >= .13 ? PGMARK[k] + Math.round(r * 100) + "%" : null); i.dataset.st = k; i.style.setProperty("--v", m[k]); d.append(i); }); return d; },
+  rows(list, max){ const f = document.createDocumentFragment(); list.forEach(([name, v, cls]) => { const r = el("div", "crow " + (cls || "")); r.append(el("span", "", name), Chart.meter(v, max), el("b", "", String(v))); f.append(r); }); return f; },
+  /* list=[{ n:日の数字, v:棒の値, p:割合 0〜1(無い日は null), tip:押したときの文 }]。t1・t2=上と下の名前、sum=ふだん右上に出す文 */
+  days(list, t1, t2, sum){
+    const box = el("div", "cdbox"), max = Math.max(1, ...list.map(x => x.v)), N = list.length, grid = () => { const g = el("div", "cdays"); g.style.setProperty("--n", N); return g; };
+    const h1 = Chart.head(t1, sum), out = h1.lastChild, bars = grid(), nums = grid(), pts = list.map((x, i) => x.p == null ? null : [(i + .5) / N * 100, (1 - x.p) * 100]).filter(Boolean);
+    const pick = i => { [...bars.children].forEach((c, k) => c.classList.toggle("on", k === i)); out.textContent = i < 0 ? sum : list[i].tip; };
+    list.forEach((x, i) => { const c = el("div", x.v ? "cday" : "cday zero", x.v ? String(x.v) : null), b = el("i"); b.style.setProperty("--v", (x.v / max).toFixed(3)); c.append(b); c.onpointerenter = c.onclick = () => pick(i); bars.append(c); nums.append(el("span", i === N - 1 ? "cdn on" : "cdn", x.n)); });
+    bars.onpointerleave = e => { if (e.pointerType === "mouse") pick(-1); };
+    box.append(h1, bars, nums);
+    if (pts.length){ const last = [...list].reverse().find(x => x.p != null), h2 = Chart.head(t2, Math.round(last.p * 100) + "%"), L = el("div", "cline");
+      L.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(p => p.map(v => v.toFixed(2)).join(",")).join(" ") + '"/></svg>';
+      pts.forEach(p => { const d = el("i"); d.style.setProperty("--x", p[0].toFixed(2) + "%"); d.style.setProperty("--y", p[1].toFixed(2) + "%"); L.append(d); }); box.append(h2, L); }
+    box.setAttribute("role", "img"); box.setAttribute("aria-label", t1 + "。" + list.map(x => x.tip).join("、")); return box; }
+};
+/* 直近 n 日の復習の記録(S.log)を、Chart.days の形にする */
+function logDays(n){ const o = [], d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n + 1);
+  for (let i = 0; i < n; i++, d.setDate(d.getDate() + 1)){ const t = S.log[dayKey(d)] || {}, w = (t.x || 0) + (t.d || 0), v = w + (t.o || 0) + (t.g || 0);
+    o.push({ n: String(d.getDate()), v, p: v ? w / v : null, tip: (d.getMonth() + 1) + "/" + d.getDate() + "　" + v + "枚" + (v ? "　×△ " + Math.round(w / v * 100) + "%" : "") }); } return o; }
+/* 記憶度の平均(0〜100)。×=0・△=33・○=67・◎=100。未習は入れない。付けたカードが無ければ null */
+function lvAvg(m){ const n = m.x + m.d + m.o + m.g; return n ? Math.round((m.d + m.o * 2 + m.g * 3) / n / 3 * 100) : null; }
+/* g202612251346 (2): 部品。数字の札(stat)・印つきの数(chips) */
 function mkStat(num, label, on){ const d = on ? mkBtn("stat", "", on) : el("div", "stat"), b = el("b"), t = el("span"); b.textContent = num; t.textContent = label; d.append(b, t); return d; }
-function mkStack(keys, m){ const d = el("div", "stack"); keys.forEach(k => { if (!m[k]) return; const i = el("i"); i.dataset.st = k; i.style.setProperty("--v", m[k]); d.append(i); }); return d; }
 function mkChips(list, id){ const d = el("p", "chips"); if (id) d.id = id; list.forEach(([st, text]) => { const c = el("span", "chip"); if (st) c.dataset.st = st; c.textContent = text; d.append(c); }); return d; }
 function renderRec(){
-  const box = $("recBody"); if (!box || !$("app").classList.contains("hm")) return;   /* 見えているときだけ数える */ box.innerHTML = "";
+  const box = $("recBody"); if (!box || !inited || !$("app").classList.contains("hm")) return;   /* 見えているときだけ数える(開く途中の空振りもしない) */ box.innerHTML = "";
   const n = { n:0, x:0, d:0, o:0, g:0 }, m = { u:0, c:0, m:0, d:0 }, today = dayKey(); let due = 0;
   /* 状態は全カード基準。csOf は記録が無いカードを「未確認」に数える */
   CARDS.forEach(c => { n[progOf(c)]++; m[csOf(c)]++; const r = revDue(c); if (r && r <= today) due++; });
   const t = S.log[today] || {}, stats = el("div", "stats");
   stats.append(mkStat(String(due), "復習の期限"), mkStat(String(t.h || 0), "今日聞いた"));
   try { let K = 0, N = 0; KP_SUBJ.forEach(([sc]) => kpItems(sc).forEach(y => { K += kpK(sc, y); N++; }));
-    const s = mkStat(K + "/" + N, "過去問の起案", () => setTab("prog")); s.append(mkMeter(K, N)); stats.append(s); } catch(e){}
-  box.append(stats, mkStack(["g", "o", "d", "x", "n"], n));
+    const s = mkStat(K + "/" + N, "過去問の起案", () => setTab("prog")); s.append(Chart.meter(K, N)); stats.append(s); } catch(e){}
+  box.append(stats); const days = logDays(14), all14 = days.reduce((a, x) => a + x.v, 0);
+  if (all14) box.append(Chart.days(days, "復習した枚数", "×△の割合", "14日で " + all14 + "枚"));
+  box.append(Chart.head("記憶度", (CARDS.length - n.n) + "/" + CARDS.length + "枚"), Chart.stack(WMCOL, n));
   box.append(mkChips([["", "今日"], ["", "◎ " + (t.g || 0)], ["", "○ " + (t.o || 0)], ["", "△ " + (t.d || 0)], ["", "× " + (t.x || 0)]]));
   /* 確認の状態の色は、カードの3つのボタンと同じ（未確認=灰・確認必須=赤・完成=緑） */
   const CSC = { u: "u", c: "d", m: "m", d: "f" };
@@ -4059,13 +4100,13 @@ function studySummary(){
   const PK = { n: "未習", x: "苦手", d: "うろ覚え", o: "覚えかけ", g: "自信あり" }, by = {}, all = zero(), today = dayKey();
   CARDS.forEach(c => { if (S.newCards[c.id] && S.newCards[c.id].pend) return; const d = deckOf(c), o = by[d] || (by[d] = zero()), k = PK[progOf(c)] || "未習", due = revDue(c), late = !!due && due <= today;
     [o, all].forEach(x => { x["枚数"]++; x[k]++; if (late) x["復習の期限"]++; }); });
-  const t = S.log[today] || {}, kian = []; let K = 0, M = 0, N = 0;
-  KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; its.forEach(y => { k += kpK(sc, y); m += kpM(sc, y); }); K += k; M += m; N += its.length; kian.push({ "科目": nm, "起案": k, "論証": m, "全体": its.length }); });
+  const t = S.log[today] || {}, kian = [], yrs = []; let K = 0, M = 0, N = 0;
+  KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; its.forEach(y => { const a = kpK(sc, y), b = kpM(sc, y); k += a; m += b; yrs.push({ "科目": nm, "年度": y, "起案": a, "論証": b }); }); K += k; M += m; N += its.length; kian.push({ "科目": nm, "起案": k, "論証": m, "全体": its.length }); });
   const j = new Date(Date.now() + 9 * 3600e3).toISOString();
   return { app: "logic_chart-summary", v: 1, updated: j.slice(0, 19) + "+09:00", "日付": today,
     "科目別": Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)).map(d => Object.assign({ "科目": d }, by[d])), "全体": all,
     "今日": { "聞いた": t.h || 0, "自信あり": t.g || 0, "覚えかけ": t.o || 0, "うろ覚え": t.d || 0, "苦手": t.x || 0 },
-    "過去問の進み": { "起案": K, "論証": M, "全体": N, "科目別": kian } };
+    "過去問の進み": { "起案": K, "論証": M, "全体": N, "科目別": kian, "年度別": yrs } };   /* 年度別(g202612252108 (2)): 1=済み・0=まだ。『過去問の進み.json』の年度別と同じ形 */
 }
 async function gSync(){
   if (gBusy) return;
@@ -4246,7 +4287,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612251712";
+const VER = "版 202612252238";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5237,7 +5278,8 @@ function sesResult(){
   const hd = el("div", "ovlhd"), x = mkBtn("grad", "閉じる", () => hide(box, true)); hd.append(el("b", "", SES.label + "の結果"), x);
   const min = Math.max(1, Math.round((Date.now() - SES.t0) / 60000)), st3 = el("div", "stats");
   st3.append(mkStat(String(ids.length), "枚"), mkStat(String(min), "分"), mkStat("↑" + up + " ↓" + dn, "前回から"));
-  box.append(hd, st3, mkStack(["g", "o", "d", "x"], m), mkChips(["g", "o", "d", "x"].map(k => [k, PGL[k] + " " + m[k]])));
+  box.append(hd, st3, Chart.stack(["x", "d", "o", "g"], m, true), mkChips(["x", "d", "o", "g"].map(k => [k, PGL[k] + " " + m[k]])));
+  if (up + dn) box.append(Chart.rows([["上がった", up], ["下がった", dn, "down"]], Math.max(up, dn)));
   const weakIds = ids.filter(id => last[id] === "x" || last[id] === "d").sort((a, b) => LVRANK[last[a]] - LVRANK[last[b]]), cs = weakIds.map(id => CARDS.find(c => c.id === id)).filter(Boolean);
   if (cs.length){ const L = el("div", "reslist"); cs.forEach(c => { const b = mkBtn("resrow", "", () => openCardAt(CARDS.indexOf(c))); b.dataset.st = last[c.id]; b.append(el("i", "", GMARK[last[c.id]]), el("span", "", c.title)); L.append(b); });
     box.append(L, mkBtn("btn wide", "×△の " + cs.length + " 枚をもう一度", () => sesStart(cs, "もう一度", 0))); }
@@ -5258,8 +5300,10 @@ function renderWmap(){
   const cell = (cls, txt, cs, l) => { const b = mkBtn(cls, txt, go1(cs, l)); b.disabled = !cs.length; b.setAttribute("aria-label", l + " " + cs.length + "枚を復習"); return b; };
   g.append(el("span", "wmh", "弱点")); WMCOL.forEach(k => { const b = cell("wmh", WML[k] + " " + sum[k].length, sum[k], PGL[k]); b.dataset.st = k; g.append(b); });
   Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)).forEach(d => { const r = by[d], tot = WMCOL.reduce((n, k) => n + r[k].length, 0);
-    g.append(cell("wmd", d, r.x.concat(r.d, r.o, r.g), d));
-    WMCOL.forEach(k => { const n = r[k].length, b = cell("wmc", n ? String(n) : "·", r[k], d + "の" + PGL[k]); b.dataset.st = k; b.dataset.lv = n ? Math.max(1, Math.ceil(n / tot * 5)) : 0; g.append(b); }); });
+    const cnt = {}; WMCOL.forEach(k => cnt[k] = r[k].length); const av = lvAvg(cnt), nm = cell("wmd", "", r.x.concat(r.d, r.o, r.g), d + (av == null ? "" : " 平均" + av)); nm.append(el("span", "", d));
+    if (av != null){ const a = el("span", "av"); a.append(Chart.meter(av, 100), el("span", "", String(av))); nm.append(a); } g.append(nm);
+    WMCOL.forEach(k => { const n = r[k].length, b = cell("wmc", n ? String(n) : "·", r[k], d + "の" + PGL[k]); b.dataset.st = k; b.dataset.lv = n ? Math.max(1, Math.ceil(n / tot * 5)) : 0; g.append(b); });
+    g.append(Chart.stack(WMCOL, cnt)); });
   box.append(g);
 }
 /* 集中表示（カード1枚を画面いっぱいに）と、思い出すモード */
@@ -5609,7 +5653,7 @@ function kpTry(text){ const rows = csvParse(text); if (rows.length < 2) return n
   rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; n++; });
   save(); return n; }
 function mkKpRow(name, k, m, n){ const r = el("div", "kpr"), t = el("b"); t.textContent = name; r.append(t);
-  [["起案 ", k], ["論証 ", m]].forEach(([l, v]) => { const x = el("span", "kn"), s = el("span"); s.textContent = l + v + "/" + n; x.append(s, mkMeter(v, n)); r.append(x); }); return r; }
+  [["起案 ", k], ["論証 ", m]].forEach(([l, v]) => { const x = el("span", "kn"), s = el("span"); s.textContent = l + v + "/" + n; x.append(s, Chart.meter(v, n)); r.append(x); }); return r; }
 function renderProg(){
   const box = $("pgTab"); box.innerHTML = ""; let K = 0, M = 0, N = 0;
   KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; const cs = el("div", "kpc");
