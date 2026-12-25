@@ -14,6 +14,9 @@
   --board:#262a31; --cell:#2e333b; --edge:#4a525e; --trace:#56606e; --current:#f3ecd2;
   --w:#ecebe6; --gray:#aeb3bb; --outbg:#4a3622; --needbg:#4f2c33; --cyan:#55ffff; --yellow:#ffff7f; --m1:#550000; --m2:#005500; --rule:#5b6472;
   --g:8px;
+  /* g202612251346 (2): 見た目の決まりはここで一か所に定義（文字3段・余白3段・角丸・選び・記憶度の5色） */
+  --fs-s:12px; --fs-m:14px; --fs-l:19px; --sp-1:4px; --sp-2:8px; --sp-3:12px; --r:10px;
+  --sel-bg:#3a4a35; --sel-line:#5c7a52; --st-n:#c9ced6; --st-x:#ff9a8a; --st-d:#ffd966; --st-o:#9fd3ff; --st-g:#8fe0a6;
   color-scheme:light;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
@@ -42,9 +45,6 @@ body{margin:0;background:var(--page);color:var(--ink);
 main{max-width:46rem;margin:0 auto;padding:14px 12px 0}
 header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .meta{font-size:13px;color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 12px;font-size:12.5px;color:var(--sub)}
-.legend span{display:inline-flex;align-items:center;gap:6px}
-.legend [hidden]{display:none}.legend[hidden]{display:none}
 #ctlStudy{justify-content:flex-start;margin-top:7px}#ctlStudy button{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}#ctlStudy button.go{background:var(--ink);color:var(--page);border-color:var(--ink)}#ctlStudy:not(:has(>button:not([hidden]))){display:none}
 #studySet{margin:8px 0}#studySet>summary{cursor:pointer;font-weight:600}.cmbtn+.cmbtn{font-size:18px}
 .sw{width:22px;height:14px;border-radius:3px;background:var(--board);display:inline-grid;place-items:center;font-size:10px;font-weight:700}
@@ -166,15 +166,14 @@ header h1{font-size:19px;line-height:1.35;margin:0 0 2px;font-weight:700}
 .pt.q{font-size:13px}
 .c{color:var(--cyan)} .y{color:var(--yellow)}
 .recline{margin:2px 0}
-.ktop{margin:6px 0 2px;font-size:13px;line-height:1.7}.ktop .kyr{display:inline-block;background:#3a4a35;border:1px solid #5c7a52;border-radius:99px;padding:1px 10px;margin:0 6px 4px 0;font-size:12px}.ktop .kh{display:block;margin:2px 0}.ktop .hxm{font-size:10px;opacity:.6;margin:0 4px}.ktop a{color:#8fc1ff}.ktop button{font:inherit;font-size:11.5px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.ktop .khn{font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border-radius:99px}.ktop .hxc{display:inline-block;margin:0 6px 4px 0}.ktop .hxc .khn,.ktop .hxc .khx{margin:0}.ktop .hxc a,.ktop .hxc .hxd{font-size:11px;margin-left:3px;color:#8fc1ff;text-decoration:none;cursor:pointer;background:none;border:0;padding:0 2px}.hxres{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.hxres button{font:inherit;font-size:12.5px;padding:3px 10px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}.ktop .khx{display:inline-block;font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border:1px dashed var(--btnline);border-radius:99px;color:var(--gray)}
+.ktop{margin:6px 0 2px;font-size:13px;line-height:1.7}.ktop .kyr{display:inline-block;background:var(--sel-bg);border:1px solid var(--sel-line);border-radius:99px;padding:1px 10px;margin:0 6px 4px 0;font-size:12px}.ktop .kh{display:block;margin:2px 0}.ktop .hxm{font-size:10px;opacity:.6;margin:0 4px}.ktop a{color:#8fc1ff}.ktop button{font:inherit;font-size:11.5px;margin-left:6px;padding:1px 8px;border-radius:6px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.ktop .khn{font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border-radius:99px}.ktop .hxc{display:inline-block;margin:0 6px 4px 0}.ktop .hxc .khn,.ktop .hxc .khx{margin:0}.ktop .hxc a,.ktop .hxc .hxd{font-size:11px;margin-left:3px;color:#8fc1ff;text-decoration:none;cursor:pointer;background:none;border:0;padding:0 2px}.hxres{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.hxres button{font:inherit;font-size:12.5px;padding:3px 10px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer;text-align:left}.ktop .khx{display:inline-block;font-size:12.5px;margin:0 6px 4px 0;padding:2px 10px;border:1px dashed var(--btnline);border-radius:99px;color:var(--gray)}
 .memo h3{margin:0 0 6px;font-size:14px}.memo textarea{width:100%;box-sizing:border-box;min-height:64px;font:inherit;font-size:14px;line-height:1.6;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:6px 8px;resize:vertical}.memo .small{margin-top:2px;min-height:1em}
-.tabs{display:flex;gap:6px;margin:8px 0 0}.tabs button{flex:1;font:inherit;padding:8px 6px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:#3a4a35;border-color:#5c7a52;font-weight:bold}
-.tabs2{margin:4px 0 0}.tabs2 button{padding:3px 6px;font-size:12px;flex:0 1 auto;min-width:6.5em}
+.tabs{display:flex;gap:6px;margin:8px 0 0}.tabs button{flex:1;font:inherit;padding:8px 6px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.tabs button[aria-selected=true]{background:var(--sel-bg);border-color:var(--sel-line);font-weight:bold}
 #app.cb > *:not(.tabs):not(#cbTab){display:none!important}#app:not(.cb) #cbTab{display:none}
 #app.pgm > *:not(.tabs):not(#pgTab){display:none!important}#app:not(.pgm) #pgTab{display:none}
 body.pgmb .ctl,body.pgmb .unstag{display:none!important}
 .kpr{margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}.kpr b{min-width:5.5em}.kpr .kn{font-variant-numeric:tabular-nums}.kpc{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 8px}.kpc button{font:inherit;font-size:12px;padding:3px 7px;border-radius:6px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);cursor:pointer}.kpc button.k{background:var(--accent,#2b5a3a);color:#fff}.kpc button.m{outline:2px solid #e2b93b}
-.cbv button[aria-pressed=true]{background:#3a4a35;border-color:#5c7a52;font-weight:bold}.plnote{color:#e8c070}.board.hassg{padding-left:50px!important}.sgl{position:absolute;overflow:visible;pointer-events:none;z-index:1}.sgl path{fill:none;stroke:var(--trace);stroke-width:2}.sgl polygon{fill:var(--trace)}.wire.sgd{background:transparent}.wire.sgd::after{display:none}.blk.sgplus{outline:3px solid #7fd0c8;outline-offset:1px}.blk.sgminus{outline:3px solid #ffb04a;outline-offset:1px}.plscope{border:1px solid #7a6a3a;background:rgba(232,192,112,.1);border-radius:6px;padding:7px 9px;margin:6px 0;font-size:13px}.plscope.on{border-color:#4f8a5a;background:rgba(111,195,120,.1)}.plh{cursor:grab;touch-action:none;user-select:none;padding:4px 8px;font-size:18px;color:#9fb3a0;border-radius:4px;background:rgba(255,255,255,.05)}.plr.sel{background:rgba(120,170,230,.14)}.plr.drag{opacity:.45}.plr.dropb{box-shadow:0 -3px 0 0 #6fc3ff}.plr.dropa{box-shadow:0 3px 0 0 #6fc3ff}.plr input.plsel{width:20px;height:20px}.plr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--barline);padding:5px 0;font-size:13px}.plr .pn{width:2.2em;text-align:right;color:var(--sub)}.plr .pt{flex:1;min-width:8rem}.plr.off .pt{text-decoration:line-through;opacity:.55}
+.cbv button[aria-pressed=true]{background:var(--sel-bg);border-color:var(--sel-line);font-weight:bold}.plnote{color:#e8c070}.board.hassg{padding-left:50px!important}.sgl{position:absolute;overflow:visible;pointer-events:none;z-index:1}.sgl path{fill:none;stroke:var(--trace);stroke-width:2}.sgl polygon{fill:var(--trace)}.wire.sgd{background:transparent}.wire.sgd::after{display:none}.blk.sgplus{outline:3px solid #7fd0c8;outline-offset:1px}.blk.sgminus{outline:3px solid #ffb04a;outline-offset:1px}.plscope{border:1px solid #7a6a3a;background:rgba(232,192,112,.1);border-radius:6px;padding:7px 9px;margin:6px 0;font-size:13px}.plscope.on{border-color:#4f8a5a;background:rgba(111,195,120,.1)}.plh{cursor:grab;touch-action:none;user-select:none;padding:4px 8px;font-size:18px;color:#9fb3a0;border-radius:4px;background:rgba(255,255,255,.05)}.plr.sel{background:rgba(120,170,230,.14)}.plr.drag{opacity:.45}.plr.dropb{box-shadow:0 -3px 0 0 #6fc3ff}.plr.dropa{box-shadow:0 3px 0 0 #6fc3ff}.plr input.plsel{width:20px;height:20px}.plr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border-bottom:1px solid var(--barline);padding:5px 0;font-size:13px}.plr .pn{width:2.2em;text-align:right;color:var(--sub)}.plr .pt{flex:1;min-width:8rem}.plr.off .pt{text-decoration:line-through;opacity:.55}
 .plsum{margin:8px 0;font-size:13px}.plsum button{margin-left:6px}
 .cbctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0}.cbctl input[type=search]{flex:1;min-width:12rem;box-sizing:border-box;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink)}
 .cbwrap{overflow:auto;max-height:70vh;border:1px solid var(--barline);border-radius:8px}.cbt{border-collapse:collapse;width:100%;font-size:13px}.cbt th,.cbt td{border-bottom:1px solid var(--barline);padding:6px 8px;text-align:left;vertical-align:top}
@@ -272,7 +271,7 @@ header{position:relative}.hdrow{display:flex;align-items:flex-start;gap:8px}.hdr
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center}
 .tg{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--btnline);background:var(--btn);border-radius:999px;padding:2px 4px 2px 10px;font-size:12.5px}
 .tg button,.tgadd{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 6px}
-.tg .tgn{padding:3px 6px 3px 0}.tg.auto{padding-right:10px;border-style:dashed;background:#3a4a35;border-color:#5c7a52}.tg.auto .tgn{padding-right:0}
+.tg .tgn{padding:3px 6px 3px 0}.tg.auto{padding-right:10px;border-style:dashed;background:var(--sel-bg);border-color:var(--sel-line)}.tg.auto .tgn{padding-right:0}
 .tgadd{border:1px dashed var(--btnline);border-radius:999px;font-size:12.5px;padding:3px 10px}
 #tgNew{margin:4px 0 6px}
 .n{color:var(--gray)!important;font-style:italic;border-bottom:1px dotted var(--gray)}
@@ -301,7 +300,7 @@ dialog#dbDlg::backdrop{background:rgba(0,0,0,.55)}
 .dbbar{position:sticky;top:0;z-index:30;background:var(--bar);border:1px solid var(--btnline);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
 .dbbar input{box-sizing:border-box;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:6px 8px;font:inherit;font-size:13px;width:100%;margin-top:4px}
 .dbbar .act{margin-top:6px}.dbbar .tg{font-weight:600}
-.tgchip.tgnot{border-color:#d9534f;color:#d9534f}.tgcw{display:inline-flex;gap:0;align-items:center}.tgcw .tgflip{border:1px solid #5c7a52;border-left:0;background:transparent;color:var(--sub);border-radius:0 99px 99px 0;padding:3px 8px;font:inherit;font-size:11.5px;cursor:pointer}.tgcw .tgchip{border-radius:99px 0 0 99px}.tgcw.not .tgflip{border-color:#d9534f}.tgchip.tgpl,.tg.pl .tgn{border-color:#8a74c8}.tg.pl{border-color:#8a74c8}.trnote{color:#cfe3c8;margin:2px 0}.trule button[aria-pressed="true"],.qst button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}.plpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.plpick select{max-width:16rem}.tgnotb{font-size:11px;padding:0 6px;margin-left:4px}
+.tgchip.tgnot{border-color:#d9534f;color:#d9534f}.tgcw{display:inline-flex;gap:0;align-items:center}.tgcw .tgflip{border:1px solid var(--sel-line);border-left:0;background:transparent;color:var(--sub);border-radius:0 99px 99px 0;padding:3px 8px;font:inherit;font-size:11.5px;cursor:pointer}.tgcw .tgchip{border-radius:99px 0 0 99px}.tgcw.not .tgflip{border-color:#d9534f}.tgchip.tgpl,.tg.pl .tgn{border-color:#8a74c8}.tg.pl{border-color:#8a74c8}.trnote{color:#cfe3c8;margin:2px 0}.trule button[aria-pressed="true"],.qst button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}.plpick{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.plpick select{max-width:16rem}.tgnotb{font-size:11px;padding:0 6px;margin-left:4px}
 #ncPend{border:2px solid #e0a800;background:rgba(224,168,0,.10);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}#ncPend .nph{font-weight:bold;margin-bottom:4px}#ncPend .npr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}#ncPend input[type=text]{min-width:12em;flex:1}
 .blkbar{max-height:42vh;overflow-y:auto;position:sticky;top:0;z-index:30;background:var(--bar);border:1px solid var(--btnline);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
 .blkbar .tbar .lab{flex-basis:100%;font-size:11.5px;color:var(--sub);margin:5px 0 0;font-weight:600}.blkbar .tbar .lab:first-child{margin-top:0}   /* ④ 見出しは、PCでもスマホでも行の頭から（ボタンの並びの途中に入らない） */
@@ -365,11 +364,13 @@ body.sheeton{padding-bottom:46vh}body.sheeton[data-tsz="0"]{padding-bottom:100px
 #treeList .pu a{margin-left:6px;color:var(--te)}#treeList .src{margin:1px 0 3px 8px;padding:3px 8px;border-left:3px solid #d6aa1f;font-size:12px;color:var(--sub)}
 #treeList a.pl{color:var(--tb);text-decoration:underline;font-size:11.5px}#treeList .un{font-size:11px;color:var(--sub)}
 .blk[data-bc="c"]{border-color:rgba(85,255,255,.55)}.blk[data-bc="y"]{border-color:rgba(255,255,127,.55)}.blk[data-bc="w"]{border-color:rgba(236,235,230,.6)}
-.blk.blank{display:none}body.txon .blk.blank{display:block;min-height:36px}.pt.emptyp{min-height:28px}.pt.emptyp:empty::before{content:"（空のブロック：タップして文を入れます）";color:var(--gray);font-size:12px}.pt.emptyp.ed:empty::before{content:""}
+.blk.blank{display:none}body.txon .blk.blank{display:block;min-height:36px}.pt.emptyp{min-height:28px}.pt.emptyp:empty::before{content:"（空のブロック）";color:var(--gray);font-size:12px}.pt.emptyp.ed:empty::before{content:""}
 .pt.pick{outline:1px dashed rgba(232,198,74,.55);outline-offset:2px;border-radius:4px}
 .edtag{position:absolute;top:-11px;right:8px;z-index:4;font-size:11px;line-height:18px;padding:0 9px;border-radius:9px;pointer-events:none;white-space:nowrap}
 .edtag.on{background:#4fd8ff;color:#06222b;font-weight:700}.edtag.sel{background:#3a3f48;color:#c7ccd4;font-weight:400}
 .blk:has(.edtag){position:relative}
+/* g202612251346 (1): 指で選んでいるブロックは、外枠で分かるようにする */
+@media (pointer:coarse){.board.txm .blk:has(.pt.pick){outline:2px solid #e8c64a;outline-offset:2px}.board.txm .pt.pick{outline:none}}
 .blkbar .bt.typing{color:#4fd8ff}
 details.sub{margin:8px 0;border:1px solid var(--rule);border-radius:10px;padding:2px 10px}details.sub>summary{cursor:pointer;font-weight:600;padding:8px 0}
 #editTxt{width:100%;height:90px;margin-top:8px;font-size:12px;border-radius:8px;border:1px solid var(--btnline);background:var(--btn);color:var(--ink)}
@@ -454,10 +455,10 @@ body{padding-bottom:150px}
 .board.msm .blk,.blk.msel{position:relative}.board.msm .blk{cursor:pointer}.board.msm .blk::before{content:"\2610";position:absolute;left:-4px;top:-4px;z-index:3;font-size:18px;line-height:1;color:#ff9f43;background:#222;border-radius:4px;padding:0 3px}
 .blk.msel{outline:3px solid #ff9f43;outline-offset:2px;background:rgba(255,159,67,.16)}.board.msm .blk.msel::before{content:"\2611"}
 .blkbar .tbar button[aria-pressed="true"]{background:#ff9f43;color:#111;border-color:#ff9f43}
-.csbar .cs.on{font-weight:bold;color:#111}.csbar .pg-n.on{background:#c9ced6;border-color:#8b929e}.csbar .pg-x.on{background:#ff9a8a;border-color:#d1493a}.csbar .pg-d.on{background:#ffd966;border-color:#c99a00}.csbar .pg-o.on{background:#9fd3ff;border-color:#3a8fd1}.csbar .pg-g.on{background:#8fe0a6;border-color:#2f9e55}.csbar .cs-u.on{background:#c9ced6;border-color:#8b929e}.csbar .cs-c.on{background:#ffd966;border-color:#c99a00}.csbar .cs-m.on{background:#ff9a8a;border-color:#d1493a}.csbar .cs-d.on{background:#8fe0a6;border-color:#2f9e55}
-.csb{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;border:1px solid var(--btnline)}.csb-c{background:#ffd966;color:#111}.csb-m{background:#ff9a8a;color:#111}.csb-d{background:#8fe0a6;color:#111}.csb-u{background:transparent}
+.csbar .cs.on{font-weight:bold;color:#111}.csbar .pg-n.on{background:var(--st-n);border-color:#8b929e}.csbar .pg-x.on{background:var(--st-x);border-color:#d1493a}.csbar .pg-d.on{background:var(--st-d);border-color:#c99a00}.csbar .pg-o.on{background:var(--st-o);border-color:#3a8fd1}.csbar .pg-g.on{background:var(--st-g);border-color:#2f9e55}.csbar .cs-u.on{background:var(--st-n);border-color:#8b929e}.csbar .cs-c.on{background:var(--st-d);border-color:#c99a00}.csbar .cs-m.on{background:var(--st-x);border-color:#d1493a}.csbar .cs-d.on{background:var(--st-g);border-color:#2f9e55}
+.csb{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;border:1px solid var(--btnline)}.csb-c{background:var(--st-d);color:#111}.csb-m{background:var(--st-x);color:#111}.csb-d{background:var(--st-g);color:#111}.csb-u{background:transparent}
 .scopelab{font-size:13px;margin-right:8px}.plask{margin:8px 0;padding:8px;border:1px solid #c99a00;border-radius:8px;font-size:13px}.plask button{margin-left:6px}
-.tgchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tgchip{border:1px solid #5c7a52;background:#3a4a35;color:#fff;border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.tgchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tgchip{border:1px solid var(--sel-line);background:var(--sel-bg);color:#fff;border-radius:99px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
 .taglist{max-height:240px;overflow:auto;border:1px solid var(--barline);border-radius:8px;padding:6px 8px;margin:6px 0}.taglist .tgi{display:block;padding:4px 0;font-size:13.5px;cursor:pointer}.taglist .tgh{font-weight:bold;font-size:12.5px;margin:8px 0 2px;color:var(--sub)}
 
 /* g202612091246: デカ文字（太字と少し大きくを1つに）・要件事実の背景・親子・修正内容・タグの種類の窓・下部の切り替え */
@@ -520,6 +521,47 @@ button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
 .parAdd,#parAdd,#kxAdd,#cjAdd{border-style:dashed;background:transparent}
 .tabs button[aria-selected=true],.cbv button[aria-pressed=true],.cbviewsw button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:800}
 .blkbar:has(#blkTitle:empty):has(#blkBody:empty):has(#editMsg:empty):not(:has(>.tbar:last-of-type>:not([hidden]):not(#blkMs))){display:none}   /* 中身が何もないときは枠ごと出さない(画面下の速度ボタンに重なっていた) */
+/* ===== g202612251346 (2): 共通の部品（数字の札・帯・棒・印つきの数）と、上の部分・道具の帯の段取り ===== */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-2)}
+.stat{display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;padding:var(--sp-1) var(--sp-1) var(--sp-2);border:1px solid var(--barline);border-radius:var(--r);background:var(--btn);color:var(--ink);font:inherit;line-height:1.35}
+button.stat{cursor:pointer}
+.stat b{font-size:var(--fs-l);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:var(--fs-s);color:var(--sub);white-space:nowrap}
+.meter{display:block;width:100%;height:5px;border-radius:3px;background:var(--barline);overflow:hidden}
+.meter i{display:block;height:100%;width:var(--v,0%);background:var(--ink)}
+.stat .meter{margin-top:2px}
+.stack{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--barline);margin:var(--sp-2) 0 var(--sp-1)}
+.stack i{flex:var(--v,0) 1 0;background:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);margin:var(--sp-1) 0 0;font-size:var(--fs-s);color:var(--sub);line-height:1.7}
+.chip{white-space:nowrap}
+.chip[data-st]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:var(--sp-1);background:var(--c)}
+[data-st=n]{--c:var(--st-n)}[data-st=x],[data-st=m]{--c:var(--st-x)}[data-st=d],[data-st=c]{--c:var(--st-d)}[data-st=o]{--c:var(--st-o)}[data-st=g],[data-st=f]{--c:var(--st-g)}[data-st=u]{--c:var(--st-n)}
+#rec{padding:var(--sp-2) var(--sp-3);margin:var(--sp-2) 0}#rec #recMsg{margin:0;font-size:var(--fs-s)}#rec #recMsg:empty{display:none}
+.plsum.panel{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-2);padding:var(--sp-1) var(--sp-3);margin:var(--sp-2) 0;font-size:var(--fs-s)}
+.plsum .scopelab{flex-basis:100%;font-size:var(--fs-s);margin:0}.plsum button{order:3;margin:0 0 0 auto}.plsum #plTxt{order:2;flex:1 1 12em;color:var(--sub)}
+html.unsaved main{padding-top:40px}   /* 右上の「未保存」の札が、上のタブに重ならないようにする */
+.gsync{gap:var(--sp-1) var(--sp-2);margin:var(--sp-2) 0}
+.gsync>#plSet,.gsync>#studySet{margin:0;padding:2px var(--sp-2);border-radius:999px;font-size:var(--fs-s)}
+.gsync>#plSet>summary,.gsync>#studySet>summary{font-size:var(--fs-s);font-weight:600}
+.gsync>#plSet[open],.gsync>#studySet[open]{flex-basis:100%;order:9;border-radius:var(--r);padding:var(--sp-2) var(--sp-3)}
+.gsync #gMsg{order:8;flex-basis:100%}.gsync #gMsg:empty{display:none}
+body.tedit #ncBtn{display:none!important}
+.tg.auto{color:#fff}
+.tabs{margin:0}.tabs #tabKeys{flex:0 0 auto;font-size:var(--fs-s)}.tabs button{font-size:var(--fs-m);white-space:nowrap;padding:var(--sp-2) var(--sp-1)}
+.tgs{gap:var(--sp-1)}.tg,.tgadd{font-size:var(--fs-s)}
+.cardnav button,.cnTop.cardnav button.grad{white-space:nowrap;font-size:var(--fs-s);padding:0 var(--sp-2)}
+.blkbar .tbar button.dec,.blkbar #blkEndSync,.blkbar #blkRevert{font-size:var(--fs-s);padding:var(--sp-2) var(--sp-3)}
+.blkbar #blkRevert{margin-left:auto}
+.srch .qrow{flex-wrap:wrap}.srch #qIn{flex:1 1 60%}
+/* 過去問の進み */
+.kpr{display:grid;grid-template-columns:7.5em 1fr 1fr;gap:var(--sp-2);align-items:end;margin:var(--sp-3) 0 var(--sp-1)}
+.kpr b{min-width:0;font-size:var(--fs-m)}.kpr .kn{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-s);color:var(--sub)}
+.kpr.all b{font-size:var(--fs-l)}.kpr.all .kn{font-size:var(--fs-m);color:var(--ink)}.kpr.all .meter{height:8px}
+.kpc{display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-1);margin:0 0 var(--sp-2)}
+@media (min-width:700px){.kpc{grid-template-columns:repeat(10,1fr)}}
+.kpc button{padding:var(--sp-1) 0}
+/* 指の端末では、キーボードの案内は出さない */
+@media (pointer:coarse){.akl,#tabKeys{display:none!important}}
 </style>
 </head>
 <body>
@@ -534,9 +576,49 @@ button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
   </div>
 
   <div id="app" hidden>
-    <div class="topact"><button class="grad go" id="ncBtn" type="button">＋新しいカード</button></div>
-    <div class="tabs" id="tabs" role="tablist"><button id="tabPlay" role="tab" aria-selected="true">プレイヤー</button><button id="tabCards" role="tab" aria-selected="false">ブラウザ</button></div>
-    <div class="tabs tabs2" id="tabs2"><button id="tabProg" role="tab" aria-selected="false">過去問の進み</button></div>
+    <div class="tabs" id="tabs" role="tablist"><button id="tabPlay" role="tab" aria-selected="true">プレイヤー</button><button id="tabCards" role="tab" aria-selected="false">ブラウザ</button><button id="tabProg" role="tab" aria-selected="false">過去問の進み</button></div>
+        <div class="panel rec" id="rec">
+      <div id="recBody"></div>
+      <p class="small" id="recMsg"></p>
+    </div>
+    <div class="plsum panel" id="plSum"><label class="scopelab">再生する範囲 <select class="mini" id="scopeSel" aria-label="再生する範囲"><option value="all">全カード</option><option value="filter">いまの絞り込み</option><option value="pl">再生順（プレイリスト）</option></select></label> <span id="plTxt"></span> <button class="grad" id="plBrowse">ブラウザで選び直す</button></div>
+    <div class="gsync"><button class="grad" id="gBtn">☁ Googleドライブと同期</button><button class="grad" id="treeTop">🌳 ツリー</button><button class="grad" id="ncBtn" type="button">＋新しいカード</button>
+    <details class="panel" id="plSet"><summary>⚙ 再生の設定</summary>
+      <h3>自己評価</h3>
+      <div class="chk">
+        <label><input type="checkbox" id="fAuto">○△×を押したら次のカードへ進む</label>
+        <label>対応ブロックの見せ方 <select id="fPr" aria-label="対応ブロックの見せ方"><option value="lit">光らせる</option><option value="bg">背景色（4色）</option><option value="off">なし</option></select></label>
+        <label><input type="checkbox" id="fGate">記憶度を入れなくても自動で次のカードに進む</label>
+        <label><input type="checkbox" id="fChime">待っているとき、20秒ごとに音で知らせる</label>
+        <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
+        <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="duck">他の音を小さくして重ねる</option><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
+      </div>
+      <label class="small">読み終わったあとの再生ボタン <select class="mini" id="selEndPlay" aria-label="読み終わったあとの再生ボタン"><option value="">いまのまま</option><option value="top">このカードを最初から</option><option value="last">最後のブロックだけもう一度</option><option value="next">次のカードへ</option><option value="first">並びの最初のカードへ</option></select></label>
+      <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ</option><option value="vv">VOICEVOX</option></select></label>
+      <h3>読みの辞書</h3>
+      <div class="act"><input type="text" id="rdW" aria-label="単語" placeholder="単語（例 民訴）" autocomplete="off"><input type="text" id="rdR" aria-label="読み" placeholder="読み（例 みんそ）" autocomplete="off"><button class="grad" id="rdAdd" type="button">保存</button></div>
+      <div class="act"><input type="text" id="rdQ" aria-label="辞書を検索" placeholder="検索" autocomplete="off"></div>
+      <div id="rdList"></div>
+      <h3>縦並列の枠</h3>
+      <div class="act"><button class="grad" id="ladAll" type="button">縦並列に枠を一括でつける</button><button class="grad" id="ladUndo" type="button">一括でつけた枠を戻す</button></div>
+      <p class="small" id="ladMsg"></p>
+    </details>
+    <details class="panel" id="studySet"><summary>📚 学習の設定</summary>
+      <div class="study">
+      <label class="small">隠し方
+        <select class="mini" id="selHide" aria-label="隠し方">
+          <option value="">隠さない</option>
+          <option value="all">裏面を隠す（読まれたら出る）</option>
+          <option value="m1">文言ごと暗記の部分だけ隠す</option>
+        </select></label>
+      <label class="small">考える時間
+        <select class="mini" id="selThink" aria-label="表面の後に止まる時間">
+          <option value="0">追加しない</option><option value="3">＋3秒</option><option value="5">＋5秒</option>
+          <option value="10">＋10秒</option><option value="20">＋20秒</option><option value="-1">押すまで待つ</option>
+        </select></label>
+      </div>
+    </details>
+    <span class="small" id="verTag"></span><span class="small" id="gMsg"></span></div>
     <section class="panel" id="pgTab"></section>
     <section class="panel cbtab" id="cbTab">
     <div class="srch">
@@ -593,32 +675,6 @@ button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
       <div class="act"><button class="grad" id="cbMore" hidden>50枚ふやす</button></div>
       </div>
     </section>
-    <div class="plsum panel" id="plSum"><label class="scopelab">再生する範囲 <select class="mini" id="scopeSel" aria-label="再生する範囲"><option value="all">全カード</option><option value="filter">いまの絞り込み</option><option value="pl">再生順（プレイリスト）</option></select></label> <span id="plTxt"></span> <button class="grad" id="plBrowse">ブラウザで選び直す</button></div>
-    <details class="panel" id="plSet"><summary>⚙ 再生の設定</summary>
-      <h3>自己評価</h3>
-      <div class="chk">
-        <label><input type="checkbox" id="fAuto">○△×を押したら次のカードへ進む</label>
-        <label>対応ブロックの見せ方 <select id="fPr" aria-label="対応ブロックの見せ方"><option value="lit">光らせる</option><option value="bg">背景色（4色）</option><option value="off">なし</option></select></label>
-        <label><input type="checkbox" id="fGate">記憶度を入れなくても自動で次のカードに進む（切ると、○△×を押すまで次へ進めない。状態が『完成』でないカードは、状態も選ぶ）</label>
-        <label><input type="checkbox" id="fChime">待っているとき、20秒ごとに音で知らせる</label>
-        <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
-        <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="duck">他の音を小さくして重ねる</option><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
-      </div>
-      <label class="small">読み終わったあとの再生ボタン <select class="mini" id="selEndPlay" aria-label="読み終わったあとの再生ボタン"><option value="">いまのまま</option><option value="top">このカードを最初から</option><option value="last">最後のブロックだけもう一度</option><option value="next">次のカードへ</option><option value="first">並びの最初のカードへ</option></select></label>
-      <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ</option><option value="vv">VOICEVOX</option></select></label>
-      <h3>読みの辞書</h3>
-      <div class="act"><input type="text" id="rdW" aria-label="単語" placeholder="単語（例 民訴）" autocomplete="off"><input type="text" id="rdR" aria-label="読み" placeholder="読み（例 みんそ）" autocomplete="off"><button class="grad" id="rdAdd" type="button">保存</button></div>
-      <div class="act"><input type="text" id="rdQ" aria-label="辞書を検索" placeholder="検索" autocomplete="off"></div>
-      <div id="rdList"></div>
-      <h3>縦並列の枠</h3>
-      <div class="act"><button class="grad" id="ladAll" type="button">縦並列に枠を一括でつける</button><button class="grad" id="ladUndo" type="button">一括でつけた枠を戻す</button></div>
-      <p class="small" id="ladMsg"></p>
-    </details>
-    <div class="gsync"><button class="grad" id="gBtn">☁ Googleドライブと同期</button><button class="grad" id="treeTop">🌳 ツリー</button><span class="small" id="verTag"></span><span class="small" id="gMsg"></span></div>
-    <div class="panel rec" id="rec">
-      <div id="recBody"></div>
-      <p class="small" id="recMsg"></p>
-    </div>
     <details class="panel" id="impTop"><summary>📥 インポート</summary>
       <h3>カードと音声</h3>
       <div class="act"><button class="grad" id="imp2">カードと音声を取り込み直す</button></div>
@@ -651,7 +707,7 @@ button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
       <div class="act"><button class="grad" id="kpOut">過去問の進みをCSVに書き出す</button></div>
     </details>
     <header>
-      <div class="hdrow"><h1 id="title"></h1><button class="cmbtn" id="cmBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cmMenu" aria-label="このカードの設定" title="このカードの設定・削除">⋮</button><button class="cmbtn" id="lgBtn" type="button" aria-expanded="false" aria-controls="lgBox" aria-label="色の意味" title="色の意味を見る">？</button></div>
+      <div class="hdrow"><h1 id="title"></h1><button class="cmbtn" id="cmBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="cmMenu" aria-label="このカードの設定" title="このカードの設定・削除">⋮</button></div>
       <div class="cmmenu" id="cmMenu" role="group" aria-label="このカードの設定" hidden>
         <select class="mini" id="selDeck" aria-label="このカードの科目"></select>
         <select class="mini" id="selImp" aria-label="このカードの重要度">
@@ -675,29 +731,6 @@ button:not(:disabled):active{scale:.95;filter:brightness(1.18)}
       <div class="small" id="src"></div>
       <div class="ktop" id="kTop" hidden></div>
     </header>
-    <div class="legend" id="lgBox" aria-label="色の意味" hidden>
-      <span><i class="sw" style="color:var(--cyan)">字</i>理由づけ</span>
-      <span><i class="sw" style="color:var(--yellow)">字</i>規範・具体化・要件</span>
-      <span><i class="sw" style="background:var(--m1)"></i>文言ごと暗記</span>
-      <span><i class="sw" style="background:var(--m2)"></i>要素は落とせない</span>
-      <span><i class="sw" style="background:#4a2a78"></i>後で確認</span>
-      <span id="lgOut" hidden><i class="sw" style="background:var(--outbg)"></i>要件事実に入らない</span><span id="lgNeed" hidden><i class="sw" style="background:var(--needbg)"></i>条文に無いが書く</span>
-    </div>
-    <details class="panel" id="studySet"><summary>📚 学習の設定</summary>
-      <div class="study">
-      <label class="small">隠し方
-        <select class="mini" id="selHide" aria-label="隠し方">
-          <option value="">隠さない</option>
-          <option value="all">裏面を隠す（読まれたら出る）</option>
-          <option value="m1">文言ごと暗記の部分だけ隠す</option>
-        </select></label>
-      <label class="small">考える時間
-        <select class="mini" id="selThink" aria-label="表面の後に止まる時間">
-          <option value="0">追加しない</option><option value="3">＋3秒</option><option value="5">＋5秒</option>
-          <option value="10">＋10秒</option><option value="20">＋20秒</option><option value="-1">押すまで待つ</option>
-        </select></label>
-      </div>
-    </details>
     <div hidden>
       <button id="edit" hidden></button>
       <div id="editBox" hidden>
@@ -965,7 +998,7 @@ function renderPar(){ const box = $("cpar"), c = card(); if (!box || !c) return;
   if (kn){ const k = el("span", "cpk", "子：" + kn + "枚"); box.append(k); } }
 function parSet(id, p){ if (!S.cpar) S.cpar = {}; if (p) S.cpar[id] = { p }; else delete S.cpar[id]; st("cpar", id); save(); renderPar(); if (plShown()) renderPl(); if (S.plKids) refilter(); }
 function parBad(child, p){ let q = p, n = 0; while (q && n++ < 50){ if (q === child) return true; q = parOf(q); } return false; }
-function parOpen(){ hide($("parDlg"), false); $("parQ").value = ""; parList(); try { $("parQ").focus(); } catch(e){} }
+function parOpen(){ hide($("parDlg"), false); $("parQ").value = ""; parList(); tapFocus($("parQ")); }
 function parList(){ const c = card(), q = normQ($("parQ").value).replace(/[\s\u3000]+/g, ""), box = $("parList"); box.innerHTML = "";
   const arr = CARDS.filter(x => x.id !== c.id && !parBad(c.id, x.id) && (!q || normQ(x.title).replace(/[\s\u3000]+/g, "").includes(q))).slice(0, 60);
   arr.forEach(x => { const b = mkBtn("grad", x.title + "（" + deckOf(x) + "）", () => { hide($("parDlg"), true); parSet(c.id, x.id); toast("親カードを決めました", "ok", 2000); }); box.append(b); });
@@ -973,7 +1006,7 @@ function parList(){ const c = card(), q = normQ($("parQ").value).replace(/[\s\u3
 $("parQ").oninput = () => parList(); ovlReg("parDlg", () => hide($("parDlg"), true), "parClose");
 /* g202612091246 ⑭: 『修正必須』を押したら、修正内容を入れる窓。入れた文は補足の項目『修正内容』に足す（同期あり）。『スキップ』は入れずに閉じる（状態は修正必須のまま） */
 let fixCard = null, fixAfter = null;
-function fixAsk(c, after){ fixCard = c; fixAfter = after || null; $("fixTa").value = ""; hide($("fixDlg"), false); try { $("fixTa").focus(); } catch(e){} }
+function fixAsk(c, after){ fixCard = c; fixAfter = after || null; $("fixTa").value = ""; hide($("fixDlg"), false); tapFocus($("fixTa")); }
 function fixDone(save1){ const c = fixCard, t = $("fixTa").value.trim(), af = fixAfter; fixCard = fixAfter = null; hide($("fixDlg"), true);
   if (save1 && c && t){ const arr = kxList(c).slice(), ex = arr.find(x => x.n === "修正内容"), z = n => String(n).padStart(2, "0"), d = new Date(), stamp = (d.getMonth() + 1) + "/" + d.getDate() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
     if (ex) ex.t = String(ex.t || "") + "\n・" + stamp + " " + t; else arr.push({ id: "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: "修正内容", t: "・" + stamp + " " + t });
@@ -1155,6 +1188,14 @@ function ecard(){ const c = card(), v = S.cv[c.id]; return v ? Object.assign({},
    文字は1文字ずつ { ch:文字, c:文字色, m:マーカー, b:太字 } の並び（runs）にしてから扱う。
    refs[u] = u番目の文が、図のどこにあるか { p:文, b:ブロック, row:行, sec:区切り } */
 let secEd = -1;
+/* g202612251346 (1): 指（ペン）で触ったときは、1回目のタップ＝図形を選ぶだけ。選ばれている図形をもう一度タップ＝文字の編集。マウス・キーボードは今まで通り */
+let lastPtr = "mouse", edAt = 0, edQuiet = false;
+document.addEventListener("pointerdown", e => { lastPtr = e.pointerType || "mouse"; }, true);
+document.addEventListener("keydown", () => { lastPtr = "mouse"; }, true);
+const byTouch = () => lastPtr !== "mouse";
+const tapFocus = el => { if (!byTouch()){ try { el.focus(); } catch(e){} } };   /* 指で開いたときは、欄をタップするまでキーボードを出さない */
+/* このタップは「選ぶだけ」か。同じブロックの中で打っている・そのブロックが選ばれている、ときは文字の編集へ */
+function tapSelectsOnly(pt){ if (!byTouch()) return false; const b = pt.closest(".blk"); if (edEl) return edEl.closest(".blk") !== b; const s = board.querySelector(".pt.pick"); return !(blkLevel === "0" && s && s.closest(".blk") === b); }
 let vk = 0, lpFired = false, dbMode = false, dbLastSel = null, blkLevel = "", blkU = null, treeSel = 0, treeOpen = false, treeSz = 1, treeFlash = 0;
 let msMode = false, msel = [], msAnchor = null, msCard = null, sg = null;
 /* 枠の色（要件の枠・ブロックをまとめる枠で共通）。色を増やすときは、ここに1行足すだけ：[名前, 色] */
@@ -1259,8 +1300,8 @@ function edCaret(pt){ try { const sel = getSelection(); let r = null; const P = 
 function openEd(u){
   if (isLocked()){ lockMsg(); return; }
   const pt = board.querySelector('.pt[data-u="' + u + '"],.pt[data-vu="' + u + '"]'); if (!pt) return;
-  edEl = pt; edU = u; lastSel = null; pt._dirty = false; pt.addEventListener("input", () => { pt._dirty = true; });
-  pt.innerHTML = htmlOf(runsOf(pt), true); pt.classList.add("ed"); pt.classList.remove("pick"); pt.contentEditable = "true"; pt.setAttribute("inputmode", "text"); pt.setAttribute("enterkeyhint", "done"); pt.focus();
+  edEl = pt; edU = u; edAt = Date.now(); lastSel = null; pt._dirty = false; pt.addEventListener("input", () => { pt._dirty = true; });
+  pt.innerHTML = htmlOf(runsOf(pt), true); pt.classList.add("ed"); pt.classList.remove("pick"); pt.contentEditable = "true"; pt.setAttribute("inputmode", edQuiet && byTouch() ? "none" : "text"); pt.setAttribute("enterkeyhint", "done"); pt.focus();
   edCaret(pt);
   board.querySelectorAll(".edtag").forEach(x => x.remove()); { const bk = pt.closest(".blk"); if (bk){ const tg = el("span", "edtag on", "✎ 文字入力中"); tg.setAttribute("aria-hidden", "true"); bk.append(tg); } }
   /* Enter＝いまの文を確定する（編集モードは続く）。変換中(isComposing)の Enter は、変換の決定だけ。Shift+Enter（または「文の中で改行する」ボタン）＝文の中の改行（g202611271647） */
@@ -1369,26 +1410,26 @@ function edAct(a){
       if (row.jl){ const j = row.jl.slice(); while (j.length < row.b.length - 1) j.push(""); j.splice(Math.min(k, j.length), 0, ""); row.jl = j; }
       row.b.splice(k, 0, np); row.k = "par"; parAutoAdd(row);
     } else if (pos === "up") insertAbove(u, np); else insertBelow(u, np);
-    touch(); const w = (pos === "dn" ? "下" : "上") + (arr === "p" ? "（横に並べて）" : "") + "に、" + (edge === "n" ? "縁なしの" : "") + "空の新しいブロックを足しました。足したブロックをタップして、文を入れてください。";
+    touch(); const w = (pos === "dn" ? "下" : "上") + (arr === "p" ? "（横に並べて）" : "") + "に、" + (edge === "n" ? "縁なしの" : "") + "空の新しいブロックを足しました。";
     $("editMsg").textContent = w; toast("ブロックを足しました", "ok"); closeEd(); return;
   }
   if (a === "add"){
     const u = edU; if (!pendingSave(u)) return;
     const np = {}; setPart(np, []);          /* 仮の文は入れない。空のブロックにする */
     if (refs[u].b.t && !(card().draft && refs[u].b.t === "fact")) np.t = refs[u].b.t; insertBelow(u, np);
-    touch(); $("editMsg").textContent = "下に空の新しいブロックを足しました（直列）。足したブロックをタップして、文を入れてください。"; toast("下にブロックを足しました", "ok"); closeEd(); return;
+    touch(); $("editMsg").textContent = "下に空の新しいブロックを足しました（直列）。"; toast("下にブロックを足しました", "ok"); closeEd(); return;
   }
   if (a === "addup"){
     const u = edU; if (!pendingSave(u)) return;
     const np = {}; setPart(np, []);
     if (refs[u].b.t && !(card().draft && refs[u].b.t === "fact")) np.t = refs[u].b.t; insertAbove(u, np);
-    touch(); $("editMsg").textContent = "上に空の新しいブロックを足しました。足したブロックをタップして、文を入れてください。"; toast("上にブロックを足しました", "ok"); closeEd(); return;
+    touch(); $("editMsg").textContent = "上に空の新しいブロックを足しました。"; toast("上にブロックを足しました", "ok"); closeEd(); return;
   }
   if (a === "addnb"){
     const u = edU; if (!pendingSave(u)) return;
     const np = {}; setPart(np, []); np.nb = 1; np.nw = "n";
     if (refs[u].b.t && !(card().draft && refs[u].b.t === "fact")) np.t = refs[u].b.t; insertBelow(u, np);
-    touch(); $("editMsg").textContent = "下に、縁なしの空のブロックを足しました。足したブロックをタップして、文を入れてください。"; toast("下に縁なしブロックを足しました", "ok"); closeEd(); return;
+    touch(); $("editMsg").textContent = "下に、縁なしの空のブロックを足しました。"; toast("下に縁なしブロックを足しました", "ok"); closeEd(); return;
   }
   if (a === "nb"){
     const u = edU; if (!pendingSave(u)) return;
@@ -1483,7 +1524,8 @@ function txTap(ev){
   if (!pt || +pt.dataset.u === 0){ if (!edEl && !ev.target.closest(".sec-hd")) $("editMsg").textContent = "このブロックは直せません。"; return; }
   const uu = +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu);
   if (covered(uu)){ opened.add(uu); update(); }                  /* 隠してある文は、押すと見えるようにして、そのまま直せる */
-  edPt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; blkMenu(uu);      /* g202612041428 (1): 左クリック／1回のタップ＝その場で文字編集（押した位置にカーソル。取れなければ文字の最後） */
+  if (tapSelectsOnly(pt)){ touchPick(uu); return; }                /* g202612251346: 指の1回目は、選ぶだけ */
+  edPt = { x: ev.clientX, y: ev.clientY, t: Date.now() }; blkMenu(uu);      /* g202612041428 (1): 左クリック／選んだあとのタップ＝その場で文字編集（押した位置にカーソル。取れなければ文字の最後） */
 }
 /* 見出し（帰結）と横線：S.cv[id].sections[番号] = { label:見出し, nn:1なら「帰結 N」の番号を出さない（横線だけ）, lv:帰結のレベル（2以上のとき。sm:1 も付く）, rows:[...]（空でもよい=見出しだけ） }。
    音声の文は変わらないので、光る位置と音声はずれない。 */
@@ -2358,7 +2400,7 @@ function render(){
   $("selImp").value = String(impOf(c)); $("selImp").classList.toggle("chg", !!S.imp[c.id]);
   renderTags();
   $("pos").textContent = (pi + 1) + " / " + list.length + " 枚目";
-  hide($("lgOut"), c.kind !== "yk"); { const lnd = $("lgNeed"); if (lnd) hide(lnd, c.kind !== "yk"); } hide($("ncEdit"), !S.newCards[c.id] || !S.newCards[c.id].title); hide($("cmDel"), !!(S.newCards[c.id] && S.newCards[c.id].pend));
+  hide($("ncEdit"), !S.newCards[c.id] || !S.newCards[c.id].title); hide($("cmDel"), !!(S.newCards[c.id] && S.newCards[c.id].pend));
   $("pick").value = String(pi);
   hide($("flag"), !c.flags); if (c.flags) $("flag").textContent = "要確認：" + c.flags.join("、");
   renderPg();
@@ -2753,7 +2795,7 @@ function renderTags(keep){
   autoTagsOf(c).filter(t => !tagsOf(c).includes(t)).forEach(t => { const x = el("span", "tg auto"); const nb = mkBtn("tgn", t); nb.title = "起案チェックから自動で付いたタグ。押すと、このタグが付いたカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb); box.append(x); });
   if (!tagsOf(c).includes(LOCKTAG)){ const lk = mkBtn("tgadd", "🔒 編集ロックを付ける"); lk.title = "付けると、このカードは直せなくなります（再生・見る・スクロールはできます）。外すときも確認が出ます";
     lk.onclick = () => { if (confirm("編集ロックを付けます。付けると、タグを外すまで、このカードの文や図を直せなくなります（再生と見るのはできます）。付けてよいですか？")) setTags(c, tagsOf(c).concat([LOCKTAG])); }; box.append(lk); }
-  const a = mkBtn("tgadd", "＋タグ", () => { const h = $("tgNew").hidden = !$("tgNew").hidden; if (!h){ renderSug(); $("tgIn").focus(); } }); box.append(a);
+  const a = mkBtn("tgadd", "＋タグ", () => { const h = $("tgNew").hidden = !$("tgNew").hidden; if (!h){ renderSug(); tapFocus($("tgIn")); } }); box.append(a);
   if (!$("tgNew").hidden) renderSug();
 }
 function renderSug(){
@@ -2782,7 +2824,7 @@ function countHeard(id){ if (counted === id) return; counted = id; logDay().h++;
 function renderGrade(){
   const c = card(), r = S.rev[c.id];
   const pv = progOf(c);
-  $("grInfo").textContent = "進捗：" + PGL[pv] + (r && r.d ? "（記録 " + r.d.slice(5).replace("-", "/") + "）" : "") + (r && r.s ? "　別の日に○ " + r.s + "回" : "") + (revDue(c) ? "　次回 " + revDue(c).slice(5).replace("-", "/") + (revRec(c) ? "（追加推奨）" : "") : "") + "　覚えていた？";
+  $("grInfo").textContent = "進捗：" + PGL[pv] + (r && r.d ? "（記録 " + r.d.slice(5).replace("-", "/") + "）" : "") + (r && r.s ? "　別の日に○ " + r.s + "回" : "") + (revDue(c) ? "　次回 " + revDue(c).slice(5).replace("-", "/") + (revRec(c) ? "（追加推奨）" : "") : "") + "";
   $("gr").querySelectorAll("button").forEach(b => setOn(b, S.pg[c.id] && pv === b.dataset.g));
   renderRec(); plCntDraw();
 }
@@ -2808,21 +2850,26 @@ function grade(g){
   if (pendNext || S.auto) go(1, takePend()); else renderGrade();
 }
 $("gr").querySelectorAll("button").forEach(b => b.onclick = () => grade(b.dataset.g));
+/* g202612251346 (2): 部品。棒(meter)・数字の札(stat)・帯(stack)・印つきの数(chips)。値は --v で渡し、見た目はCSSだけが持つ */
+function mkMeter(v, max){ const m = el("span", "meter"), i = el("i"); i.style.setProperty("--v", (max ? Math.min(100, v / max * 100) : 0).toFixed(1) + "%"); m.append(i); return m; }
+function mkStat(num, label, on){ const d = on ? mkBtn("stat", "", on) : el("div", "stat"), b = el("b"), t = el("span"); b.textContent = num; t.textContent = label; d.append(b, t); return d; }
+function mkStack(keys, m){ const d = el("div", "stack"); keys.forEach(k => { if (!m[k]) return; const i = el("i"); i.dataset.st = k; i.style.setProperty("--v", m[k]); d.append(i); }); return d; }
+function mkChips(list, id){ const d = el("p", "chips"); if (id) d.id = id; list.forEach(([st, text]) => { const c = el("span", "chip"); if (st) c.dataset.st = st; c.textContent = text; d.append(c); }); return d; }
 function renderRec(){
   const box = $("recBody"); if (!box) return; box.innerHTML = "";
-  const n = { n:0, x:0, d:0, o:0, g:0 };
-  CARDS.forEach(c => n[progOf(c)]++);
-  const p = el("p", "small recline"); p.textContent = "📒 進捗　全 " + CARDS.length + " 枚　未習 " + n.n + "・苦手× " + n.x + "・うろ覚え△ " + n.d + "・覚えかけ○ " + n.o + "・自信あり◎ " + n.g;
-  box.append(p);
-  /* g202611281552 (D): 確認の状態ごとの枚数を常に表示（全カード基準。絞り込み中は枚数を添える）。csOf は記録が無いカードを「未確認」に数える */
-  const m = { u:0, c:0, m:0, d:0 };
-  CARDS.forEach(c => m[csOf(c)]++);
-  const p2 = el("p", "small recline"); p2.id = "csCount";
-  p2.textContent = "🔍 状態　" + CSORD.map(k => CSL[k] + " " + m[k]).join(" / ") + (list.length && list.length < CARDS.length ? "　（絞り込み中: " + list.length + " 枚）" : "");
-  box.append(p2);
-  const t = S.log[dayKey()], q = el("p", "small recline");
-  q.textContent = "今日　聞いた " + (t ? t.h : 0) + "　◎ " + (t && t.g || 0) + "　○ " + (t ? t.o : 0) + "　△ " + (t ? t.d : 0) + "　× " + (t ? t.x : 0);
-  box.append(q);
+  const n = { n:0, x:0, d:0, o:0, g:0 }, m = { u:0, c:0, m:0, d:0 }, today = dayKey(); let due = 0;
+  /* 状態は全カード基準。csOf は記録が無いカードを「未確認」に数える */
+  CARDS.forEach(c => { n[progOf(c)]++; m[csOf(c)]++; const r = revDue(c); if (r && r <= today) due++; });
+  const t = S.log[today] || {}, stats = el("div", "stats");
+  stats.append(mkStat(String(due), "復習の期限"), mkStat(String(t.h || 0), "今日聞いた"));
+  try { let K = 0, N = 0; KP_SUBJ.forEach(([sc]) => kpItems(sc).forEach(y => { K += kpK(sc, y); N++; }));
+    const s = mkStat(K + "/" + N, "過去問の起案", () => setTab("prog")); s.append(mkMeter(K, N)); stats.append(s); } catch(e){}
+  box.append(stats, mkStack(["g", "o", "d", "x", "n"], n));
+  box.append(mkChips(PGORD.map(k => [k, PGL[k] + " " + n[k]]).concat([["", "全 " + CARDS.length + " 枚"]])));
+  box.append(mkChips([["", "今日"], ["", "◎ " + (t.g || 0)], ["", "○ " + (t.o || 0)], ["", "△ " + (t.d || 0)], ["", "× " + (t.x || 0)]]));
+  /* 確認の状態の色は、カードの3つのボタンと同じ（未確認=灰・確認必須=赤・完成=緑） */
+  const CSC = { u: "u", c: "d", m: "m", d: "f" };
+  box.append(mkChips(CSORD.map(k => [CSC[k], CSL[k] + " " + m[k]]).concat(list.length && list.length < CARDS.length ? [["", "絞り込み中 " + list.length + " 枚"]] : []), "csCount"));
 }
 
 { const eo = $("editOut").onclick; $("editOut").onclick = async () => { await eo(); const m = $("outMsg").textContent; if (m) toast(m, /ありません/.test(m) ? "" : "ok", 7000); }; }
@@ -2834,7 +2881,7 @@ function needCs(c){ return !!(S.gate && c && csOf(c) !== "d" && !csNow); }
 function gateWait(){ const c = card(); return !!(S.gate && c && (!gradedNow || needCs(c))); }
 function csGrDraw(){ const box = $("csGr"), c = card(); if (!box || !c) return; const on = S.gate && csOf(c) !== "d" && ($("gr").classList.contains("need") || gradedNow || box.classList.contains("need"));
   hide(box, !on); if (!on) return; box.querySelectorAll("button").forEach(b => b.remove()); const cur = csOf(c);
-  $("csGrInfo").textContent = needCs(c) ? "↓ 状態も選ぶと、次のカードへ進みます" : "状態";
+  $("csGrInfo").textContent = needCs(c) ? "状態も選ぶ" : "状態";
   CSORD.forEach(k => { const b = mkBtn("cs cs-" + k + (csNow && cur === k ? " on" : ""), CSL[k]); b.dataset.cs = k;
     b.onclick = () => { const was = csOf(c); csSet(c, k); csNow = true; renderCs(); box.classList.remove("need"); csGrDraw(); chimeReset();
       const nx = () => { if (gradedNow && (pendNext || S.auto)) go(1, takePend()); }; if (k === "m" && was !== "m") fixAsk(c, nx); else nx(); }; box.append(b); }); }
@@ -3097,8 +3144,8 @@ function ctxCats(u){
   const cmk = R.b.mk, pre = () => { if (blkU !== u || blkLevel !== "0") moreMenu(u); };
   const act = fn => () => { pre(); fn(); };
   const R2 = refs[u], c0 = card(), ri0 = R2 && R2.sec ? R2.sec.rows.indexOf(R2.row) : -1, yk0 = !!c0 && c0.kind === "yk";
-  const act2 = a => () => { blkMenu(u); if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(u); $("editMsg").textContent = m0 || ""; } };   /* 文を打つ画面を開いて、同じ操作（edAct）を実行する。できなかったときは打つ画面を閉じて、選ばれている状態に戻す */
-  const act2at = (uu, a) => () => { blkMenu(uu); if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(uu); $("editMsg").textContent = m0 || ""; } };
+  const act2 = a => () => { edQuiet = true; blkMenu(u); edQuiet = false; if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(u); $("editMsg").textContent = m0 || ""; } };   /* 文を打つ画面を開いて、同じ操作（edAct）を実行する。できなかったときは打つ画面を閉じて、選ばれている状態に戻す */
+  const act2at = (uu, a) => () => { edQuiet = true; blkMenu(uu); edQuiet = false; if (edEl) edAct(a); const m0 = $("editMsg").textContent; if (edEl){ closeEd(); moreMenu(uu); $("editMsg").textContent = m0 || ""; } };
   /* g202612041659 (2): ブロックのボタンは「追加」「連結」「縁」「削除」の4つ。追加・連結は選ぶ画面（下・縁あり・直列が最初の選び）と『決定』 */
   const blkItems = [["追加  ›", () => {}, "", "blk:add", false, "fadd"], ["連結  ›", () => {}, "", "blk:link", false, "flink"],
     [R.b.nb ? "縁（いまは縁なし → 縁を戻す）" : "縁（いまは縁あり → 縁なしにする）", () => { const was = !!R.b.nb, x0 = ctxPos ? ctxPos.x : null, y0 = ctxPos ? ctxPos.y : null; act2("nb")(); }, "", "blk:nb"]]
@@ -3295,7 +3342,7 @@ board.addEventListener("click", e => { if (!txMode || dbMode || msMode || msel.l
   const fb = t.closest(".frb"); if (fb){ const d = fb.dataset.f ? board.querySelector('.frm[data-f="' + fb.dataset.f + '"]') : fb.closest(".frm"); if (d && d.dataset.f && !d.dataset.auto){ e.preventDefault(); e.stopPropagation(); frSelect(d.dataset.f); } return; }
   const bg = t.closest(".bdg,.mkg"); if (!bg) return; const b = bg.closest(".blk"), u = b ? uOfBlk(b) : null; if (u == null || !refs[u]) return; e.preventDefault(); e.stopPropagation(); ctxOpen(u, e.clientX, e.clientY, bg.classList.contains("bdg") ? (BD_GL.includes(refs[u].b.bd) ? "gl" : "bd") : "mk"); }, true);
 /* g202612042208 (1): 文字編集中にダブルクリック＝図解編集（選択中）へ */
-board.addEventListener("dblclick", e => { if (!txMode || dbMode || msMode || msel.length || editing || !edEl || blkLevel !== "text") return; const t = e.target; if (!t || !t.closest || t.closest("button,input,select,textarea,.frl,.dh")) return;
+board.addEventListener("dblclick", e => { if (!txMode || dbMode || msMode || msel.length || editing || !edEl || blkLevel !== "text" || (byTouch() && Date.now() - edAt < 700)) return; const t = e.target; if (!t || !t.closest || t.closest("button,input,select,textarea,.frl,.dh")) return;
   const pt = t.closest(".pt[data-u],.pt[data-vu]") || edEl, u = +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu); e.preventDefault(); moreMenu(u); try { getSelection().removeAllRanges(); } catch(_){} }, true);
 /* 枠の対応づけ：ブロックや札をクリックすると、その枠(の対応づけ)を光らせる */
 board.addEventListener("click", e => { if (blkLevel === "fpair" || blkLevel === "frame") return; const t = e.target; if (!t || !t.closest) return; const fp = card() && fpOf(card().id); if (!fp) return; let ids = []; const tb = t.closest(".frl"); if (tb && tb.dataset.f) ids = [tb.dataset.f]; else { const re = t.closest(".row"); ids = ((re && re._row && re._row.fr) || []).slice().reverse(); }
@@ -3315,7 +3362,9 @@ board.addEventListener("pointerdown", e => { swPend = null; if (!swOk(e)) return
   swPend = { u: +(pt.dataset.u != null ? pt.dataset.u : pt.dataset.vu), x: e.clientX, y: e.clientY, at: Date.now() }; }, true);
 board.addEventListener("pointerup", e => { const p = swPend; swPend = null; if (!p || lpFired) return;
   if (Date.now() - p.at > 400 || Math.hypot((e.clientX || 0) - p.x, (e.clientY || 0) - p.y) > 16) return;
-  if (!swOk(e) || !refs[p.u]) return; swAt = Date.now(); edPt = { x: e.clientX, y: e.clientY, t: Date.now() }; blkMenu(p.u); }, true);   /* g202612041659 (4): 文を直している最中に別のブロックを左クリック／タップしたときも、そのブロックの文字編集に入る（図解編集にはしない） */
+  if (!swOk(e) || !refs[p.u]) return; swAt = Date.now();
+  { const tp = board.querySelector('.pt[data-u="' + p.u + '"],.pt[data-vu="' + p.u + '"]'); if (tp && tapSelectsOnly(tp)){ if (covered(p.u)){ opened.add(p.u); update(); } touchPick(p.u); return; } }
+  edPt = { x: e.clientX, y: e.clientY, t: Date.now() }; blkMenu(p.u); }, true);   /* g202612041659 (4): 文を直している最中に別のブロックを左クリック／タップしたときも、そのブロックの文字編集に入る（図解編集にはしない） */
 board.addEventListener("pointercancel", () => { swPend = null; }, true);
 /* 長押しが成立したら1回だけ実行する（タイマーと、ブラウザの contextmenu の両方から呼ばれても二重にならない） */
 function lpGo(fn){ const now = Date.now(); if (lpDone && now - lpDoneAt < 700) return; lpDone = true; lpDoneAt = now; clearTimeout(lpT); lpFired = true; setTimeout(() => { lpFired = false; }, 900); fn(); }
@@ -3363,7 +3412,15 @@ board.addEventListener("touchend", e => { const p = fgT; fgT = null; if (!p || l
   const dx = e.changedTouches[0].clientX - p.x, dy = e.changedTouches[0].clientY - p.y;
   if (Date.now() - p.at > 700 || dx > -60 || Math.abs(dy) > Math.min(45, -dx * .6)) return;
   if (!board.contains(p.b)) return; const u = uOfBlk(p.b); if (u == null || !refs[u]) return;
-  clearTimeout(lpT); if (e.cancelable) e.preventDefault(); ctxClose(); moreMenu(u); if (blkU === u){ navU = u; fgOn = true; fgPaint(); } });
+  clearTimeout(lpT); if (e.cancelable) e.preventDefault(); touchPick(u); });
+/* 指で「選ぶ」（はらい・1回目のタップ）。右端の ↑↓ も出す */
+function touchPick(u){ const at = () => { const p = board.querySelector('.pt[data-u="' + u + '"],.pt[data-vu="' + u + '"]'); return p && p.getBoundingClientRect().top; }, y0 = at();
+  ctxClose(); moreMenu(u); if (blkU === u){ navU = u; fgOn = true; fgPaint(); }
+  const y1 = at(); if (y0 != null && y1 != null && Math.abs(y1 - y0) > 1) window.scrollBy(0, y1 - y0); }   /* 上の帯が出ても、触った図形が指の下から動かないようにする */
+/* 指で別の所をタップ＝選びを外す */
+document.addEventListener("click", e => { if (!byTouch() || !txMode || edEl || msMode || msel.length || dbMode || editing || (typeof sg !== "undefined" && sg) || (blkLevel !== "0" && blkLevel !== "fsel") || (ctxEl && !ctxEl.hidden)) return;
+  const t = e.target; if (!t || !t.closest || !t.isConnected || t.closest(".blk,.wire,.jl,.frl,.sec-hd,.sed,.ovl,.toast,#blkBar,#ctxMenu,#fgPad,#kbPad,#treeBox,button,input,select,textarea,label,a,summary")) return;
+  setTx(false); }, true);
 
 /* g202612241756 ④: 横にはらって プレイヤー⇔ブラウザ。プレイヤーで左→右＝ブラウザ、ブラウザで右→左＝プレイヤー（プレイヤーの右→左は、ブロックの図解編集のまま）。
    横に動かせる所・文字の入力欄・つまんで動かす所・文や図を選んでいるとき・画面の左右の端（端末の「戻る」のはらい）では切り替えない */
@@ -3395,7 +3452,6 @@ $("rdAdd").onclick = rdictSave; $("rdQ").oninput = rdictDraw; $("plSet").addEven
 $("ladAll").onclick = () => { const r = ladFrameAll(); $("ladMsg").textContent = r.rows ? r.cards + "枚のカードの縦並列 " + r.rows + " か所に枠をつけました（☁で同期すると反映されます）" : "枠をつける縦並列は、もうありません"; };
 $("ladUndo").onclick = () => { const r = ladFrameUndo(); $("ladMsg").textContent = r.rows ? r.cards + "枚のカードの枠 " + r.rows + " か所を外しました。以後、自動ではつけません（『一括でつける』を押すと再開）" : "外す自動の枠はありません。以後、自動ではつけません"; };
 $("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
-$("lgBtn").onclick = () => { const b = $("lgBox"), o = b.hidden; hide(b, !o); $("lgBtn").setAttribute("aria-expanded", o ? "true" : "false"); };
 /* ---- 対応関係の光らせ方：対応づけたブロックは b.pr（同じ印）を持つ。どれか1つをタップすると、同じ印のブロックが一緒に光る。印は図の直し(S.cv)に入るので同期される ---- */
 function pairLit(gid){ board.querySelectorAll(".blk.pairlit").forEach(x => x.classList.remove("pairlit")); if (!gid) return 0; const m = [...board.querySelectorAll(".blk[data-pr]")].filter(x => x.dataset.pr === gid); if (m.length < 2) return 0; m.forEach(x => x.classList.add("pairlit")); return m.length; }
 board.addEventListener("click", e => { if (blkLevel === "pair") return; const b = e.target.closest && e.target.closest(".blk"); pairLit(b && b.dataset.pr ? b.dataset.pr : ""); }, true);
@@ -3570,8 +3626,8 @@ function ncQuick(){
   const id = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), c0 = list.length ? card() : null;
   S.newCards[id] = { id, title: "", deck: c0 ? deckOf(c0) : (subjectList()[0] || ""), imp: 2, front: "", back: "", tags: [], ts: Date.now(), pend: 1 };
   save(); ncShow(id); $("npTitle").value = ""; $("npTags").value = ""; ncPendDraw();
-  toast("新しいカードを開きました。題名を入れて、図のブロックをタップして文を書いてください。", "ok", 5000);
-  try { $("npTitle").focus(); } catch(e){}
+  toast("新しいカードを開きました。題名を入れて、", "ok", 5000);
+  tapFocus($("npTitle"));
 }
 function ncShow(id){
   try { if (txMode) setTx(false); } catch(e){}
@@ -4072,7 +4128,7 @@ function keysOpen(){ let d = $("keysDlg"); if (!d){ d = document.createElement("
   const b = $("keysBody"); b.innerHTML = ""; KEYDOC.forEach(([h, rows]) => { const t = document.createElement("div"); t.className = "ch"; t.style.fontWeight = "700"; t.style.margin = "10px 0 4px"; t.textContent = h; b.append(t);
     rows.forEach(([k, v]) => { const r = document.createElement("div"); r.style.cssText = "display:flex;gap:10px;font-size:13px;padding:2px 0"; const kk = document.createElement("span"); kk.style.cssText = "min-width:9em;font-family:ui-monospace,monospace;font-weight:700"; kk.textContent = k; const vv = document.createElement("span"); vv.textContent = v; r.append(kk, vv); b.append(r); }); });
   hide(d, false); }
-{ const tb = $("tabs2"); if (tb){ const kb = document.createElement("button"); kb.id = "tabKeys"; kb.type = "button"; kb.textContent = "キー一覧"; kb.onclick = keysOpen; tb.append(kb); } }
+{ const tb = $("tabs"); if (tb){ const kb = document.createElement("button"); kb.id = "tabKeys"; kb.type = "button"; kb.textContent = "キー一覧"; kb.onclick = keysOpen; tb.append(kb); } }
 
 $("gBtn").onclick = gSync;
 /* g202612152308 P3(3): 直したあと、約30分ごとに、端末へ控えを自動で保存する（ダウンロードのフォルダへ『編集データ_自動控え_日時.json』）。ドライブへ送れていない直しがあるときだけ。前回の控えより新しい直しが無ければ作らない */
@@ -4101,7 +4157,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612251202";
+const VER = "版 202612251452";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4587,7 +4643,7 @@ function navStep(d){
   if (t.k === "blk"){ moreMenu(navU); return; }
   if (t.k === "frame"){ frSelect(t.id); return; }
   const r = t.el.getBoundingClientRect(); lpx = r.left + r.width / 2; lpy = r.top + r.height / 2; ctxOpen(t.u, lpx, lpy, "rel");
-  const f = ctxEl && ctxEl.querySelector("input"); if (f){ try { f.focus(); } catch(e){} }
+  const f = ctxEl && ctxEl.querySelector("input"); if (f) tapFocus(f);
 }
 function kbDiagram(){ return txMode && !edEl && !dbMode && !msMode && !msel.length && !sg && (blkLevel === "0" || blkLevel === "fsel" || (ctxEl && !ctxEl.hidden)); }
 function kbTab(){
@@ -4913,7 +4969,7 @@ function cjForm(c){
     if (!n) res.textContent = "見つかりません"; };
   inp.oninput = draw;
   const row = el("div", "act"), cn = mkBtn("grad", "閉じる", () => { kxEd = null; renderKian(); }); row.append(cn); w.append(row);
-  setTimeout(() => inp.focus(), 0); return w;
+  setTimeout(() => tapFocus(inp), 0); return w;
 }
 function kxList(c){ return (S.kx && S.kx[c.id]) || []; }
 function kxPut(c, arr){ if (!S.kx) S.kx = {}; if (arr.length) S.kx[c.id] = arr; else delete S.kx[c.id]; st("kx", c.id); save(); kxEd = null; renderKian(); }
@@ -5355,6 +5411,8 @@ function kpTry(text){ const rows = csvParse(text); if (rows.length < 2) return n
   if (!S.kprog) S.kprog = {}; let n = 0;
   rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; n++; });
   save(); return n; }
+function mkKpRow(name, k, m, n){ const r = el("div", "kpr"), t = el("b"); t.textContent = name; r.append(t);
+  [["起案 ", k], ["論証 ", m]].forEach(([l, v]) => { const x = el("span", "kn"), s = el("span"); s.textContent = l + v + "/" + n; x.append(s, mkMeter(v, n)); r.append(x); }); return r; }
 function renderProg(){
   const box = $("pgTab"); box.innerHTML = ""; let K = 0, M = 0, N = 0;
   KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; const cs = el("div", "kpc");
@@ -5362,8 +5420,8 @@ function renderProg(){
       b.onclick = () => { if (!S.kpm) S.kpm = {}; const key = sc + "|" + y, o = S.kpm[key] || {};
         if (/^水町/.test(y)){ if (!kk) o.k = 1; else if (!mm){ o.k = 1; o.m = 1; } else { o.k = 0; o.m = 0; } } else o.k = kk ? 0 : 1;
         S.kpm[key] = o; save(); renderProg(); }; cs.append(b); });
-    const r = el("div", "kpr"), t = el("b"); t.textContent = nm; const a = el("span", "kn"); a.textContent = "起案 " + k + "/" + its.length; const c = el("span", "kn"); c.textContent = "論証 " + m + "/" + its.length; r.append(t, a, c); box.append(r, cs); K += k; M += m; N += its.length; });
-  const r = el("div", "kpr"), t = el("b"); t.textContent = "全体"; const a = el("span", "kn"); a.textContent = "起案 " + K + "/" + N; const c = el("span", "kn"); c.textContent = "論証 " + M + "/" + N; r.append(t, a, c); box.prepend(r);
+    box.append(mkKpRow(nm, k, m, its.length), cs); K += k; M += m; N += its.length; });
+  const all = mkKpRow("全体", K, M, N); all.classList.add("all"); box.prepend(all);
   const act = el("div", "act"), b = mkBtn("grad", "CSVに書き出す", kpOut); act.append(b);
   const bm = mkBtn("grad", "論証の数え方：" + (kpMode() === "all" ? "関連論証すべて" : "最も関連の強い1枚"), () => { S.kpMode = kpMode() === "all" ? "one" : "all"; save(); renderProg(); }); act.append(bm); box.append(act);
 }
@@ -5374,6 +5432,7 @@ async function kpOut(){ const q = v => /[",\r\n]/.test(String(v)) ? csvQ(v) : St
 function setTab(t){ const cards = t === "cards", prog = t === "prog"; $("app").classList.toggle("cb", cards); $("app").classList.toggle("pgm", prog); document.body.classList.toggle("pgmb", prog); document.body.classList.toggle("notplay", cards || prog);
   $("tabPlay").setAttribute("aria-selected", cards || prog ? "false" : "true"); $("tabCards").setAttribute("aria-selected", cards ? "true" : "false"); $("tabProg").setAttribute("aria-selected", prog ? "true" : "false");
   if (prog){ try { renderProg(); } catch(e){ $("pgTab").textContent = "表示できませんでした：" + (e && e.message || e); } window.scrollTo(0, 0); }
+  if (!cards && !prog){ try { renderRec(); } catch(e){} }
   if (cards){ if (csDirty){ csDirty = false; refilter(); } renderCb(); } }
 $("kpOut").onclick = kpOut;
 $("plBrowse").onclick = () => { CB.shown = 50; setTab("cards"); window.scrollTo(0, 0); };
