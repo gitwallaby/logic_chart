@@ -29,13 +29,14 @@ import android.os.SystemClock;
  * 画面を消しても読み上げを続けるための前景サービス(g202612172319 アプリ化 g②)。
  * ・通知欄に「いま再生中のブロックの文」と 前へ/一時停止(再生)/次へ を出す
  * ・本文を最後まで読めるように、本文だけの通知(広げると全部出る。音は鳴らない)をもう1つ出す(g202612251130)
+ * ・どちらの通知も音・振動なし。ウォッチへは転送しない(setLocalOnly)。ブロックが切り替わっても鳴らない(g202612262043)
  * ・再生中だけ CPU を眠らせない(部分的なウェイクロック)
  * ・他の音との重なり方(音声フォーカス): mix=何もしない / duck=小さくしてもらう(既定) / exclusive=他を止める
  */
 public class PlaybackService extends Service {
-    static final String CH = "lc_playback";
+    static final String CH = "lc_playback2";
     static final int NID = 4101;
-    static final String CH_TEXT = "lc_text";
+    static final String CH_TEXT = "lc_text2";
     static final int NID_TEXT = 4102;
     static final String A_START = "lc.START";
     static final String A_STOP = "lc.STOP";
@@ -54,6 +55,8 @@ public class PlaybackService extends Service {
     private String text = "";
     private boolean playing = true;
     private boolean entered = false;
+    /** 直前に本文の通知に出した中身(同じなら出し直さない) */
+    private String shownText = null;
     private PowerManager.WakeLock wl;
     private AudioManager am;
     private AudioFocusRequest focusReq;
@@ -117,12 +120,16 @@ public class PlaybackService extends Service {
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         NotificationChannel ch = new NotificationChannel(CH, "読み上げ", NotificationManager.IMPORTANCE_LOW);
         ch.setDescription("カードの読み上げ中に、いま読んでいる文と操作ボタンを出します");
-        ch.setShowBadge(false);
+        quiet(ch);
         nm.createNotificationChannel(ch);
-        NotificationChannel ct = new NotificationChannel(CH_TEXT, "読み上げの本文", NotificationManager.IMPORTANCE_LOW);
-        ct.setShowBadge(false);
+        // 本文だけの通知は重要度を最低にする(更新しても音・振動が出ない)
+        NotificationChannel ct = new NotificationChannel(CH_TEXT, "読み上げの本文", NotificationManager.IMPORTANCE_MIN);
+        quiet(ct);
         ct.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ct);
+        // 通知の種類の設定はあとから変えられないので、前の版の種類は消して作り直す
+        nm.deleteNotificationChannel("lc_playback");
+        nm.deleteNotificationChannel("lc_text");
         try {
             session = new MediaSession(this, "logicchart");
             session.setCallback(new MediaSession.Callback() {
@@ -181,6 +188,13 @@ public class PlaybackService extends Service {
         }
     }
 
+    private static void quiet(NotificationChannel ch) {
+        ch.setShowBadge(false);
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        ch.enableLights(false);
+    }
+
     /** セッションの状態(再生中/一時停止)と表示を更新し、イヤホンのボタンの宛先を自分にする */
     private void updateSession() {
         if (session == null) return;
@@ -213,8 +227,11 @@ public class PlaybackService extends Service {
             NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
             if (text.length() == 0) {
                 nm.cancel(NID_TEXT);
+                shownText = null;
                 return;
             }
+            String now = title + "\n" + text;
+            if (now.equals(shownText)) return;
             Intent open = new Intent(this, MainActivity.class);
             open.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             PendingIntent content = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -225,11 +242,15 @@ public class PlaybackService extends Service {
                     .setStyle(new Notification.BigTextStyle().bigText(text))
                     .setContentIntent(content)
                     .setOnlyAlertOnce(true)
+                    .setOngoing(true)
+                    .setLocalOnly(true)
                     .setShowWhen(false)
                     .setGroup(CH_TEXT)
+                    .setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY)
                     .setVisibility(Notification.VISIBILITY_PUBLIC)
                     .setCategory(Notification.CATEGORY_STATUS)
                     .build());
+            shownText = now;
         } catch (Exception e) {
             // 本文の通知を出せなくても再生は続ける
         }
@@ -237,6 +258,7 @@ public class PlaybackService extends Service {
 
     private void cancelText() {
         ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).cancel(NID_TEXT);
+        shownText = null;
     }
 
     private void startSilent() {
@@ -392,6 +414,7 @@ public class PlaybackService extends Service {
                 .setContentIntent(content)
                 .setOngoing(playing)
                 .setOnlyAlertOnce(true)
+                .setLocalOnly(true)
                 .setShowWhen(false)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_TRANSPORT);

@@ -536,15 +536,8 @@ button.stat{cursor:pointer}
 .stack i{flex:var(--v,0) 1 0;min-width:0;background:var(--c)}
 .stack.tall{height:30px;border-radius:var(--r)}.stack.tall i{display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:var(--fs-s);font-weight:700;color:#1f2328;white-space:nowrap}
 .chd{display:flex;justify-content:space-between;gap:var(--sp-2);margin:var(--sp-2) 0 0;font-size:var(--fs-s);color:var(--sub)}.chd b{color:var(--ink)}.chd span{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cdays{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));font-size:var(--fs-s);line-height:1.3;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
-.cday{display:flex;flex-direction:column;justify-content:flex-end;height:74px;color:var(--ink);cursor:default}
-.cday i{display:block;height:calc(var(--v,0)*54px);min-height:2px;margin:0 2px;border-radius:4px 4px 0 0;background:var(--accent)}.cday.zero i{background:var(--barline);border-radius:0}
-.cday:hover,.cday.on{background:var(--sel-bg)}
-.cdn.on{color:var(--ink);font-weight:700}
-.cline{position:relative;height:40px;margin:var(--sp-1) 0;border-top:1px solid var(--barline);border-bottom:1px solid var(--barline)}
-.cline svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.cline polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.cline i{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 2px var(--bar)}
-.crow{display:grid;grid-template-columns:5em 1fr 2.4em;gap:var(--sp-2);align-items:center;margin:var(--sp-1) 0;font-size:var(--fs-s)}.crow .meter{height:12px;border-radius:4px}.crow b{text-align:right;font-size:var(--fs-m);font-variant-numeric:tabular-nums}.crow.down .meter i{background:var(--sub)}
+.crow{display:grid;grid-template-columns:5em 1fr 2.8em;gap:var(--sp-2);align-items:center;margin:var(--sp-1) 0;font-size:var(--fs-s)}.crow .meter{height:12px;border-radius:4px}.crow b{text-align:right;font-size:var(--fs-m);font-variant-numeric:tabular-nums}.crow.down .meter i{background:var(--sub)}.crow[data-st]{grid-template-columns:6.5em 1fr 2.8em}.crow[data-st] .meter i{background:var(--c)}.crow[data-st=n] .meter i{background:var(--sub)}.crow[data-st] b{white-space:nowrap}
+.distbar{display:flex;flex-wrap:wrap;gap:0 var(--sp-2);margin:var(--sp-1) 0}.distbar .seg{flex:3 1 20em;margin:0 0 var(--sp-1)}.distbar .seg+.seg{flex:1 1 7em}
 .chips{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);margin:var(--sp-1) 0 0;font-size:var(--fs-s);color:var(--sub);line-height:1.7}
 .chip{white-space:nowrap}
 .chip[data-st]::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:var(--sp-1);background:var(--c)}
@@ -2953,47 +2946,42 @@ function grade(g){
 }
 $("gr").querySelectorAll("button").forEach(b => b.onclick = () => grade(b.dataset.g));
 /* g202612252108: グラフの部品 Chart。どれも数字を受け取って要素を返すだけ(保存・計算の決まり・画面の場所は知らない)。
-   head=図の名前と右端の数字 / meter=横棒1本 / stack=記憶度の帯 / rows=名前・横棒・数字の行 / days=日ごとの棒と、その下の割合の線(目盛りが違うので、1つの図に重ねない) */
+   head=図の名前と右端の数字 / meter=横棒1本 / stack=記憶度の帯 / rows=名前・横棒・数字の行 / dist=記憶度ごとの横棒と、数か割合 */
 const Chart = {
   head(name, val){ const h = el("div", "chd"); h.append(el("b", "", name), el("span", "", val)); return h; },
   meter(v, max){ const m = el("span", "meter"), i = el("i"); i.style.setProperty("--v", (max ? Math.min(100, v / max * 100) : 0).toFixed(1) + "%"); m.append(i); return m; },
   stack(keys, m, tall){ const d = el("div", tall ? "stack tall" : "stack"), sum = keys.reduce((n, k) => n + (m[k] || 0), 0);
     keys.forEach(k => { if (!m[k]) return; const r = m[k] / sum, i = el("i", "", tall && r >= .13 ? PGMARK[k] + Math.round(r * 100) + "%" : null); i.dataset.st = k; i.style.setProperty("--v", m[k]); d.append(i); }); return d; },
   rows(list, max){ const f = document.createDocumentFragment(); list.forEach(([name, v, cls]) => { const r = el("div", "crow " + (cls || "")); r.append(el("span", "", name), Chart.meter(v, max), el("b", "", String(v))); f.append(r); }); return f; },
-  /* list=[{ n:日の数字, v:棒の値, p:割合 0〜1(無い日は null), tip:押したときの文 }]。t1・t2=上と下の名前、sum=ふだん右上に出す文 */
-  days(list, t1, t2, sum){
-    const box = el("div", "cdbox"), max = Math.max(1, ...list.map(x => x.v)), N = list.length, grid = () => { const g = el("div", "cdays"); g.style.setProperty("--n", N); return g; };
-    const h1 = Chart.head(t1, sum), out = h1.lastChild, bars = grid(), nums = grid(), pts = list.map((x, i) => x.p == null ? null : [(i + .5) / N * 100, (1 - x.p) * 100]).filter(Boolean);
-    const pick = i => { [...bars.children].forEach((c, k) => c.classList.toggle("on", k === i)); out.textContent = i < 0 ? sum : list[i].tip; };
-    list.forEach((x, i) => { const c = el("div", x.v ? "cday" : "cday zero", x.v ? String(x.v) : null), b = el("i"); b.style.setProperty("--v", (x.v / max).toFixed(3)); c.append(b); c.onpointerenter = c.onclick = () => pick(i); bars.append(c); nums.append(el("span", i === N - 1 ? "cdn on" : "cdn", x.n)); });
-    bars.onpointerleave = e => { if (e.pointerType === "mouse") pick(-1); };
-    box.append(h1, bars, nums);
-    if (pts.length){ const last = [...list].reverse().find(x => x.p != null), h2 = Chart.head(t2, Math.round(last.p * 100) + "%"), L = el("div", "cline");
-      L.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts.map(p => p.map(v => v.toFixed(2)).join(",")).join(" ") + '"/></svg>';
-      pts.forEach(p => { const d = el("i"); d.style.setProperty("--x", p[0].toFixed(2) + "%"); d.style.setProperty("--y", p[1].toFixed(2) + "%"); L.append(d); }); box.append(h2, L); }
-    box.setAttribute("role", "img"); box.setAttribute("aria-label", t1 + "。" + list.map(x => x.tip).join("、")); return box; }
+  /* keys の順に1行ずつ。m={記憶度: 枚数}。pct なら割合、そうでなければ枚数を右に出す */
+  dist(keys, m, pct){ const f = document.createDocumentFragment(), sum = keys.reduce((n, k) => n + (m[k] || 0), 0);
+    keys.forEach(k => { const v = m[k] || 0, r = el("div", "crow"); r.dataset.st = k; r.append(el("span", "", PGL[k]), Chart.meter(v, sum), el("b", "", pct ? (sum ? Math.round(v / sum * 100) : 0) + "%" : String(v))); f.append(r); }); return f; }
 };
-/* 直近 n 日の復習の記録(S.log)を、Chart.days の形にする */
-function logDays(n){ const o = [], d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n + 1);
-  for (let i = 0; i < n; i++, d.setDate(d.getDate() + 1)){ const t = S.log[dayKey(d)] || {}, w = (t.x || 0) + (t.d || 0), v = w + (t.o || 0) + (t.g || 0);
-    o.push({ n: String(d.getDate()), v, p: v ? w / v : null, tip: (d.getMonth() + 1) + "/" + d.getDate() + "　" + v + "枚" + (v ? "　×△ " + Math.round(w / v * 100) + "%" : "") }); } return o; }
 /* 記憶度の平均(0〜100)。×=0・△=33・○=67・◎=100。未習は入れない。付けたカードが無ければ null */
 function lvAvg(m){ const n = m.x + m.d + m.o + m.g; return n ? Math.round((m.d + m.o * 2 + m.g * 3) / n / 3 * 100) : null; }
 /* g202612251346 (2): 部品。数字の札(stat)・印つきの数(chips) */
 function mkStat(num, label, on){ const d = on ? mkBtn("stat", "", on) : el("div", "stat"), b = el("b"), t = el("span"); b.textContent = num; t.textContent = label; d.append(b, t); return d; }
 function mkChips(list, id){ const d = el("p", "chips"); if (id) d.id = id; list.forEach(([st, text]) => { const c = el("span", "chip"); if (st) c.dataset.st = st; c.textContent = text; d.append(c); }); return d; }
+/* 記憶度の分布: 対象の重要度と、数・割合を選ぶ(どちらも端末ごと) */
+const impMax = () => [1, 2].includes(S.stImp) ? S.stImp : 3;
+function segOf(label, items, cur, pick){ const s = el("div", "seg"); s.setAttribute("role", "group"); s.setAttribute("aria-label", label); items.forEach(([v, l]) => s.append(setOn(mkBtn("", l, () => pick(v)), cur === v))); return s; }
+function memDist(){
+  const max = impMax(), pct = !!S.stPct, m = { x: 0, d: 0, o: 0, g: 0, n: 0 }; let all = 0;
+  CARDS.forEach(c => { if (isPend(c) || impOf(c) > max) return; m[progOf(c)]++; all++; });
+  const f = document.createDocumentFragment(), bar = el("div", "distbar"), set = (k, v) => { S[k] = v; save(); renderRec(); };
+  bar.append(segOf("対象の重要度", [[1, "重要度1だけ"], [2, "重要度2まで"], [3, "重要度3まで"]], max, v => set("stImp", v)), segOf("表し方", [[false, "数"], [true, "割合"]], pct, v => set("stPct", v)));
+  f.append(Chart.head("記憶度", all + "枚"), bar, Chart.dist(WMCOL, m, pct)); return f;
+}
 function renderRec(){
   const box = $("recBody"); if (!box || !inited || !$("app").classList.contains("hm")) return;   /* 見えているときだけ数える(開く途中の空振りもしない) */ box.innerHTML = "";
-  const n = { n:0, x:0, d:0, o:0, g:0 }, m = { u:0, c:0, m:0, d:0 }, today = dayKey(); let due = 0;
+  const m = { u:0, c:0, m:0, d:0 }, today = dayKey(); let due = 0;
   /* 状態は全カード基準。csOf は記録が無いカードを「未確認」に数える */
-  CARDS.forEach(c => { n[progOf(c)]++; m[csOf(c)]++; const r = revDue(c); if (r && r <= today) due++; });
+  CARDS.forEach(c => { m[csOf(c)]++; const r = revDue(c); if (r && r <= today) due++; });
   const t = S.log[today] || {}, stats = el("div", "stats");
   stats.append(mkStat(String(due), "復習の期限"), mkStat(String(t.h || 0), "今日聞いた"));
   try { let K = 0, N = 0; KP_SUBJ.forEach(([sc]) => kpItems(sc).forEach(y => { K += kpK(sc, y); N++; }));
     const s = mkStat(K + "/" + N, "過去問の起案", () => setTab("prog")); s.append(Chart.meter(K, N)); stats.append(s); } catch(e){}
-  box.append(stats); const days = logDays(14), all14 = days.reduce((a, x) => a + x.v, 0);
-  if (all14) box.append(Chart.days(days, "復習した枚数", "×△の割合", "14日で " + all14 + "枚"));
-  box.append(Chart.head("記憶度", (CARDS.length - n.n) + "/" + CARDS.length + "枚"), Chart.stack(WMCOL, n));
+  box.append(stats, memDist());
   box.append(mkChips([["", "今日"], ["", "◎ " + (t.g || 0)], ["", "○ " + (t.o || 0)], ["", "△ " + (t.d || 0)], ["", "× " + (t.x || 0)]]));
   /* 確認の状態の色は、カードの3つのボタンと同じ（未確認=灰・確認必須=赤・完成=緑） */
   const CSC = { u: "u", c: "d", m: "m", d: "f" };
@@ -4288,7 +4276,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612261657";
+const VER = "版 202612262103";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4885,7 +4873,7 @@ function ntTry(text, fname){
 }
 /* g202612261617 (9): 起案した年度・科目に結びついたカードの補足へ「次にやること」のメモを1回だけ足す。カードを『完成』にすると『済』。自分で消したメモは入れ直さない(S.ar の tn:) */
 function tnName(key){ const [y, sc] = key.split("_"), a = KP_SUBJ.find(x => x[0] === sc); return "予" + y + " " + (a ? a[1] : ""); }
-function tnItem(c, key){ const nm = tnName(key), done = csOf(c) === "d"; return { id: "tn-" + key, n: (done ? "済" : "次にやること") + "（" + nm + "の起案）", t: done ? "済" : nm + "の起案で出た論証。①起案で拾った事実を確認 ②足りない点を直す ③状態を「完成」にする" }; }
+function tnItem(c, key){ const nm = tnName(key), done = csOf(c) === "d"; return { id: "tn-" + key, n: (done ? "済" : "次にやること") + "（" + nm + "の起案）", t: done ? "済" : nm + "の起案。①この問題（年度・科目）のタグが付いたカード（既存も新規も）を確認 → ②各カードにタグとして付いている判例をチェックし、この問題のタグが付いた他のカードも順に確認 → 終わり" }; }
 function tnCard(c){ let ch = false; const next = kxList(c).map(x => { if (!String(x.id).startsWith("tn-")) return x; const y = tnItem(c, x.id.slice(3)); if (x.n === y.n && x.t === y.t) return x; ch = true; return y; }); if (ch){ S.kx[c.id] = next; st("kx", c.id); } return ch; }
 function tnSync(){
   if (!KMAP || KMAP.ref !== CARDS) kBuild();
