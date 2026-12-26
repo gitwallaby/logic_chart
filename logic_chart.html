@@ -1037,7 +1037,7 @@ setTimeout(() => { try { if (S.gLast && !isUnsaved() && !baseGet()) baseTake(); 
 const CSORD = ["u", "m", "d"], CSL = { u: "未確認", m: "確認必須", d: "完成" };
 function csOf(c){ const r = S.cs && S.cs[c.id], v = r && (r.v === "c" ? "m" : r.v); return v && CSL[v] ? v : "u"; }
 function csAuto(c){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v: "m", a: 1 }; if (!S.ts["cs:" + c.id]) S.ts["cs:" + c.id] = 1; save(); }
-function csSet(c, v){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v }; st("cs", c.id); save(); try { renderRec(); } catch(e){} }
+function csSet(c, v){ if (!S.cs) S.cs = {}; S.cs[c.id] = { v }; st("cs", c.id); let tn = false; try { tn = tnCard(c); } catch(e){} save(); try { renderRec(); if (tn) renderKian(); } catch(e){} }
 function csOk(c){ return !S.csSel.length || S.csSel.includes(csOf(c)); }
 /* ---------- 進捗：S.pg[カードid] = { v:"n|x|d|o|g" }（未習・苦手×・うろ覚え△・覚えかけ○・自信あり◎）。同期あり(kind pg)。
    記録が無いカードは、前の版の「卒業」「覚えていた？」の記録から決める（元の記録 S.imp / S.rev は消さない）。起動時に1回、S.pg に書き写す ---------- */
@@ -4140,6 +4140,7 @@ async function gSync(){
     /* g202612231426 ①: PCのページだけ。まだ読んでいない追加ファイル・CSV を読んで混ぜてから、ドライブへ書く */
     let ar = null;
     if (!NAUTH && gRead){ gMsg("新しいファイルを確認中…"); ar = await gAutoRead(fo); if (ar.add || ar.csv) n = n + ar.n || 1; }
+    let tn = 0; if (!NAUTH && gRead){ try { CARDS = liveCards(); kBuild(); tn = tnSync(); if (tn) n = n || 1; } catch(e){} }
     const arTxt = !ar ? "" : (ar.add || ar.csv ? "　自動で読み込み：" + [ar.add ? "追加ファイル 1本" : "", ar.csv ? "CSV " + ar.csv + "本" : ""].filter(Boolean).join("・") : "") + (ar.err.length ? "　読めなかったファイル：" + ar.err.join("／") : "");
     try { if (revAutoPl()) n = n || 1; } catch(e){}   /* g202612091651 ⑥: 混ぜたあと（最新の状態で）推奨のカードを足し、同じ同期で送る */
     gMsg("ドライブへ書き込み中…");
@@ -4154,7 +4155,7 @@ async function gSync(){
     sumPut(true);
     try { if (CARDS.length) await gPut(SUM_FILE, JSON.stringify(studySummary())); } catch(e){}   /* g202612241725 ②: 要約が書けなくても、同期は成功のまま */
     /* g202612082334 (5): 取り込んだあとも、いま開いているカードのまま（以前は、カードの並びを作り直したあとに番号で探していたので、別のカードへ飛ぶことがあった）。再生も止めない */
-    if (ar && ar.csv){ try { renderCs(); renderKian(); renderTags(true); } catch(e){} }
+    if ((ar && ar.csv) || tn){ try { renderCs(); renderKian(); renderTags(true); } catch(e){} }
     if (n){ const keepId = curIdBefore, y0 = window.scrollY, tab0 = $("app").classList.contains("cb") ? "cards" : "play"; migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); parFixAll(); buildList(keepId); renderTagFilter(); const rk = reloadKeep(); if (rk && rk.then) rk.then(() => { try { if (tab0 === "cards") setTab("cards"); window.scrollTo(0, y0); } catch(e){} }); } catch(e){} }   /* g202612152308 P3◎1: タブも位置も元のまま */
     S.gLast = dirtyDuring ? mxSnap : Date.now(); if (!dirtyDuring) S.ejDirty = 0; save(); unsPaint(); if (!dirtyDuring) baseTake();
     try { const t = await gGet(DB_PLACE_FILE); if (t) dbPlaceAccept(t, "drive"); } catch(e){}
@@ -4287,7 +4288,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612261314";
+const VER = "版 202612261657";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4881,6 +4882,30 @@ function ntTry(text, fname){
   });
   save();
   return { src, added, same, lost, cards: [...cards] };
+}
+/* g202612261617 (9): 起案した年度・科目に結びついたカードの補足へ「次にやること」のメモを1回だけ足す。カードを『完成』にすると『済』。自分で消したメモは入れ直さない(S.ar の tn:) */
+function tnName(key){ const [y, sc] = key.split("_"), a = KP_SUBJ.find(x => x[0] === sc); return "予" + y + " " + (a ? a[1] : ""); }
+function tnItem(c, key){ const nm = tnName(key), done = csOf(c) === "d"; return { id: "tn-" + key, n: (done ? "済" : "次にやること") + "（" + nm + "の起案）", t: done ? "済" : nm + "の起案で出た論証。①起案で拾った事実を確認 ②足りない点を直す ③状態を「完成」にする" }; }
+function tnCard(c){ let ch = false; const next = kxList(c).map(x => { if (!String(x.id).startsWith("tn-")) return x; const y = tnItem(c, x.id.slice(3)); if (x.n === y.n && x.t === y.t) return x; ch = true; return y; }); if (ch){ S.kx[c.id] = next; st("kx", c.id); } return ch; }
+function tnSync(){
+  if (!KMAP || KMAP.ref !== CARDS) kBuild();
+  if (!S.kx) S.kx = {}; if (!S.ar) S.ar = {};
+  const tie = new Map(), drafted = new Set();
+  const add = (id, k) => { if (!tie.has(id)) tie.set(id, new Set()); tie.get(id).add(k); };
+  const SC = { "憲法": "con", "行政法": "adm", "民法": "civ", "商法": "com", "民訴法": "cvp", "刑法": "cri", "刑訴法": "crp", "民事実務": "prc", "刑事実務": "prk", "労働法": "lab" };
+  Object.keys(S.kx).forEach(id => (S.kx[id] || []).forEach(x => {
+    const f = String(x.id).match(/^kf-[rm]:([RH]\d{1,2})_prebar_([a-z]{3})/i);
+    if (f){ const k = f[1].toUpperCase() + "_" + f[2].toLowerCase(); drafted.add(k); add(id, k); return; }
+    const g = String(x.id).startsWith("nt-") && String(x.n).match(/予備\(\d{4}・([RH]\d{1,2})\) (憲法|行政法|民法|商法|民訴法|刑法|刑訴法|民事実務|刑事実務|労働法)/);
+    if (g){ const k = g[1] + "_" + SC[g[2]]; drafted.add(k); add(id, k); } }));
+  Object.keys(KMAP.per).forEach(id => (KMAP.per[id] || []).forEach(e => { const m = String(e.src).match(/^([RH]\d{1,2})_prebar_([a-z]{3})/i); if (!m) return;
+    const y = m[1].toUpperCase(), sc = m[2].toLowerCase(), k = y + "_" + sc; if (drafted.has(k) || kpK(sc, y)) add(id, k); }));
+  let n = 0;
+  CARDS.forEach(c => { let ch = false; (tie.get(c.id) || []).forEach(k => { const mark = "tn:" + c.id + ":" + k; if (S.ar[mark] || kxList(c).some(x => x.id === "tn-" + k)) return;
+      S.kx[c.id] = kxList(c).concat([tnItem(c, k)]); st("kx", c.id); S.ar[mark] = { v: 1 }; st("ar", mark); ch = true; });
+    if (tnCard(c)) ch = true; if (ch) n++; });
+  if (n) save();
+  return n;
 }
 function ntResult(out, r){
   const box = el("div", "kres"), lines = [];
