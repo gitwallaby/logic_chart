@@ -22,6 +22,14 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- 他のアプリから直接開く受け口 logicchart://open?card=… (g202612270022 ⑤) -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="logicchart" android:host="open" />
+            </intent-filter>
+
         </activity>
 
         <service

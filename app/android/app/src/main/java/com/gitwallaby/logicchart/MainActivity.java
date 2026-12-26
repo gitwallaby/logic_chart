@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LcPlaybackPlugin.class);
         registerPlugin(LcAuthPlugin.class);
         registerPlugin(LcTtsPlugin.class);
+        registerPlugin(LcLinkPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
