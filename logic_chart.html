@@ -357,7 +357,7 @@ body.sheeton{padding-bottom:46vh}body.sheeton[data-tsz="0"]{padding-bottom:100px
 #treeList .r.flash{animation:tflash 1.6s}@keyframes tflash{0%,60%{background:rgba(110,200,120,.5)}100%{background:transparent}}
 #treeList .bd{font-size:11px;padding:1px 7px;border-radius:99px;font-weight:700;white-space:nowrap;background:rgba(128,128,128,.2)}
 #treeList .bd.j{background:rgba(232,198,74,.5)}#treeList .bd.req{background:rgba(37,99,201,.18);color:var(--tb)}#treeList .bd.or{background:rgba(183,121,31,.2);color:var(--to)}#treeList .bd.wg{background:rgba(123,63,176,.18);color:var(--tw)}#treeList .bd.exc{background:rgba(192,57,43,.16);color:var(--te)}
-#rdList .rdrow{display:flex;gap:6px;align-items:center;margin:3px 0}#rdList .rdw{flex:1;min-width:0;word-break:break-all}#plSet .act input[type=text]{flex:1;min-width:0;font:inherit;padding:5px 8px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--page);color:var(--ink)}
+#rdList .rdrow{display:flex;gap:6px;align-items:center;margin:3px 0}#rdList .rdw{flex:1;min-width:0;word-break:break-all}#rdDlg .act input[type=text]{flex:1;min-width:0;font:inherit;padding:5px 8px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--page);color:var(--ink)}
 #treeList .ttl{font-weight:600}#treeList .ttl.blank{color:var(--sub);font-weight:400}#treeList .rootli>.r .ttl,#treeList .rootli>.r .tin{font-size:15px}
 #treeList .tin{flex:1;min-width:6em;border:none;border-bottom:1px dashed var(--tb);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:2px 0;outline:none;border-radius:0}
 #treeList .jmp{font-size:11px;padding:0 6px;border-radius:99px;border:1px solid var(--tb);color:var(--tb);background:none}
@@ -536,7 +536,9 @@ button.stat{cursor:pointer}
 .stack i{flex:var(--v,0) 1 0;min-width:0;background:var(--c)}
 .stack.tall{height:30px;border-radius:var(--r)}.stack.tall i{display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:var(--fs-s);font-weight:700;color:#1f2328;white-space:nowrap}
 .chd{display:flex;justify-content:space-between;gap:var(--sp-2);margin:var(--sp-2) 0 0;font-size:var(--fs-s);color:var(--sub)}.chd b{color:var(--ink)}.chd span{font-variant-numeric:tabular-nums;white-space:nowrap}
-.crow{display:grid;grid-template-columns:5em 1fr 2.8em;gap:var(--sp-2);align-items:center;margin:var(--sp-1) 0;font-size:var(--fs-s)}.crow .meter{height:12px;border-radius:4px}.crow b{text-align:right;font-size:var(--fs-m);font-variant-numeric:tabular-nums}.crow.down .meter i{background:var(--sub)}.crow[data-st]{grid-template-columns:6.5em 1fr 2.8em}.crow[data-st] .meter i{background:var(--c)}.crow[data-st=n] .meter i{background:var(--sub)}.crow[data-st] b{white-space:nowrap}
+.crow{display:grid;grid-template-columns:5em 1fr 2.8em;gap:var(--sp-2);align-items:center;margin:var(--sp-1) 0;font-size:var(--fs-s)}.crow .meter{height:12px;border-radius:4px}.crow b{text-align:right;font-size:var(--fs-m);font-variant-numeric:tabular-nums}.crow.down .meter i{background:var(--sub)}
+.brow{display:grid;grid-template-columns:5em minmax(0,1fr) 2.4em;gap:var(--sp-2);align-items:center;margin:var(--sp-1) 0;font-size:var(--fs-s)}.brow>b{white-space:nowrap;overflow:hidden}.brow>span{text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}.brow.all{margin:var(--sp-2) 0}
+.band{display:flex;gap:1px;border-radius:var(--r);overflow:hidden}.band button{flex:var(--v,1) 1 0;min-width:2.5em;height:38px;margin:0;padding:0;border:0;border-radius:0;background:var(--c);color:#1f2328;font:inherit;font-size:var(--fs-s);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}.brow.all .band button{height:46px}
 .distbar{display:flex;flex-wrap:wrap;gap:0 var(--sp-2);margin:var(--sp-1) 0}.distbar .seg{flex:3 1 20em;margin:0 0 var(--sp-1)}.distbar .seg+.seg{flex:1 1 7em}
 .chips{display:flex;flex-wrap:wrap;gap:0 var(--sp-3);margin:var(--sp-1) 0 0;font-size:var(--fs-s);color:var(--sub);line-height:1.7}
 .chip{white-space:nowrap}
@@ -629,7 +631,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
   </div>
 
   <div id="app" class="hm" hidden>
-    <div class="tabs" id="tabs" role="tablist"><button id="tabHome" role="tab" aria-selected="true">今日</button><button id="tabPlay" role="tab" aria-selected="false">プレイヤー</button><button id="tabCards" role="tab" aria-selected="false">ブラウザ</button><button id="tabProg" role="tab" aria-selected="false">過去問</button></div>
+    <div class="tabs" id="tabs" role="tablist"><button id="tabHome" role="tab" aria-selected="true">進捗</button><button id="tabPlay" role="tab" aria-selected="false">プレイヤー</button><button id="tabCards" role="tab" aria-selected="false">ブラウザ</button><button id="tabProg" role="tab" aria-selected="false">過去問</button></div>
     <section id="hmTab">
       <div class="panel" id="sesRes" hidden></div>
       <div class="panel rec" id="rec">
@@ -655,10 +657,6 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
       </div>
       <label class="small">読み終わったあとの再生ボタン <select class="mini" id="selEndPlay" aria-label="読み終わったあとの再生ボタン"><option value="">いまのまま</option><option value="top">このカードを最初から</option><option value="last">最後のブロックだけもう一度</option><option value="next">次のカードへ</option><option value="first">並びの最初のカードへ</option></select></label>
       <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ</option><option value="vv">VOICEVOX</option></select></label>
-      <h3>読みの辞書</h3>
-      <div class="act"><input type="text" id="rdW" aria-label="単語" placeholder="単語（例 民訴）" autocomplete="off"><input type="text" id="rdR" aria-label="読み" placeholder="読み（例 みんそ）" autocomplete="off"><button class="grad" id="rdAdd" type="button">保存</button></div>
-      <div class="act"><input type="text" id="rdQ" aria-label="辞書を検索" placeholder="検索" autocomplete="off"></div>
-      <div id="rdList"></div>
       <h3>縦並列の枠</h3>
       <div class="act"><button class="grad" id="ladAll" type="button">縦並列に枠を一括でつける</button><button class="grad" id="ladUndo" type="button">一括でつけた枠を戻す</button></div>
       <p class="small" id="ladMsg"></p>
@@ -867,7 +865,8 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
     plain("parDlg", "parT", "親カード", "parClose", '<div id="parBody"><input type="search" id="parQ" autocomplete="off" placeholder="題名で探す" aria-label="親カードを題名で探す"><div class="parlist" id="parList"></div></div>') +
     mk("fixDlg", "fixT", "修正内容", '<div><textarea id="fixTa" aria-label="修正内容"></textarea><div class="act"><button class="go" id="fixOk" type="button">保存</button><button class="grad" id="fixSkip" type="button">スキップ</button></div></div>', "") +
     plain("trashDlg", "trashT", "🗑 ゴミ箱（削除したカード）", "trashClose", '<div id="trashBody"></div>') +
-    plain("bkDlg", "bkT", "📝 書き出し", "bkClose", '<div id="bkBody"></div>');
+    plain("bkDlg", "bkT", "📝 書き出し", "bkClose", '<div id="bkBody"></div>') +
+    plain("rdDlg", "rdT", "読み方の辞書", "rdClose", '<div class="act"><input type="text" id="rdW" aria-label="単語" placeholder="単語（例 民訴）" autocomplete="off"><input type="text" id="rdR" aria-label="読み" placeholder="読み（例 みんそ）" autocomplete="off"><button class="grad" id="rdAdd" type="button">保存</button></div><div class="act"><input type="text" id="rdQ" aria-label="辞書を検索" placeholder="検索" autocomplete="off"></div><div id="rdList"></div>');
   document.currentScript.insertAdjacentHTML("beforebegin", html);
 })();
 </script>
@@ -899,7 +898,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
       <div class="speed" id="speed">
         <button data-r="1" aria-pressed="true">1.0</button><button data-r="1.25">1.25</button><button data-r="1.5">1.5</button><button data-r="2">2.0</button>
       </div>
-      <div class="modes"><button id="fxOnB" type="button">集中</button><button id="rcOnB" type="button">思い出す</button></div>
+      <div class="modes"><button id="rdOpen" type="button">読み方の辞書</button><button id="rcOnB" type="button">思い出す</button></div>
       <div class="zoom" id="zoomBox"><button id="zmDn" aria-label="文字を小さく">A−</button><button id="zmUp" aria-label="文字を大きく">A＋</button></div>
     </div>
   </div>
@@ -2949,16 +2948,17 @@ function grade(g){
 }
 $("gr").querySelectorAll("button").forEach(b => b.onclick = () => grade(b.dataset.g));
 /* g202612252108: グラフの部品 Chart。どれも数字を受け取って要素を返すだけ(保存・計算の決まり・画面の場所は知らない)。
-   head=図の名前と右端の数字 / meter=横棒1本 / stack=記憶度の帯 / rows=名前・横棒・数字の行 / dist=記憶度ごとの横棒と、数か割合 */
+   head=図の名前と右端の数字 / meter=横棒1本 / stack=記憶度の帯 / rows=名前・横棒・数字の行 / band=名前と押せる記憶度の帯 */
 const Chart = {
   head(name, val){ const h = el("div", "chd"); h.append(el("b", "", name), el("span", "", val)); return h; },
   meter(v, max){ const m = el("span", "meter"), i = el("i"); i.style.setProperty("--v", (max ? Math.min(100, v / max * 100) : 0).toFixed(1) + "%"); m.append(i); return m; },
   stack(keys, m, tall){ const d = el("div", tall ? "stack tall" : "stack"), sum = keys.reduce((n, k) => n + (m[k] || 0), 0);
     keys.forEach(k => { if (!m[k]) return; const r = m[k] / sum, i = el("i", "", tall && r >= .13 ? PGMARK[k] + Math.round(r * 100) + "%" : null); i.dataset.st = k; i.style.setProperty("--v", m[k]); d.append(i); }); return d; },
   rows(list, max){ const f = document.createDocumentFragment(); list.forEach(([name, v, cls]) => { const r = el("div", "crow " + (cls || "")); r.append(el("span", "", name), Chart.meter(v, max), el("b", "", String(v))); f.append(r); }); return f; },
-  /* keys の順に1行ずつ。m={記憶度: 枚数}。pct なら割合、そうでなければ枚数を右に出す */
-  dist(keys, m, pct){ const f = document.createDocumentFragment(), sum = keys.reduce((n, k) => n + (m[k] || 0), 0);
-    keys.forEach(k => { const v = m[k] || 0, r = el("div", "crow"); r.dataset.st = k; r.append(el("span", "", PGL[k]), Chart.meter(v, sum), el("b", "", pct ? (sum ? Math.round(v / sum * 100) : 0) + "%" : String(v))); f.append(r); }); return f; }
+  /* 名前・押せる帯・枚数の1行。by={記憶度: カードの並び}。区画の中は、pct なら割合、そうでなければ枚数。押すと press(記憶度) */
+  band(name, keys, by, pct, press){ const sum = keys.reduce((n, k) => n + by[k].length, 0), r = el("div", "brow"), d = el("div", "band");
+    keys.forEach(k => { const v = by[k].length; if (!v) return; const t = pct ? Math.round(v / sum * 100) + "%" : String(v), b = mkBtn("", t, () => press(k)); b.dataset.st = k; b.style.setProperty("--v", v); b.setAttribute("aria-label", name + "の" + PGL[k] + " " + v + "枚を復習"); d.append(b); });
+    r.append(el("b", "", name), d, el("span", "", String(sum))); return r; }
 };
 /* 記憶度の平均(0〜100)。×=0・△=33・○=67・◎=100。未習は入れない。付けたカードが無ければ null */
 function lvAvg(m){ const n = m.x + m.d + m.o + m.g; return n ? Math.round((m.d + m.o * 2 + m.g * 3) / n / 3 * 100) : null; }
@@ -2968,12 +2968,21 @@ function mkChips(list, id){ const d = el("p", "chips"); if (id) d.id = id; list.
 /* 記憶度の分布: 対象の重要度と、数・割合を選ぶ(どちらも端末ごと) */
 const impMax = () => [1, 2].includes(S.stImp) ? S.stImp : 3;
 function segOf(label, items, cur, pick){ const s = el("div", "seg"); s.setAttribute("role", "group"); s.setAttribute("aria-label", label); items.forEach(([v, l]) => s.append(setOn(mkBtn("", l, () => pick(v)), cur === v))); return s; }
-function memDist(){
-  const max = impMax(), pct = !!S.stPct, m = { x: 0, d: 0, o: 0, g: 0, n: 0 }; let all = 0;
-  CARDS.forEach(c => { if (isPend(c) || impOf(c) > max) return; m[progOf(c)]++; all++; });
+/* カードを 科目ごと・全体 の 記憶度別 に分ける(保留の新しいカードは除く)。max より大きい重要度は入れない */
+const lvBox = () => ({ x: [], d: [], o: [], g: [], n: [] });
+function lvGroups(max){ const by = {}, sum = lvBox();
+  CARDS.forEach(c => { if (isPend(c) || impOf(c) > max) return; const d = deckOf(c), v = progOf(c); (by[d] || (by[d] = lvBox()))[v].push(c); sum[v].push(c); });
+  return { by, sum, decks: Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)) }; }
+/* 記憶度の集まりをひと回り始める(弱い順→重要度の順)。帯グラフと記憶度別プレイリストで同じ */
+function lvRound(cs, label){ sesStart(cs.slice().sort((a, b) => LVRANK[progOf(a)] - LVRANK[progOf(b)] || impOf(a) - impOf(b)), label); }
+function memBand(){
+  const max = impMax(), pct = !!S.stPct, { by, sum, decks } = lvGroups(max), all = WMCOL.reduce((n, k) => n + sum[k].length, 0);
   const f = document.createDocumentFragment(), bar = el("div", "distbar"), set = (k, v) => { S[k] = v; save(); renderRec(); };
   bar.append(segOf("対象の重要度", [[1, "重要度1だけ"], [2, "重要度2まで"], [3, "重要度3まで"]], max, v => set("stImp", v)), segOf("表し方", [[false, "数"], [true, "割合"]], pct, v => set("stPct", v)));
-  f.append(Chart.head("記憶度", all + "枚"), bar, Chart.dist(WMCOL, m, pct)); return f;
+  const top = Chart.band("全体", WMCOL, sum, pct, k => lvRound(sum[k], PGL[k])); top.classList.add("all");
+  f.append(Chart.head("記憶度", all + "枚"), bar, top);
+  decks.forEach(d => f.append(Chart.band(d, WMCOL, by[d], pct, k => lvRound(by[d][k], d + "の" + PGL[k]))));
+  f.append(mkChips(WMCOL.map(k => [k, PGL[k]]))); return f;
 }
 function renderRec(){
   const box = $("recBody"); if (!box || !inited || !$("app").classList.contains("hm")) return;   /* 見えているときだけ数える(開く途中の空振りもしない) */ box.innerHTML = "";
@@ -2984,7 +2993,7 @@ function renderRec(){
   stats.append(mkStat(String(due), "復習の期限"), mkStat(String(t.h || 0), "今日聞いた"));
   try { let K = 0, N = 0; KP_SUBJ.forEach(([sc]) => kpItems(sc).forEach(y => { K += kpK(sc, y); N++; }));
     const s = mkStat(K + "/" + N, "過去問の起案", () => setTab("prog")); s.append(Chart.meter(K, N)); stats.append(s); } catch(e){}
-  box.append(stats, memDist());
+  box.append(stats, memBand());
   box.append(mkChips([["", "今日"], ["", "◎ " + (t.g || 0)], ["", "○ " + (t.o || 0)], ["", "△ " + (t.d || 0)], ["", "× " + (t.x || 0)]]));
   /* 確認の状態の色は、カードの3つのボタンと同じ（未確認=灰・確認必須=赤・完成=緑） */
   const CSC = { u: "u", c: "d", m: "m", d: "f" };
@@ -3225,8 +3234,8 @@ function rdictDraw(){
   const box = $("rdList"); if (!box) return; box.textContent = ""; const q = ($("rdQ").value || "").trim(), d = S.rdict || {};
   Object.keys(d).filter(w => d[w] && d[w].r && (!q || w.includes(q) || d[w].r.includes(q))).sort().forEach(w => {
     const row = el("div", "rdrow"); row.append(el("span", "rdw", w + " → " + d[w].r),
-      mkBtn("", "直す", () => { $("rdW").value = w; $("rdR").value = d[w].r; }),
-      mkBtn("", "消す", () => { delete S.rdict[w]; st("rdict", w); save(); rdictDraw(); }));
+      mkBtn("grad", "直す", () => { $("rdW").value = w; $("rdR").value = d[w].r; }),
+      mkBtn("grad", "消す", () => { delete S.rdict[w]; st("rdict", w); save(); rdictDraw(); }));
     box.append(row); });
   if (!box.childNodes.length) box.append(el("span", "small", Object.keys(d).length ? "見つかりません" : "まだありません"));
 }
@@ -3570,7 +3579,7 @@ $("play").onclick = () => thinking ? endThink(true) : playing ? stop() : press()
 function press(){ AutoFocus.fresh(); start(); }      /* 人が▶を押した・イヤホンで始めた */
 $("selHide").onchange = e => { S.hide = e.target.value; allShown = false; save(); update(); };
 $("selThink").onchange = e => { S.think = +e.target.value; save(); };
-$("rdAdd").onclick = rdictSave; $("rdQ").oninput = rdictDraw; $("plSet").addEventListener("toggle", () => { if ($("plSet").open) rdictDraw(); });
+$("rdAdd").onclick = rdictSave; $("rdQ").oninput = rdictDraw; $("rdOpen").onclick = () => { rdictDraw(); hide($("rdDlg"), false); }; ovlReg("rdDlg", () => hide($("rdDlg"), true), "rdClose");
 $("ladAll").onclick = () => { const r = ladFrameAll(); $("ladMsg").textContent = r.rows ? r.cards + "枚のカードの縦並列 " + r.rows + " か所に枠をつけました（☁で同期すると反映されます）" : "枠をつける縦並列は、もうありません"; };
 $("ladUndo").onclick = () => { const r = ladFrameUndo(); $("ladMsg").textContent = r.rows ? r.cards + "枚のカードの枠 " + r.rows + " か所を外しました。以後、自動ではつけません（『一括でつける』を押すと再開）" : "外す自動の枠はありません。以後、自動ではつけません"; };
 $("showAll").onclick = () => { if (allShown){ allShown = false; opened = new Set(); shownTo = Math.min(shownTo, qaIdx - 1); } else allShown = true; update(); };
@@ -4282,7 +4291,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612270633";
+const VER = "版 202612271109";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5306,7 +5315,7 @@ function kImportTexts(items, out, ng){
   return ng; }
 $("kClr").onclick = () => { if (!S.kian || !Object.keys(S.kian).length){ $("kMsg").textContent = "起案チェックのデータは、ありません。"; return; } if (!confirm("取り込んだ起案チェックのデータを、全部消します（同期すると、ほかの端末からも消えます）。よろしいですか？")) return; Object.keys(S.kian).forEach(k => st("kian", k)); S.kian = {}; save(); kBuild(); renderKian(); renderTags(true); renderTagFilter(); refilter(); $("kMsg").textContent = "消しました。"; };
 
-/* ===== g202612251651 (1)〜(4): 今日の復習・思い出すモード・集中表示・弱点の地図 =====
+/* ===== g202612251651 (1)〜(4): 今日の復習・思い出すモード・集中表示・記憶度別プレイリスト =====
    部品: SES=1回ぶんの復習(カードの並びと結果)、FX=集中表示、RC=思い出すモード(FX の上に乗る)、renderHome=「今日」の画面。記録は grade() の1か所だけが書く */
 const isPend = c => !!(S.newCards[c.id] && S.newCards[c.id].pend);
 const doneToday = c => { const r = S.rev[c.id]; return !!r && r.d === dayKey(); };
@@ -5375,7 +5384,7 @@ function sesResult(){
   if (cs.length){ const L = el("div", "reslist"); cs.forEach(c => { const b = mkBtn("resrow", "", () => openCardAt(CARDS.indexOf(c))); b.dataset.st = last[c.id]; b.append(el("i", "", GMARK[last[c.id]]), el("span", "", c.title)); L.append(b); });
     box.append(L, mkBtn("btn wide", "×△の " + cs.length + " 枚をもう一度", () => sesStart(cs, "もう一度", 0))); }
 }
-/* 「今日」の画面 */
+/* 「進捗」の画面 */
 function renderHome(){ if (!CARDS.length) return; const rv = Today.review(), nw = Today.unseen(), mx = sesMax();
   renderRec(); renderWmap();
   const seg = $("hmN"); seg.innerHTML = ""; [[10, "10枚"], [20, "20枚"], [0, "全部"]].forEach(([v, l]) => seg.append(setOn(mkBtn("", l, () => { S.sesN = v; save(); renderHome(); }), mx === v)));
@@ -5385,20 +5394,19 @@ function renderHome(){ if (!CARDS.length) return; const rv = Today.review(), nw 
   hide($("hmRc"), !Recall.on()); $("hmRc").disabled = !rv.length; }
 $("hmStart").onclick = () => Today.startReview(); $("hmNew").onclick = () => Today.startNew(); $("hmRc").onclick = () => sesStart(Today.review(), "今日の復習", 0);
 $("hmGo").onclick = () => { setTab("play"); window.scrollTo(0, 0); if (!playing) press(); };
-/* 弱点の地図: 科目×記憶度。濃さ=その科目の中での割合(5段)。押すと、その集まりの復習が始まる */
+/* 記憶度別プレイリスト: 科目×記憶度。濃さ=その科目の中での割合(5段)。押すと、その集まりの復習が始まる */
 const WMCOL = ["x", "d", "o", "g", "n"], WML = { x: "×", d: "△", o: "○", g: "◎", n: "未習" };
 function renderWmap(){
-  const box = $("wmap"), by = {}, sum = { x: [], d: [], o: [], g: [], n: [] }; box.innerHTML = "";
-  CARDS.forEach(c => { if (isPend(c)) return; const d = deckOf(c), v = progOf(c); (by[d] || (by[d] = { x: [], d: [], o: [], g: [], n: [] }))[v].push(c); sum[v].push(c); });
-  const g = el("div", "wm"), go1 = (cs, l) => () => sesStart(cs.slice().sort((a, b) => LVRANK[progOf(a)] - LVRANK[progOf(b)] || impOf(a) - impOf(b)), l);
-  const cell = (cls, txt, cs, l) => { const b = mkBtn(cls, txt, go1(cs, l)); b.disabled = !cs.length; b.setAttribute("aria-label", l + " " + cs.length + "枚を復習"); return b; };
-  g.append(el("span", "wmh", "弱点")); WMCOL.forEach(k => { const b = cell("wmh", WML[k] + " " + sum[k].length, sum[k], PGL[k]); b.dataset.st = k; g.append(b); });
-  Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)).forEach(d => { const r = by[d], tot = WMCOL.reduce((n, k) => n + r[k].length, 0);
+  const box = $("wmap"), { by, sum, decks } = lvGroups(3); box.innerHTML = "";
+  const g = el("div", "wm");
+  const cell = (cls, txt, cs, l) => { const b = mkBtn(cls, txt, () => lvRound(cs, l)); b.disabled = !cs.length; b.setAttribute("aria-label", l + " " + cs.length + "枚を復習"); return b; };
+  g.append(el("span", "wmh")); WMCOL.forEach(k => { const b = cell("wmh", WML[k] + " " + sum[k].length, sum[k], PGL[k]); b.dataset.st = k; g.append(b); });
+  decks.forEach(d => { const r = by[d], tot = WMCOL.reduce((n, k) => n + r[k].length, 0);
     const cnt = {}; WMCOL.forEach(k => cnt[k] = r[k].length); const av = lvAvg(cnt), nm = cell("wmd", "", r.x.concat(r.d, r.o, r.g), d + (av == null ? "" : " 平均" + av)); nm.append(el("span", "", d));
     if (av != null){ const a = el("span", "av"); a.append(Chart.meter(av, 100), el("span", "", String(av))); nm.append(a); } g.append(nm);
     WMCOL.forEach(k => { const n = r[k].length, b = cell("wmc", n ? String(n) : "·", r[k], d + "の" + PGL[k]); b.dataset.st = k; b.dataset.lv = n ? Math.max(1, Math.ceil(n / tot * 5)) : 0; g.append(b); });
     g.append(Chart.stack(WMCOL, cnt)); });
-  box.append(g);
+  box.append(Chart.head("記憶度別プレイリスト", ""), g);
 }
 /* 集中表示（カード1枚を画面いっぱいに）と、思い出すモード */
 function fxSet(on, rc){
@@ -5416,7 +5424,7 @@ function fxSet(on, rc){
 }
 function fxClose(){ if (SES.on && RC.on) sesEnd(); else AutoFocus.release(); }      /* 思い出すの回は終える。集中表示は通常の画面へ戻るだけ(再生は止めない) */
 window.addEventListener("popstate", () => { if (!FX.on) return; FX.hist = false; fxClose(); });   /* スマホの「戻る」でも閉じる */
-$("fxX").onclick = fxClose; $("fxOnB").onclick = () => { AutoFocus.fresh(); fxSet(true, false); }; $("rcOnB").onclick = () => { if (playing) stop(); fxSet(true, true); };
+$("fxX").onclick = fxClose; $("rcOnB").onclick = () => { if (playing) stop(); fxSet(true, true); };
 $("fxM").onclick = () => { if (RC.on) fxSet(true, false); else { if (playing) stop(); fxSet(true, true); } };
 const rcLeft = () => [...board.querySelectorAll(".blk[data-u0]")].filter(b => { for (let u = +b.dataset.u0; u <= +b.dataset.u1; u++) if (covered(u)) return true; return false; });
 function rcOpen(b){ if (!b) return; for (let u = +b.dataset.u0; u <= +b.dataset.u1; u++) opened.add(u); if (!rcLeft().length) shownTo = utts.length; update(); b.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
@@ -5436,7 +5444,7 @@ function rcGrade(g){ if (Date.now() - RC.at < 350) return; RC.sig = ""; grade(g)
 $("rcPrev").onclick = () => { RC.sig = ""; go(-1, false); }; $("rcSkip").onclick = () => { RC.sig = ""; go(1, false); }; $("rcPlay").onclick = () => $("play").onclick();
 $("rcAll").onclick = () => { if (rcLeft().length) allShown = true; else { allShown = false; opened = new Set(); shownTo = -1; cur = -1; } update(); };
 document.addEventListener("keydown", e => {
-  if (!FX.on || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || inField()) return;
+  if (!FX.on || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || inField() || !$("rdDlg").hidden) return;
   if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fxClose(); return; }
   if (!RC.on) return; const L = rcLeft(), g = { 1: "x", 2: "d", 3: "o", 4: "g" }[e.key];
   if (e.key === " " || e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); if (L.length) rcOpen(L[0]); }
@@ -5772,7 +5780,7 @@ function setTab(t){ const cards = t === "cards", prog = t === "prog", home = t =
 $("kpOut").onclick = kpOut;
 $("plBrowse").onclick = () => { CB.shown = 50; setTab("cards"); window.scrollTo(0, 0); };
 $("scopeSel").onchange = () => { const v = $("scopeSel").value; if (v === "pl" && !plIdx().length){ $("scopeSel").value = scopeOf(); toast("再生順にカードがありません。先に『ブラウザ』でカードを入れてください", "ng", 3500); return; } S.scope = v; save(); refilter(); };
-$("tabHome").onclick = () => SES.on ? sesEnd() : setTab("home");   /* 回の途中で「今日」へ戻ったら、そこで終えて結果を出す */
+$("tabHome").onclick = () => SES.on ? sesEnd() : setTab("home");   /* 回の途中で「進捗」へ戻ったら、そこで終えて結果を出す */
  $("tabPlay").onclick = () => setTab("play"); $("tabCards").onclick = () => { CB.shown = 50; setTab("cards"); }; $("tabProg").onclick = () => setTab("prog");
 $("cbSort").onchange = () => { CB.key = $("cbSort").value; CB.shown = 50; renderCb(); };
 $("cbDir").onclick = () => { CB.dir = -CB.dir; renderCb(); };
