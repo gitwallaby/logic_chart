@@ -31,7 +31,7 @@ import android.os.SystemClock;
  * ・本文を最後まで読めるように、本文だけの通知(広げると全部出る。音は鳴らない)をもう1つ出す(g202612251130)
  * ・どちらの通知も音・振動なし。ウォッチへは転送しない(setLocalOnly)。ブロックが切り替わっても鳴らない(g202612262043)
  * ・再生中だけ CPU を眠らせない(部分的なウェイクロック)
- * ・他の音との重なり方(音声フォーカス): mix=何もしない / duck=小さくしてもらう(既定) / exclusive=他を止める
+ * ・他の音との重なり方(音声フォーカス): mix=何もしない(既定) / exclusive=他を止める。他の音を小さくする設定は g202612271923 で廃止
  */
 public class PlaybackService extends Service {
     static final String CH = "lc_playback2";
@@ -47,7 +47,7 @@ public class PlaybackService extends Service {
 
     static volatile boolean running = false;
     static volatile PlaybackService inst = null;
-    static volatile String focusMode = "duck";
+    static volatile String focusMode = "mix";
 
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -375,7 +375,7 @@ public class PlaybackService extends Service {
         heldMode = m;
         if ("mix".equals(m)) return;
         am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-        int gain = "exclusive".equals(m) ? AudioManager.AUDIOFOCUS_GAIN : AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK;
+        int gain = AudioManager.AUDIOFOCUS_GAIN;
         AudioAttributes aa = new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)

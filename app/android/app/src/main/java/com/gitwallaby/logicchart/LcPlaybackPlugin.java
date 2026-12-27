@@ -33,7 +33,7 @@ public class LcPlaybackPlugin extends Plugin {
         String x = call.getString("text", "");
         boolean p = call.getBoolean("playing", true);
         String m = call.getString("mode", null);
-        if (m != null && (m.equals("mix") || m.equals("duck") || m.equals("exclusive"))) PlaybackService.focusMode = m;
+        if (m != null) PlaybackService.focusMode = m.equals("exclusive") ? "exclusive" : "mix";
         askNotifOnce();
         try {
             PlaybackService.post(getContext(), t, x, p);

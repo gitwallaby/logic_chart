@@ -274,7 +274,6 @@ header{position:relative}.hdrow{display:flex;align-items:flex-start;gap:8px}.hdr
 .tg button,.tgadd{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:3px 6px}
 .tg .tgn{padding:3px 6px 3px 0}.tg.auto{padding-right:10px;border-style:dashed;background:var(--sel-bg);border-color:var(--sel-line)}.tg.auto .tgn{padding-right:0}
 .tgadd{border:1px dashed var(--btnline);border-radius:999px;font-size:var(--fs-s);padding:3px 10px}
-#tgNew{margin:4px 0 6px}
 .n{color:var(--gray)!important;font-style:italic;border-bottom:1px dotted var(--gray)}
 .pt.mm{cursor:text}
 .board:not(.txm):not(.editing) .blk{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -387,11 +386,7 @@ details.sub{margin:8px 0;border:1px solid var(--rule);border-radius:var(--r);pad
 .board.txm .sec-hd{outline:1px dashed rgba(243,236,210,.4);outline-offset:2px;cursor:pointer;border-radius:3px;min-height:22px}
 .sed{margin:0 2px 12px}
 .sed input{width:100%;box-sizing:border-box;height:38px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:0 10px;font:inherit;margin-bottom:6px}
-#tgNew .row{display:flex;gap:6px}
-#tgNew input{flex:1;min-width:0;height:36px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:0 10px;font:inherit}
-#tgNew button,.qrow button{height:36px;padding:0 12px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--ink);font:inherit;cursor:pointer}
-#tgSug{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-#tgSug button{height:30px;font-size:var(--fs-s);padding:0 10px;border-radius:999px}
+.qrow button{height:36px;padding:0 12px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--ink);font:inherit;cursor:pointer}
 .qrow{display:flex;gap:6px}
 .qrow input{flex:1;min-width:0;height:38px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--ink);padding:0 10px;font:inherit}
 .tgrow{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
@@ -460,7 +455,6 @@ body{padding-bottom:150px}
 .csb{display:inline-block;border-radius:99px;padding:1px 9px;font-size:var(--fs-s);border:1px solid var(--btnline)}.csb-c{background:var(--st-d);color:#111}.csb-m{background:var(--st-x);color:#111}.csb-d{background:var(--st-g);color:#111}.csb-u{background:transparent}
 .scopelab{font-size:var(--fs-s);margin-right:8px}.plask{margin:8px 0;padding:8px;border:1px solid #c99a00;border-radius:var(--r);font-size:var(--fs-s)}.plask button{margin-left:6px}
 .tgchips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.tgchip{border:1px solid var(--sel-line);background:var(--sel-bg);color:var(--ink);border-radius:99px;padding:3px 10px;font:inherit;font-size:var(--fs-s);cursor:pointer}
-.taglist{max-height:240px;overflow:auto;border:1px solid var(--barline);border-radius:var(--r);padding:6px 8px;margin:6px 0}.taglist .tgi{display:block;padding:4px 0;font-size:var(--fs-s);cursor:pointer}.taglist .tgh{font-weight:bold;font-size:var(--fs-s);margin:8px 0 2px;color:var(--sub)}
 
 /* g202612091246: デカ文字（太字と少し大きくを1つに）・要件事実の背景・親子・修正内容・タグの種類の窓・下部の切り替え */
 .blk .m1,.blk .m2{font-size:1.2em;font-weight:800;line-height:1.25}.blk b .m1,.blk b .m2,.blk .rq .m1,.blk .rq .m2{font-size:1em}   /* g202612152308 P3(11): 赤・緑のマーカーの文字は、自動で大文字（デカ文字）で表示（新しい入力も既存のカードも） */
@@ -469,7 +463,6 @@ body{padding-bottom:150px}
 .blkbar #blkEndSync{padding:8px 14px}.blkbar #blkRevert{margin-left:28px}
 .cpar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0;font-size:var(--fs-s)}.cpar .cpk{color:var(--sub)}.cpar button{font-size:var(--fs-s)}
 .parlist{max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px}.parlist button{text-align:left}
-.tkinds{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.tkinds button{min-width:7em}
 .cmttl{display:flex;gap:6px;margin:4px 0}.cmttl input{flex:1;min-width:0;font:inherit;padding:5px 8px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--page);color:var(--ink)}
 .cbviewsw{display:flex;gap:0;margin:10px 0 6px}.cbviewsw button{border-radius:0}.cbviewsw button:first-child{border-radius:var(--r) 0 0 8px}.cbviewsw button:last-child{border-radius:0 8px 8px 0}.cbviewsw button[aria-pressed="true"]{background:#ffb347;border-color:#ffb347;color:#1b1206;font-weight:800}
 .cbt tr.inpl td{background:rgba(37,99,201,.16)}.cbt tr.inpl td:first-child{box-shadow:inset 3px 0 0 var(--sel-line)}
@@ -617,6 +610,14 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
 .cardnav button,.cnTop.cardnav button.grad{padding:0 4px}
 .ctl .gr button,.ctl .csgr button{white-space:nowrap}@media (max-width:480px){.ctl .gr button,.ctl .gr.need button{font-size:var(--fs-s);padding:0 1px}}
 .tgchip.tgnot{background:transparent}
+/* g202612271923: 区分ごとのタグの札 */
+.tgsech{display:block;width:100%;text-align:left;border:0;background:transparent;color:var(--sub);font:inherit;font-size:var(--fs-s);font-weight:700;padding:var(--sp-2) 0 var(--sp-1);min-height:32px;cursor:pointer}.tgset{display:flex;flex-wrap:wrap;gap:6px}
+.tagc{min-height:36px;max-width:100%;border:1px solid var(--btnline);background:var(--btn);color:var(--ink);border-radius:99px;padding:3px 12px;font:inherit;font-size:var(--fs-s);cursor:pointer;text-align:left}.tagc small{opacity:.75;margin-left:5px;font-size:inherit}
+.tagc[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}.tagc.not{border-color:#d9534f;color:#d9534f;background:transparent;text-decoration:line-through}
+#tagInc{margin:0;flex:0 0 auto}#tagInc button{padding:0 12px;border-radius:0;border-top:0;border-bottom:0}#tagInc button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#tgDlg .qrow,#tagPane .qrow{margin-top:var(--sp-2)}#tgDlg .ovlhd,#tagDlg .ovlhd{position:sticky;top:-16px;z-index:1;background:var(--bar);padding:var(--sp-1) 0}#tgClose,#tagClose,#tagInc button{white-space:nowrap;flex:0 0 auto}#tgT{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tagInc button{white-space:nowrap}
+.cbt span.nw{white-space:nowrap}.cbnum{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--sp-3);margin:var(--sp-2) 0}.cbnum b{font-size:var(--fs-m)}
+.tg.auto.rm{padding-right:4px}.kpc button small{display:block;font-size:var(--fs-s);opacity:.75;font-weight:400}.kped .kpc button{border-style:dashed}
 </style>
 </head>
 <body>
@@ -653,7 +654,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
         <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
         <label><input type="checkbox" id="fFx">再生したら集中にする</label>
         <label><input type="checkbox" id="fRecall">思い出す</label>
-        <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="duck">他の音を小さくして重ねる</option><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
+        <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
       </div>
       <label class="small">読み終わったあとの再生ボタン <select class="mini" id="selEndPlay" aria-label="読み終わったあとの再生ボタン"><option value="">いまのまま</option><option value="top">このカードを最初から</option><option value="last">最後のブロックだけもう一度</option><option value="next">次のカードへ</option><option value="first">並びの最初のカードへ</option></select></label>
       <label class="small">読み手の既定 <select class="mini" id="selRdDef" aria-label="読み手の既定"><option value="tts">端末の読み上げ</option><option value="vv">VOICEVOX</option></select></label>
@@ -682,14 +683,13 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
     <div class="srch">
       <div class="cbctl cbtop"><button class="grad" id="ordOpen" type="button" title="カードを並べる順番（並べ方・シャッフルなど）の窓を開く">↕ 表示順</button><button class="grad" id="plOpen" type="button" hidden style="display:none"></button><button class="grad" id="trashOpen" type="button" hidden title="削除したカードを見て、戻したり完全に消したりする">🗑 ゴミ箱</button><button class="grad" id="fltOpen" type="button" hidden style="display:none" aria-hidden="true"></button></div>
       <div class="qrow"><input type="search" id="qIn" enterkeyhint="search" placeholder="検索" aria-label="検索する言葉"><button id="qGo" type="button" aria-label="検索" title="検索">🔍</button><button id="tqMode" type="button" aria-pressed="false" hidden style="display:none"></button><button id="impOpen" title="取り込みの小窓を開く">📥 インポート</button><button id="bkOpen" title="カードを書き出す">📝 書き出し</button><button id="qX" hidden>解除</button></div>
-      <div class="qrow tgrow" id="tagRow"><button id="tagPick" type="button">タグを選択</button><span class="small" id="tagSumm"></span></div>
+      <div class="qrow tgrow" id="tagRow"><button id="tagPick" type="button">タグを選択</button></div>
       <div class="qrow tgrow trule" id="tagRuleRow"><span class="small">選んだタグの条件:</span><button type="button" data-tr="auto" title="同じ種類のタグ（例: 科目：刑法 と 科目：刑訴法）は『どれか』、違う種類どうし（例: 科目 と 状態）は『全部』">種類ごと（既定）</button><button type="button" data-tr="any" title="選んだタグのどれか1つでも付いていれば表示">どれか1つ</button><button type="button" data-tr="all" title="選んだタグが全部付いているカードだけ表示">全部含む</button></div>
       
       <div class="tsug" id="tagSug" hidden></div>
       <div class="tgchips" id="tagChips"></div>
-      <p class="small trnote" id="tagRuleNote"></p>
       <p class="small" id="cbFilt"></p>
-      <div class="small" id="qInfo" hidden><span id="qCnt"></span></div>
+      <div class="cbnum" id="cbNum"></div>
     </div>
     <details class="panel" id="fltTop" open><summary>🎚 絞り込み・並べ方</summary>
       <div id="ordPart">
@@ -728,7 +728,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
       <div id="cbListView">
       <div class="cbctl"><label>表の並び:</label><select class="mini" id="cbSort" aria-label="表の並び替え"></select><button class="grad" id="cbDir" aria-label="昇順・降順を切り替え">↑ 昇順</button></div>
       <div class="cbctl" id="cbSelBar" hidden><b class="small" id="cbSelN">選択中 0 枚</b> <button class="grad" id="cbBPl" type="button">🎵 プレイリストに入れる</button> <button class="grad" id="cbAddTop" type="button">選んだカードを再生順の先頭に追加</button> <button class="grad" id="cbAddEnd" type="button">選んだカードを再生順の最後に追加</button> <button class="grad" id="cbSelClr" type="button">選びを外す</button><br><button class="grad" id="cbBTag" type="button">🏷 タグを足す</button> <button class="grad" id="cbBChg" type="button">✎ 状態・重要度・タグを変える</button> <button class="grad" id="cbBDel" type="button">🏷 タグを外す</button> <button class="grad dng" id="cbBCard" type="button">🗑 カードを削除</button></div>
-      <p class="small" id="cbCnt"></p><div class="cbctl"><button class="grad" id="cbSelAllF" type="button">条件に合うカードを全部選ぶ</button></div>
+      <p class="small" id="cbCnt"></p><div class="cbctl"><button class="grad" id="cbSelAllF" type="button">該当を全部選ぶ</button></div>
       <div class="cbwrap"><table class="cbt" id="cbT"></table></div>
       <div class="act"><button class="grad" id="cbMore" hidden>50枚ふやす</button></div>
       </div>
@@ -780,10 +780,6 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
       <div class="csbar" id="csBar" role="radiogroup" aria-label="このカードの確認の状態"></div>
       <div class="tgs" id="tgs"></div>
       <div class="cpar" id="cpar"></div>
-      <div id="tgNew" hidden>
-        <div class="row"><input id="tgIn" maxlength="40" placeholder="新しいタグ（「、」で区切ると複数）" aria-label="新しいタグ"><button id="tgAdd">追加</button></div>
-        <div id="tgSug"></div>
-      </div>
       <select class="pick" id="pick" aria-label="カードを選ぶ"></select>
       <div class="flag" id="flag" hidden></div>
       <div class="small" id="src"></div>
@@ -847,11 +843,8 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
   const cl = cid => '<button class="grad" id="' + cid + '">閉じる</button>';
   const plain = (id, tid, title, cid, body) => mk(id, tid, title, body, cl(cid));
   const tagBody = `<div id="tagPane">
-        <div class="cbctl"><button class="grad" id="tqFind" type="button" aria-pressed="false">タグを検索</button><button class="grad" id="tkBack" type="button" hidden>← 戻る</button></div>
-        <div class="qrow" id="tqRow" hidden><input type="search" id="tqIn" autocomplete="off" placeholder="タグの名前" aria-label="タグの一覧を絞り込む"></div>
-        <div class="tkinds" id="tkinds"></div>
-        <div class="small">タグを2つ以上選んだとき: <select class="mini" id="tagMode" aria-label="タグの絞り込み方"><option value="auto">種類ごと（同じ種類はどれか・違う種類は全部）</option><option value="any">どれか1つでもあるカード</option><option value="all">選んだ全部があるカード</option></select> <span id="tagModeNote"></span></div>
-        <div class="taglist" id="tagList"></div>
+        <div class="qrow"><input type="search" id="tqIn" autocomplete="off" placeholder="タグの名前" aria-label="タグの一覧を絞り込む"><div class="seg" id="tagInc"><button type="button" data-v="inc">含む</button><button type="button" data-v="not">除く</button></div></div>
+        <div id="tagList"></div>
   </div>`;
   const html =
     mk("hdDlg", "hdT", "", '<div id="hdBody" style="white-space:pre-wrap;line-height:1.8;font-size:15px"></div>', '<span><button class="grad" id="hdCopy" hidden>パスをコピー</button> ' + cl("hdClose") + '</span>') +
@@ -863,6 +856,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
     plain("bulkDlg", "bulkT", "まとめて変える", "bulkClose", '<div id="bulkBody"></div>') +
     plain("jbDlg", "jbT", "📜 条文", "jbClose", '<div id="jbBody"></div>') +
     plain("parDlg", "parT", "親カード", "parClose", '<div id="parBody"><input type="search" id="parQ" autocomplete="off" placeholder="題名で探す" aria-label="親カードを題名で探す"><div class="parlist" id="parList"></div></div>') +
+    plain("tgDlg", "tgT", "タグ", "tgClose", '<div id="tgList"></div><div class="qrow"><input type="text" id="tgIn" maxlength="40" placeholder="新しいタグ" aria-label="新しいタグ" autocomplete="off"><button id="tgAdd" type="button">追加</button></div>') +
     mk("fixDlg", "fixT", "修正内容", '<div><textarea id="fixTa" aria-label="修正内容"></textarea><div class="act"><button class="go" id="fixOk" type="button">保存</button><button class="grad" id="fixSkip" type="button">スキップ</button></div></div>', "") +
     plain("trashDlg", "trashT", "🗑 ゴミ箱（削除したカード）", "trashClose", '<div id="trashBody"></div>') +
     plain("bkDlg", "bkT", "📝 書き出し", "bkClose", '<div id="bkBody"></div>') +
@@ -874,7 +868,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
   <div class="seg" id="hmN" role="group" aria-label="1回の枚数"></div>
   <div class="hrow"><button class="btn" id="hmGo" type="button">続きを聞く</button><button class="btn pri two" id="hmStart" type="button"></button><button class="btn two" id="hmNew" type="button"></button><button class="btn" id="hmRc" type="button" hidden>思い出す</button></div>
 </div></div>
-<div class="fxbar" id="fxBar" hidden><button class="fxb" id="fxX" type="button">解除</button><b id="fxT"></b><span class="tm" id="fxP"></span><button class="fxb" id="fxM" type="button"></button><span class="meter" id="fxMt"><i></i></span></div>
+<div class="fxbar" id="fxBar" hidden><button class="fxb" id="fxX" type="button">解除</button><b id="fxT"></b><span class="tm" id="fxP"></span><button class="fxb" id="fxTg" type="button">タグ</button><button class="fxb" id="fxM" type="button"></button><span class="meter" id="fxMt"><i></i></span></div>
 <div class="rcbar" id="rcBar" hidden><div class="ctl-in">
   <div class="rcA" id="rcA"></div>
   <div class="rcB"><button id="rcPrev" type="button">前へ</button><button id="rcPlay" type="button"></button><button id="rcAll" type="button"></button><button id="rcSkip" type="button">とばす</button></div>
@@ -979,6 +973,7 @@ if (NPB){ insetPaint(); setTimeout(insetPaint, 700); setTimeout(insetPaint, 2500
 /* タグの条件（g202611271821）: S.tagRule = "auto"(種類ごと。既定) | "any"(どれか1つ) | "all"(全部含む)。前の S.tagMode の "all" は "all" に引き継ぐ。S.plCur = いま使うプレイリストの名前（端末ごと。"main" は前からある再生順＝『メイン』） */
 if (!["auto", "any", "all"].includes(S.tagRule)) S.tagRule = S.tagMode === "all" ? "all" : "auto";
 if (typeof S.plCur !== "string" || !S.plCur) S.plCur = "main";
+if (S.focus !== "exclusive") delete S.focus;      /* g202612271923 (1): 他の音を小さくする設定は廃止。何もしない(一緒に流す)が既定 */
 if (!S.ar || typeof S.ar !== "object") S.ar = {};      /* g202612231426 ①: 自動で読んだファイルの記録（同期あり kind ar）。"add"={v:追加ファイルの日時}、"csv:ファイルid"={v:中身の印} */
 if (!S.rdict || typeof S.rdict !== "object") S.rdict = {};      /* g202612181936 追記③: 読みの辞書。S.rdict[単語] = { r: 読み }（同期あり kind rdict。読み上げるときだけ置き換え、画面の文字は変えない） */
 if (!S.ttl || typeof S.ttl !== "object") S.ttl = {};      /* g202612181550 (4): 題名の変更。S.ttl[カードid] = { t: 新しい題名, ts }（同期あり kind ttl） */
@@ -1042,10 +1037,11 @@ function progOf(c){ const r = S.pg && S.pg[c.id]; return r && PGL[r.v] ? r.v : l
 function pgSet(c, v){ if (!S.pg) S.pg = {}; S.pg[c.id] = { v }; st("pg", c.id); save(); }
 const noG = () => S.noG !== false;   /* 既定=自信あり◎のカードを再生から外す（ブラウザの絞り込みで「自信あり」を選べば見られる） */
 function pgOk(c){ return S.pgSel.length ? S.pgSel.includes(progOf(c)) : !(noG() && progOf(c) === "g"); }
+function pgTap(c, k){ if (progOf(c) === k && S.pg && S.pg[c.id]) return; pgSet(c, k); renderPg(); renderGrade(); if ($("app").classList.contains("cb")) renderCb(); }
 function renderPg(){
   const bar = $("pgBar"), c = card(); if (!bar || !c) return; bar.innerHTML = ""; const cur = progOf(c);
   PGORD.forEach(k => { const b = mkBtn("cs pg-" + k + (cur === k ? " on" : ""), PGL[k]); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", cur === k ? "true" : "false"); b.dataset.pg = k;
-    b.onclick = () => { if (progOf(c) === k && S.pg[c.id]) return; pgSet(c, k); renderPg(); renderGrade(); if ($("app").classList.contains("cb")) renderCb(); }; bar.append(b); });
+    b.onclick = () => pgTap(c, k); bar.append(b); });
 }
 function renderPgFilter(){
   const box = $("fPg"); if (!box) return; box.innerHTML = "";
@@ -1060,10 +1056,11 @@ function migratePg(byId){
   S.pgBak = bak; S.pgMig = 1;
 }
 let csDirty = false;
+function csTap(c, k){ csNow = true; if (csOf(c) === k){ try { csGrDraw(); } catch(e){} return; } csSet(c, k); csDirty = !!S.csSel.length; renderCs(); if (k === "m") fixAsk(c); try { csGrDraw(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); }
 function renderCs(){
   const bar = $("csBar"), c = card(); if (!bar || !c) return; bar.innerHTML = ""; const cur = csOf(c);
   CSORD.forEach(k => { const b = mkBtn("cs cs-" + k + (cur === k ? " on" : ""), CSL[k]); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", cur === k ? "true" : "false"); b.dataset.cs = k;
-    b.onclick = () => { csNow = true; if (csOf(c) === k){ try { csGrDraw(); } catch(e){} return; } csSet(c, k); csDirty = !!S.csSel.length; renderCs(); if (k === "m") fixAsk(c); try { csGrDraw(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); }; bar.append(b); });
+    b.onclick = () => csTap(c, k); bar.append(b); });
 }
 /* g202612091246 ⑩: 親カード（このカードを使う前に必ず先に使う論証）。題名の下に『親：…』と『＋親カード』 */
 function renderPar(){ const box = $("cpar"), c = card(); if (!box || !c) return; box.innerHTML = ""; const p = parOf(c.id), pc = p ? CARDS.find(x => x.id === p) : null;
@@ -2429,8 +2426,9 @@ function baseImp(c){ return c.imp === 4 ? (c.imp0 || 3) : c.imp; }
 /* 科目と重要度も同じ。画面で変えた分はこの端末が覚えていて、「直した内容を書き出す」でPCの「重要度一覧.txt」に入る */
 function impOf(c){ const v = S.imp[c.id] || c.imp; return v === 4 ? baseImp(c) : v; }
 function deckOf(c){ return S.deckOv[c.id] || c.deck; }
-function setImp(v){ const c = card(); if (v === c.imp) delete S.imp[c.id]; else S.imp[c.id] = v; st("imp", c.id); save(); render(); }
-function setDeck(v){ const c = card(); if (v === c.deck) delete S.deckOv[c.id]; else S.deckOv[c.id] = v; S.decks[v] = S.decks[v] !== false; st("deck", c.id); save(); render(); }
+function metaPaint(c){ if (!card() || card().id !== c.id) return; if (playing){ $("selDeck").value = deckOf(c); $("selImp").value = String(impOf(c)); renderTags(); } else render(); }
+function setImp(v, c = card()){ if (v === c.imp) delete S.imp[c.id]; else S.imp[c.id] = v; st("imp", c.id); save(); metaPaint(c); }
+function setDeck(v, c = card()){ if (v === c.deck) delete S.deckOv[c.id]; else S.deckOv[c.id] = v; S.decks[v] = S.decks[v] !== false; st("deck", c.id); save(); metaPaint(c); }
 function countLine(){
   const a = S.edits.length, b = Object.keys(S.imp).length, d = Object.keys(S.deckOv).length;
   const t = Object.keys(S.cv).length, g = Object.keys(S.tags).length;
@@ -2663,21 +2661,82 @@ function lockMsg(){ toast("編集ロック中です。タグを外すと編集�
 function editOn(){ return !isLocked() && !editing && !xpOn && !FX.on; }
 let lockWas = null;
 function lockSync(){ const l = isLocked(); if (l === lockWas) return; lockWas = l; if (edEl){ try { commit(); } catch(e){} } blkLevel = ""; blkU = null; dbMode = false; try { ctxClose(); } catch(e){} txMode = editOn(); try { blkDraw(); render(); } catch(e){} }
-/* 起案チェックから自動で付くタグ（出題・関連判例の名前）。S.tags には入れない（取り込んだ起案データから毎回作る）。押すと絞り込み、×では外せない */
+/* g202612271923 (3): 出題の情報(どの年度に出たか・何回か)を決めるのは Exam だけ。タグ・表の「出題」・題名の下の「出題」・過去問のプレイリストは、全部ここを見る。
+   年度=自分で付けたタグ(予R4 など。S.tags)＋起案チェックの年度。起案チェックの年度を外したときは S.kov の yr を空にする(同期あり。元の CSV の記録は残るので、付け直すと戻る)。回数は年度の数から毎回数える */
+const CNT_RE = /^出題\d+回$/;
+const Exam = {
+  RE: /^(予|司|旧)([RHS])(\d{1,2})$/,
+  tag(yr){ const y = String(yr || "").trim(), m = y.match(/^(.*?)[(（]\s*\d{4}\s*[・･]\s*([RHSrhs]\d+)\s*[)）]/); if (!m) return y;
+    const nm = m[1].trim(); return (/予備/.test(nm) ? "予" : /旧司/.test(nm) ? "旧" : /司法/.test(nm) ? "司" : (nm.charAt(0) || "予")) + m[2].toUpperCase(); },
+  year(t){ const m = String(t).match(this.RE); return m ? { R: 2018, H: 1988, S: 1925 }[m[2]] + +m[3] : 0; },
+  sort(a){ return a.sort((x, y) => this.year(y) - this.year(x) || (x < y ? -1 : 1)); },
+  ents(c){ return S.kian && Object.keys(S.kian).length ? kEff(c) : []; },
+  own(c){ return tagsOf(c).filter(t => this.RE.test(t)); },
+  years(c){ return memoGet("yrs", c, c => this.sort([...new Set(this.own(c).concat(this.ents(c).map(e => this.tag(e.yr)).filter(Boolean)))])); },
+  off(c, t){ return !this.years(c).includes(t) && this.ents(c).some(e => this.tag(e.base.yr) === t); },
+  count(c){ return this.years(c).filter(t => this.RE.test(t)).length; },
+  all(){ const y = new Date().getFullYear(), a = []; for (let n = 2011; n <= y; n++) a.push("予" + (n > 2018 ? "R" + (n - 2018) : "H" + (n - 1988))); CARDS.forEach(c => this.years(c).forEach(t => { if (!a.includes(t)) a.push(t); })); return this.sort(a); },
+  set(c, t, on){
+    if (this.years(c).includes(t) === !!on) return false;
+    const ov = () => { if (!S.kov) S.kov = {}; return S.kov[c.id] || (S.kov[c.id] = {}); };
+    if (on){
+      const back = this.ents(c).filter(e => !e.yr && this.tag(e.base.yr) === t);
+      if (back.length){ const m = ov(); back.forEach(e => { delete m[e.ek].yr; if (!Object.keys(m[e.ek]).length) delete m[e.ek]; }); if (!Object.keys(m).length) delete S.kov[c.id]; st("kov", c.id); }
+      else bulkSetTags(c, tagsOf(c).concat([t]));
+    } else {
+      if (tagsOf(c).includes(t)) bulkSetTags(c, tagsOf(c).filter(x => x !== t));
+      const hit = this.ents(c).filter(e => this.tag(e.yr) === t);
+      if (hit.length){ const m = ov(); hit.forEach(e => { m[e.ek] = Object.assign({}, m[e.ek], { yr: "" }); }); st("kov", c.id); }
+      KianPl.drop(c, t);
+    }
+    save(); return true;
+  }
+};
+/* 自動で付くタグ（出題年度・回数・関連判例の名前）。S.tags には入れず、毎回作る */
 function autoTagsOf(c){
-  if (!S.kian || !Object.keys(S.kian).length) return [];
-  const ents = kEff(c); if (!ents.length) return [];
-  const out = []; const add = t => { t = String(t || "").trim(); if (t && !out.includes(t)) out.push(t); };
-  /* g202612181936 追記②：過去問のタグは『試験名+年度』だけ（予R4・予H29。1年度＝1タグ。科目は入れない＝科目のタグで絞る）。出題回数は別のタグ『出題3回』（年度の数）。 */
-  const yrs = [];
-  ents.forEach(e => { const y = String(e.yr || "").trim(); if (!y) return; const m = y.match(/^(.*?)[(（]\s*\d{4}\s*[・･]\s*([RHSrhs]\d+)\s*[)）]/);
-    if (!m) { add(y); return; }
-    const nm = m[1].trim(), pre = /予備/.test(nm) ? "予" : /旧司/.test(nm) ? "旧" : /司法/.test(nm) ? "司" : (nm.charAt(0) || "予"), t = pre + m[2].toUpperCase();
-    if (!yrs.includes(t)) yrs.push(t); add(t); });
-  if (yrs.length && !tagsOf(c).some(t => /^出題\d+回$/.test(t))) add("出題" + yrs.length + "回");
-  ents.forEach(e => (e.r.hj || []).forEach(h => add(h.n)));
+  const out = [], add = t => { t = String(t || "").trim(); if (t && !out.includes(t)) out.push(t); };
+  Exam.years(c).forEach(add); if (Exam.count(c)) add("出題" + Exam.count(c) + "回");
+  Exam.ents(c).forEach(e => (e.r.hj || []).forEach(h => { if (h.n) KMAP.hj.add(String(h.n).trim()); add(h.n); }));
   return out;
 }
+/* カードの科目：主の科目(deckOf)＋自分で足した科目(タグ『科目：○○』。S.tags) */
+const Subj = {
+  extra(c){ const d = deckOf(c); return tagsOf(c).filter(t => t.startsWith("科目：") && t !== "科目：" + d).map(t => t.slice(3)); },
+  of(c){ return [deckOf(c)].concat(this.extra(c)); },
+  tap(c, d){ const ex = this.extra(c), main = deckOf(c);
+    if (d === main){ if (!ex.length) return false; bulkSetTags(c, tagsOf(c).filter(t => t !== "科目：" + ex[0] && t !== "科目：" + d)); setDeck(ex[0], c); }
+    else bulkSetTags(c, ex.includes(d) ? tagsOf(c).filter(t => t !== "科目：" + d) : tagsOf(c).concat(["科目：" + d]));
+    save(); return true; }
+};
+/* g202612271923 (2): タグの区分。並び・見出し・短い名前・条件『種類ごと』の「種類」を、ここ1か所で決める */
+const TagCat = {
+  ORD: ["進捗", "復習", "科目", "重要度", "出題", "出題回数", "状態", "ミスの種類", "その他", "条文", "プレイリスト", "判例"],
+  of(t){ t = String(t); if (t === NOTAG) return "その他"; if (t === "追加推奨") return "復習"; if (isPlTag(t)) return "プレイリスト";
+    const p = SYSP.find(x => t.startsWith(x)); if (p) return p.slice(0, -1);
+    if (CNT_RE.test(t)) return "出題回数"; if (Exam.RE.test(t) || /^(予備|司法|旧司).*\d{4}/.test(t)) return "出題";
+    if (/^ミスの種類[:：]/.test(t)) return "ミスの種類"; if (/^条文[:：]/.test(t)) return "条文";
+    if (!KMAP || KMAP.ref !== CARDS) kBuild(); return KMAP.hj.has(t) ? "判例" : "その他"; },
+  label(t){ if (t === NOTAG) return "タグなし"; const k = this.of(t);
+    return k === "判例" ? t.replace(/^\d{2}[ab]?:\d{2}[ab]?\.(?:\d\.[0a]\s)?[a-z]?\d{2,3}\s+/, "") : k === "プレイリスト" ? t.slice(PLP.length) : ["進捗", "科目", "重要度", "状態", "ミスの種類", "条文"].includes(k) ? t.slice(k.length + 1) : t; },
+  full(t){ return ["判例", "その他"].includes(this.of(t)) ? this.label(t) : t; },
+  pos(k, t){ const l = this.label(t); return k === "進捗" ? PGORD.findIndex(g => PGL[g].startsWith(l)) : k === "科目" ? deckNo(l) : k === "状態" ? CSORD.findIndex(g => CSL[g] === l) : k === "出題" ? -Exam.year(t) : 0; },
+  sort(k, arr, n){ return arr.slice().sort((a, b) => (a === NOTAG) - (b === NOTAG) || this.pos(k, a) - this.pos(k, b) || (k === "その他" && n ? n[b] - n[a] : 0) || a.localeCompare(b, "ja", { numeric: true })); },
+  group(names, n){ const g = {}; names.forEach(t => { const k = this.of(t); (g[k] = g[k] || []).push(t); }); return this.ORD.filter(k => g[k]).map(k => [k, this.sort(k, g[k], n)]); },
+  /* 1枚のカードのタグを区分の順に並べる */
+  line(arr){ return this.group(arr).flatMap(x => x[1]); },
+  /* 区分ごとの札の一覧。タグの窓・プレイヤーのタグの窓・まとめて足す/外す窓で共用。o = { n:枚数, on(t):"on"|"not"|"", tap(t), shut:閉じている区分の Set, head(k):見出しの添え字, all:閉じない } */
+  draw(box, groups, o){ const act = document.activeElement, fk = act && box.contains(act) ? act.dataset.t || act.dataset.sec : null; box.innerHTML = "";
+    groups.forEach(([k, arr]) => { const shut = !o.all && o.shut && o.shut.has(k), nOn = arr.filter(t => o.on(t)).length, sec = el("div", "tgsec"); sec.dataset.k = k;
+      const h = mkBtn("tgsech", (shut ? "▸ " : "▾ ") + k + (o.head && o.head(k) || "") + (shut ? "（" + arr.length + "）" : "") + (nOn && shut ? " ✔" + nOn : ""), () => { if (o.shut.has(k)) o.shut.delete(k); else o.shut.add(k); this.draw(box, groups, o); }); h.dataset.sec = k; h.setAttribute("aria-expanded", shut ? "false" : "true"); sec.append(h);
+      if (!shut){ const w = el("div", "tgset"); arr.forEach(t => { const s0 = o.on(t), b = setOn(mkBtn("tagc" + (s0 === "not" ? " not" : ""), this.label(t), () => o.tap(t)), s0 === "on"); b.dataset.t = t; if (s0 === "not") b.setAttribute("aria-label", this.label(t) + "を除く"); if (o.n && o.n[t] != null) b.append(el("small", "", String(o.n[t]))); w.append(b); }); sec.append(w); }
+      box.append(sec); });
+    if (fk != null){ const f = [...box.querySelectorAll("button")].find(b => (b.dataset.t || b.dataset.sec) === fk); if (f) f.focus({ preventScroll: true }); } }
+};
+/* 手で付けてあった『出題N回』のうち、同じカードの年度タグの数と同じもの(年度から数えれば分かるもの)だけを外す。外す前のタグは S.tagBak に控える。時刻は1だけ進める(あとから直したタグには負ける) */
+function tagMigrate(){ let n = 0;
+  CARDS.forEach(c => { const cur = tagsOf(c), y = new Set(Exam.own(c)).size; if (!y) return; const nx = cur.filter(t => t !== "出題" + y + "回"); if (nx.length === cur.length) return;
+    if (!S.tagBak) S.tagBak = {}; S.tagBak[c.id] = cur.slice(); S.tags[c.id] = nx; const k = "tag:" + c.id; S.ts[k] = (S.ts[k] || 0) + 1; n++; });
+  if (n) save(); return n; }
 /* 進捗・状態・重要度・科目も、タグの一覧と検索で同じように使える（1枚に1つだけ付く「選択式のタグ」。カードの題名の下には出さない） */
 const SYSP = ["進捗：", "状態：", "重要度：", "科目：", "追加推奨"];
 /* g202612091651 ⑥ 学習間隔：最後の『覚えていた？』（S.rev[id] の d=日・g=記憶度・s=別の日に○◎が続いた回数）から次回の日を決める。
@@ -2688,7 +2747,7 @@ function revDue(c){ const r = S.rev && S.rev[c.id]; if (!r || !r.d || !REV_DAYS[
   if ((r.g === "o" || r.g === "g") && (r.s || 0) > 1) n = Math.min(REV_MAX, n * Math.pow(2, Math.min(r.s, 6) - 1));
   const d = new Date(r.d + "T00:00:00"); if (isNaN(d)) return ""; d.setDate(d.getDate() + n); return dayKey(d); }
 function revRec(c){ const due = revDue(c); if (!due) return false; const t = new Date(); t.setDate(t.getDate() + REV_LEAD); return due <= dayKey(t); }
-function revAutoPl(){ if (S.revPl === false || typeof CARDS === "undefined" || !CARDS.length) return 0; const k = plCurK() === PL_TODAY ? "main" : plCurK(), d = plData(k), have = new Set(d.ids), add = [];
+function revAutoPl(){ if (S.revPl === false || typeof CARDS === "undefined" || !CARDS.length) return 0; const k = plCurK() === PL_TODAY || KianPl.is(plCurK()) ? "main" : plCurK(), d = plData(k), have = new Set(d.ids), add = [];
   CARDS.forEach(c => { if (!revRec(c)) return; const r = S.rev[c.id], due = revDue(c); if (have.has(c.id) || r.pa === due) return; add.push(c.id); r.pa = due; st("rev", c.id); });
   if (!add.length) return 0; plAddIds(k, add, false); try { toast("追加推奨 " + add.length + " 枚を、プレイリスト『" + plLabel(k) + "』の最後に足しました", "ok", 5000); } catch(e){} return add.length; }
 function sysTags0(c){ const o = ["進捗：" + PGL[progOf(c)].replace(/[×△○◎]/g, ""), "状態：" + CSL[csOf(c)], "重要度：" + impOf(c), "科目：" + deckOf(c)]; if (revRec(c)) o.push("追加推奨"); return o; }
@@ -2699,7 +2758,7 @@ function isPlTag(t){ return String(t).startsWith(PLP); }
 function plLabel(k){ return k === "main" ? "メイン" : k; }
 function plKeyOf(label){ label = String(label || "").trim(); return label === "メイン" ? "main" : label; }
 function plNorm(n){ return String(n || "").normalize("NFKC").replace(/^プレイリスト[：:]\s*/, "").replace(/[\s\u0001\u0002|]+/g, " ").trim().slice(0, 30).replace(/^(__proto__|constructor|prototype)$/, "$1_"); }
-function plKeys(){ const ks = Object.keys(S.pl || {}).filter(k => S.pl[k] && (S.pl[k].ids || []).length); if (!ks.includes("main")) ks.unshift("main"); return ["main"].concat(ks.filter(k => k !== "main").sort((a, b) => a.localeCompare(b, "ja"))); }
+function plKeys(){ const ks = Object.keys(S.pl || {}).filter(k => S.pl[k] && (S.pl[k].ids || []).length); if (!ks.includes("main")) ks.unshift("main"); return ["main"].concat(ks.filter(k => k !== "main").sort((a, b) => KianPl.is(a) - KianPl.is(b) || a.localeCompare(b, "ja", { numeric: true }))); }
 let plMapC = null, plMapK = "";
 function plMap(){ const key = Object.keys(S.pl || {}).map(k => k + ":" + (S.ts["pl:" + k] || 0) + ":" + ((S.pl[k] && S.pl[k].ids) || []).length).join("|");
   if (plMapC && key === plMapK) return plMapC; const m = {}; Object.keys(S.pl || {}).forEach(k => ((S.pl[k] && S.pl[k].ids) || []).forEach(id => (m[id] = m[id] || []).push(PLP + plLabel(k)))); plMapK = key; return plMapC = m; }
@@ -2710,13 +2769,13 @@ function plDelIds(k, ids){ const d = plData(k); plPut({ ids: d.ids.filter(id => 
 function splitPlTags(arr){ const pl = [], tg = []; arr.forEach(t => { if (/^プレイリスト[：:]/.test(String(t).normalize("NFKC").replace(/^\s+/, "")) || isPlTag(t)){ const n = plNorm(t); if (n) pl.push(plKeyOf(n)); } else tg.push(t); }); return { pl, tg }; }
 /* g202612251651 (5): 1回の処理(並べる・検索・一覧)の間だけ、カードごとのタグの計算結果を使い回す。処理が終わると捨てるので、直したあとに古い値が残らない */
 let tagMemo = null;
-function memoRun(f){ if (tagMemo) return f(); tagMemo = { all: new Map(), sys: new Map(), fil: new Map() }; try { return f(); } finally { tagMemo = null; } }
+function memoRun(f){ if (tagMemo) return f(); tagMemo = { all: new Map(), sys: new Map(), fil: new Map(), yrs: new Map() }; try { return f(); } finally { tagMemo = null; } }
 function memoGet(k, c, f){ if (!tagMemo) return f(c); const m = tagMemo[k]; let v = m.get(c); if (v === undefined){ v = f(c); m.set(c, v); } return v; }
 function allTagsOf(c){ return memoGet("all", c, allTags0); }
 function sysTagsOf(c){ return memoGet("sys", c, sysTags0); }
 function tagsForFilter(c){ return memoGet("fil", c, tagsFil0); }
-function allTags0(c){ const u = tagsOf(c), a = autoTagsOf(c); return a.length ? u.concat(a.filter(t => !u.includes(t))) : u; }
-function tagsFil0(c){ const p = plTagsOf(c); return allTagsOf(c).concat(sysTagsOf(c), p); }
+function allTags0(c){ const a = autoTagsOf(c), u = Exam.count(c) ? tagsOf(c).filter(t => !CNT_RE.test(t)) : tagsOf(c); return a.length ? u.concat(a.filter(t => !u.includes(t))) : u; }
+function tagsFil0(c){ const p = plTagsOf(c); return [...new Set(allTagsOf(c).concat(sysTagsOf(c), p))]; }
 function sameArr(a, b){ return a.length === b.length && a.every((v, i) => v === b[i]); }
 function indexOf(c){
   const v = S.cv[c.id], key = (v ? v.stamp : "") + "|" + deckOf(c) + "|" + allTagsOf(c).join(",") + "|" + sysTagsOf(c).join(","), e = sidx[c.id];
@@ -2730,8 +2789,8 @@ function qOk(c){ if (!S.q) return true; const w = words(), n = indexOf(c).norm; 
 function tagFold(t){ return normQ(t).replace(/[\s\u3000]+/g, ""); }
 function tagQok(c){ if (!S.tagQ) return true; const q = tagFold(S.tagQ); return tagsForFilter(c).some(t => tagFold(t).includes(q)); }   /* タグ検索の言葉：部分一致（『会社』で『会社法』も当たる） */
 function tagOk(c){ return tagQok(c) && tagOk0(c); }
-/* タグの種類（条件『種類ごと』で使う）。選択式のタグ（科目・重要度・進捗・状態）は1種類ずつ、プレイリストで1種類、自分のタグ・自動タグ・タグなしで1種類 */
-function tagKind(k){ if (k === NOTAG) return "own"; const g = SYSP.find(x => String(k).startsWith(x)); return g || (isPlTag(k) ? PLP : "own"); }
+/* タグの種類（条件『種類ごと』で使う）＝画面の区分（TagCat）と同じ */
+function tagKind(k){ return TagCat.of(k); }
 function tagRule(){ return ["auto", "any", "all"].includes(S.tagRule) ? S.tagRule : "auto"; }
 function tagOk0(c){
   if (!S.tagSel.length) return true; const t = tagsForFilter(c), nt = allTagsOf(c);
@@ -2744,7 +2803,7 @@ function tagOk0(c){
 }
 /* いまのタグの条件を、ふつうの言葉で（例: 「（科目：刑法 または 科目：刑訴法） かつ 状態：確認中。除く: 進捗：自信あり」） */
 function tagCondText(){
-  const nm = t => t === NOTAG ? "タグなし" : t, sel = S.tagSel, r = tagRule(), not = S.tagNot || [];
+  const nm = t => TagCat.full(t), sel = S.tagSel, r = tagRule(), not = (S.tagNot || []).map(nm);
   let a = "";
   if (sel.length){
     if (r === "any") a = sel.map(nm).join(" または ");
@@ -2776,12 +2835,18 @@ function plSum(){
   if (sc === "all"){ b.textContent = "全カードを再生中（" + list.length + " 枚中 " + (pi + 1) + " 枚目）"; return; }
   b.textContent = (sc === "pl" ? "プレイリスト「" + plLabel(plCurK()) + "」が空なので、いまの絞り込みで再生しています。" : "") + "いまの絞り込み: " + filtText() + "（" + list.length + " 枚中 " + (pi + 1) + " 枚目）";
 }
+/* g202612271923 (2)④: 枚数は2つだけ。『該当』=検索とタグの条件に合う枚数、『再生』=プレイヤーが流す枚数(再生する範囲で決まる)。前は、上の「○枚が対象」に『再生』の枚数を出していたので、プレイリストを再生中だと下の表の枚数と食い違っていた */
+const Count = {
+  match(){ return (tagMemo && tagMemo.base || baseList(false)).length; },
+  play(){ const sc = scopeOf(), p = sc === "pl" ? plIdx().length : 0; if (SES.on) return [list.length, SES.label]; if (p) return [p, "プレイリスト「" + plLabel(plCurK()) + "」"]; if (sc === "all") return [CARDS.length, "全カード"]; const m = this.match(); return m ? [m, "該当のカード"] : [CARDS.length, "全カード"]; },
+  paint(){ const box = $("cbNum"); box.innerHTML = ""; const m = this.match(), [p, from] = this.play();
+    box.append(el("b", "", "該当 " + m + "枚"), el("span", "small", "再生 " + p + "枚・" + from));
+    if (m && from !== "該当のカード") box.append(mkBtn("grad", "該当をプレイヤーへ", () => { SES.on = false; S.scope = "filter"; $("scopeSel").value = "filter"; save(); buildList(); openCardAt(list[0]); }, { id: "cbPlayHit" }));
+    const t = $("tagDlgT"); if (t) t.textContent = "🏷 タグを選択　該当 " + m + "枚"; }
+};
 function renderSearch(none){
-  lastNone = !!none; const has = !!(S.q || S.tagSel.length || S.tagQ);
-  hide($("qX"), !S.q); hide($("qInfo"), !has);
-  if (has){ const tn = S.tagSel.map(t => t === NOTAG ? "タグなし" : t).join("、"), lab = [S.q ? "「" + S.q + "」" : "", S.tagSel.length ? "タグ「" + tn + "」" : "", S.tagQ ? "タグ検索「" + S.tagQ + "」" : ""].filter(Boolean).join(" ＋ ");
-    $("qCnt").textContent = lab + " で " + (none ? 0 : list.length) + " 枚が対象です"; }
-  plSum(); if ($("app").classList.contains("cb")) renderCb();
+  lastNone = !!none; hide($("qX"), !S.q);
+  plSum(); memoRun(() => Count.paint()); if ($("app").classList.contains("cb")) renderCb();
 }
 function refilter(){ const keep = card().id; buildList(keep); if (card().id !== keep){ stop(); load(false); } }
 function doSearch(){ if (typeof tqOn !== "undefined" && tqOn){ S.tagQ = $("qIn").value.trim(); save(); renderTagFilter(); refilter(); renderTagSug(); return; } S.q = $("qIn").value.trim(); save(); memoRun(refilter); }
@@ -2790,7 +2855,6 @@ $("qGo").onclick = doSearch;
 $("qIn").onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); doSearch(); $("qIn").blur(); } };
 $("qIn").onchange = doSearch;
 $("qClr").onclick = () => { S.q = ""; S.tagSel = []; S.tagQ = ""; $("qIn").value = ""; $("tqIn").value = ""; save(); renderTagFilter(); refilter(); };
-$("tagMode").onchange = e => tagRuleSet(e.target.value);
 document.querySelectorAll("#tagRuleRow button[data-tr]").forEach(b => b.onclick = () => tagRuleSet(b.dataset.tr));
 /* 状態ですぐ絞る：押すと『状態：○○』のタグを選ぶ／外す（作業の流れ：確認中を絞る→修正必須→完成） */
 function renderQuick(){ const row = $("quickRow"); if (!row) return;   /* g202612091246 ⑤: 『状態ですぐ絞る』の欄は削除（タグを選択の窓の『状態』から選ぶ） */ row.querySelectorAll("button").forEach(b => b.remove());
@@ -2799,50 +2863,35 @@ function renderQuick(){ const row = $("quickRow"); if (!row) return;   /* g20261
 function allTags(){ const n = {}; CARDS.forEach(c => allTagsOf(c).forEach(t => n[t] = (n[t] || 0) + 1)); return n; }
 function allTagsF(){ const n = {}; CARDS.forEach(c => tagsForFilter(c).forEach(t => n[t] = (n[t] || 0) + 1)); return n; }
 /* タグの絞り込み：ふだんは閉じておく（「タグ ▼」で開く）。開くと、一覧を絞る欄・チェックボックスの一覧（枚数つき。高さに上限があり、中でスクロール）・選んだタグのチップ。自分のタグと、起案から自動で付くタグ（出題・関連判例）は見出しで分ける */
-let tagOpen = false, tkCur = null, tqFindOn = false;
+let tagOpen = false;
+/* タグの窓。区分ごとの札を押すと「含む」か「除く」に入る(もう一度押すと外れる) */
+const TagWin = {
+  mode: "inc", shut: new Set(["プレイリスト", "判例"]),
+  tap(t){ if (this.mode === "not" && t !== NOTAG){ tagNotSet(t, !(S.tagNot || []).includes(t)); return; }
+    if ((S.tagNot || []).includes(t)){ tagIncSet(t); return; }
+    S.tagSel = S.tagSel.includes(t) ? S.tagSel.filter(v => v !== t) : S.tagSel.concat([t]); save(); renderTagFilter(); refilter(); },
+  draw(n){ const q = tagFold($("tqIn").value), none = CARDS.filter(c => !allTagsOf(c).length).length; if (none) n[NOTAG] = none;
+    document.querySelectorAll("#tagInc button").forEach(b => setOn(b, b.dataset.v === this.mode));
+    const names = Object.keys(n).filter(t => !q || tagFold(TagCat.label(t)).includes(q) || tagFold(t).includes(q));
+    TagCat.draw($("tagList"), TagCat.group(names, n), { n, shut: this.shut, all: !!q, on: t => S.tagSel.includes(t) ? "on" : (S.tagNot || []).includes(t) ? "not" : "", tap: t => this.tap(t) });
+    if (!names.length) $("tagList").append(el("div", "small", "一致するタグはありません。")); }
+};
+document.querySelectorAll("#tagInc button").forEach(b => b.onclick = () => { TagWin.mode = b.dataset.v; renderTagFilter(); });
 function renderTagFilter(){ return memoRun(renderTagFilter0); }
 function renderTagFilter0(){
-  const n = allTagsF(), names = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1));
-  S.tagSel = S.tagSel.filter(t => t === NOTAG || t in n);
-  $("tagSumm").textContent = names.filter(t => !isSysTag(t)).length ? names.filter(t => !isSysTag(t)).length + " 種類" + (S.tagSel.length ? "・" + S.tagSel.length + " 個を選択中" : "") : "タグはまだありません";
+  const n = allTagsF(); S.tagSel = S.tagSel.filter(t => t === NOTAG || t in n);
   const ch = $("tagChips"); ch.innerHTML = "";
   if (S.tagQ){ const b = mkBtn("tgchip", "タグ検索「" + S.tagQ + "」を含む ×"); b.setAttribute("aria-label", "タグ検索の言葉を外す"); b.onclick = () => { S.tagQ = ""; if (tqOn) $("qIn").value = ""; save(); renderTagFilter(); refilter(); renderTagSug(); }; ch.append(b); }
-  S.tagSel.forEach(t => { const nm = t === NOTAG ? "タグなし" : t, w = el("span", "tgcw"), b = mkBtn("tgchip" + (isPlTag(t) ? " tgpl" : ""), nm + " ×"); b.setAttribute("aria-label", nm + " の選択を外す");
+  TagCat.line(S.tagSel).forEach(t => { const nm = TagCat.full(t), w = el("span", "tgcw"), b = mkBtn("tgchip" + (isPlTag(t) ? " tgpl" : ""), nm + " ×"); b.setAttribute("aria-label", nm + " の選択を外す");
     b.onclick = () => { S.tagSel = S.tagSel.filter(v => v !== t); save(); renderTagFilter(); refilter(); }; w.append(b);
-    if (t !== NOTAG){ const f = mkBtn("tgflip", "→除く"); f.title = "このタグが付いたカードを外す条件に切り替える"; f.setAttribute("aria-label", nm + " を除く条件に切り替える"); f.onclick = () => tagNotSet(t, true); w.append(f); }
+    if (t !== NOTAG){ const f = mkBtn("tgflip", "→除く"); f.setAttribute("aria-label", nm + " を除く条件に切り替える"); f.onclick = () => tagNotSet(t, true); w.append(f); }
     ch.append(w); });
-  (S.tagNot || []).forEach(t => { const w = el("span", "tgcw not"), b = mkBtn("tgchip tgnot", "除く：" + t + " ×"); b.setAttribute("aria-label", t + " を除く条件を外す"); b.onclick = () => tagNotSet(t, false); w.append(b);
-    const f = mkBtn("tgflip", "→含む"); f.title = "このタグが付いたカードを表示する条件に切り替える"; f.setAttribute("aria-label", t + " を表示する条件に切り替える"); f.onclick = () => tagIncSet(t); w.append(f); ch.append(w); });
+  (S.tagNot || []).forEach(t => { const nm = TagCat.full(t), w = el("span", "tgcw not"), b = mkBtn("tgchip tgnot", "除く：" + nm + " ×"); b.setAttribute("aria-label", nm + " を除く条件を外す"); b.onclick = () => tagNotSet(t, false); w.append(b);
+    const f = mkBtn("tgflip", "→含む"); f.setAttribute("aria-label", nm + " を表示する条件に切り替える"); f.onclick = () => tagIncSet(t); w.append(f); ch.append(w); });
   if (!(S.tagNot || []).includes(pgTagG())){ const b = mkBtn("tgchip", "＋自信あり◎を除く（既定にもどす）", () => tagNotSet(pgTagG(), true), { id: "tagNotDef" }); ch.append(b); }
-  const tr = tagRule(); $("tagMode").value = tr;
-  $("tagModeNote").textContent = tr === "all" ? "（いまは: 選んだタグが全部ついているカードに絞ります）" : tr === "any" ? "（いまは: 選んだタグのどれか1つでもついているカードに絞ります）" : "（いまは: 同じ種類のタグはどれか、違う種類どうしは全部、で絞ります）";
-  document.querySelectorAll("#tagRuleRow button[data-tr]").forEach(b => setOn(b, b.dataset.tr === tr));
+  const tr = tagRule(); document.querySelectorAll("#tagRuleRow button[data-tr]").forEach(b => setOn(b, b.dataset.tr === tr));
   hide($("tagRuleRow"), S.tagSel.length < 2 && tr === "auto");
-  const cn = tagCondText(); $("tagRuleNote").textContent = cn ? "いまのタグの条件 → " + cn : ""; hide($("tagRuleNote"), !cn);
-  renderQuick();
-  if (!tagOpen) return;
-  const q = normQ($("tqIn").value).replace(/[\s\u3000]+/g, ""), match = t => !q || normQ(t).replace(/[\s\u3000]+/g, "").includes(q);
-  const own = new Set(); CARDS.forEach(c => tagsOf(c).forEach(t => own.add(t)));
-  const none = CARDS.filter(c => !allTagsOf(c).length).length, box = $("tagList"); box.innerHTML = "";
-  const item = (t, label, cnt) => { const l = el("label", "tgi"), i = el("input"); i.type = "checkbox"; i.checked = S.tagSel.includes(t);
-    i.onchange = () => { S.tagSel = i.checked ? S.tagSel.concat([t]) : S.tagSel.filter(v => v !== t); save(); renderTagFilter(); refilter(); };
-    const sp = el("span", "small"); sp.textContent = " " + cnt + "枚"; l.append(i, document.createTextNode(" " + label), sp);
-    if (t !== NOTAG){ const nb = mkBtn("tgnotb"); const isN = (S.tagNot || []).includes(t); nb.textContent = isN ? "除く中（戻す）" : "除く"; setOn(nb, isN); nb.title = "このタグが付いたカードを外す"; nb.onclick = e => { e.preventDefault(); e.stopPropagation(); tagNotSet(t, !isN); }; l.append(document.createTextNode(" "), nb); }
-    return l; };
-  /* g202612091246 ⑤: 先に種類（状態・科目・重要度・進捗・プレイリスト・自分のタグ・自動タグ）を選び、その中のタグの一覧を出す。『戻る』で種類の選択へ。『タグを検索』では全部の種類から名前で探す */
-  const TK = [["状態", t => t.startsWith("状態：")], ["科目", t => t.startsWith("科目：")], ["重要度", t => t.startsWith("重要度：")], ["進捗", t => t.startsWith("進捗：")], ["プレイリスト", t => isPlTag(t)], ["自分のタグ", t => own.has(t) && !isSysTag(t) && !isPlTag(t)], ["自動タグ（出題・関連判例）", t => !own.has(t) && !isSysTag(t) && !isPlTag(t)], ["復習", t => t === "追加推奨"]];
-  const kb = $("tkinds"); kb.innerHTML = ""; const finding = tqFindOn && !!q;
-  hide($("tkBack"), finding || tkCur == null); hide(kb, finding || tkCur != null); hide(box, !finding && tkCur == null);
-  if (!finding && tkCur == null){
-    TK.forEach(([h, f], i) => { const arr = names.filter(f), ns = S.tagSel.filter(t => t !== NOTAG && f(t)).length + (i === 5 && S.tagSel.includes(NOTAG) ? 1 : 0); if (!arr.length && i !== 5) return;
-      const b = mkBtn("grad"); b.dataset.tk = String(i); b.textContent = h + "（" + arr.length + "）" + (ns ? "　✔" + ns : ""); b.onclick = () => { tkCur = i; renderTagFilter(); }; kb.append(b); });
-    return; }
-  if (!finding && tkCur === 5) box.append(item(NOTAG, "タグなし", none)); else if (finding && match("タグなし")) box.append(item(NOTAG, "タグなし", none));
-  (finding ? TK : [TK[tkCur]]).map(([h, f]) => [h, names.filter(t => f(t) && match(t))]).forEach(([h, arr]) => {
-    if (!arr.length) return; const hh = el("div", "tgh"); hh.textContent = h + "（" + arr.length + "）"; box.append(hh);
-    arr.slice(0, 300).forEach(t => box.append(item(t, t, n[t])));
-    if (arr.length > 300){ const p = el("div", "small"); p.textContent = "ほか " + (arr.length - 300) + " 個（上の欄に文字を入れると絞れます）"; box.append(p); } });
-  if (!box.childNodes.length){ const p = el("div", "small"); p.textContent = "一致するタグはありません。"; box.append(p); }
+  renderQuick(); if (tagOpen) TagWin.draw(n);
 }
 /* タグ検索：「タグ検索」を押すと、検索ボックスがタグ用に切り替わる（下に「タグを選択」）。もう一度（ボタンは「ワード検索」）で戻る */
 let tqOn = false; const QPH = $("qIn").placeholder;
@@ -2864,36 +2913,46 @@ function setTags(c, arr){
   if (sameArr(arr, c.tags || [])) delete S.tags[c.id]; else S.tags[c.id] = arr;
   st("tag", c.id); save(); renderTags(true); renderTagFilter(); countLine(); lockSync();
 }
-function addTags(raw){
-  const c = card(); let cur = tagsOf(c).slice(), over = false;
-  String(raw).split(/[,、，]/).map(t => /^\s*プレイリスト[：:]/.test(t) ? PLP + plNorm(t) : normTag(t)).filter(t => t && t !== PLP).forEach(t => { if (!cur.includes(t)){ if (isPlTag(t)) cur.push(t); else if (cur.filter(x => !isPlTag(x)).length >= 12) over = true; else cur.push(t); } });
-  const sp = splitPlTags(cur.filter(t => !tagsOf(c).includes(t))); cur = cur.filter(t => !sp.pl.length || !/^プレイリスト[：:]/.test(t));
-  sp.pl.forEach(k => plAddIds(k, [c.id], false));
-  if (sp.pl.length) toast("プレイリスト「" + sp.pl.map(plLabel).join("、") + "」の最後に入れました", "ok", 2500);
-  if (!sameArr(cur, tagsOf(c))) setTags(c, cur); else if (sp.pl.length){ renderTags(true); renderTagFilter(); }
-  if (over) $("editMsg").textContent = "1枚に付けられるタグは12個までです。";
+/* カード1枚のタグを付ける・外す。タグの種類ごとの付け方の違い(出題・プレイリスト・科目)は、ここで1回だけ分ける */
+function tagSet1(c, t, on){ const k = TagCat.of(t);
+  if (k === "出題") Exam.set(c, t, on);
+  else if (k === "プレイリスト") (on ? k2 => plAddIds(k2, [c.id], false) : k2 => plDelIds(k2, [c.id]))(plKeyOf(t.slice(PLP.length)));
+  else { const cur = tagsOf(c); if (cur.includes(t) === !!on) return; if (t === LOCKTAG && !confirm(on ? "編集ロックを付けます。付けると、タグを外すまで、このカードの文や図を直せなくなります（再生と見るのはできます）。付けてよいですか？" : "編集ロックを外します。外すと、このカードの文や図を直せるようになります。外してよいですか？")) return;
+    if (on && cur.length >= 12){ toast("1枚に付けられるタグは12個までです", "ng", 3000); return; } bulkSetTags(c, on ? cur.concat([t]) : cur.filter(v => v !== t)); }
+  tagDone(); }
+function tagDone(){ save(); renderTags(true); renderTagFilter(); countLine(); lockSync(); try { renderKian(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); if (TagSheet.id) TagSheet.draw(); }
+/* g202612271923 (3): プレイヤーのタグの窓。札を押すだけで付く・外れる。再生は止めない。開いたときのカードに付ける(次のカードへ進んでも変わらない) */
+const TagSheet = {
+  id: "", shut: new Set(["プレイリスト"]),
+  open(){ const c = card(); if (!c) return; this.id = c.id; $("tgIn").value = ""; this.draw(); hide($("tgDlg"), false); },
+  close(){ this.id = ""; hide($("tgDlg"), true); },
+  card(){ return CARDS.find(c => c.id === this.id); },
+  tap(c, t){ const k = TagCat.of(t), l = TagCat.label(t);
+    if (k === "科目"){ if (Subj.tap(c, l)) tagDone(); }
+    else if (k === "重要度"){ setImp(+l, c); tagDone(); }
+    else if (k === "状態"){ csTap(c, CSORD.find(x => CSL[x] === l)); tagDone(); }
+    else if (k === "進捗"){ pgTap(c, PGORD[TagCat.pos(k, t)]); tagDone(); }
+    else tagSet1(c, t, !this.has(c, t)); },
+  has(c, t){ return tagsForFilter(c).includes(t); },
+  draw(){ const c = this.card(); if (!c){ this.close(); return; } $("tgT").textContent = c.title;
+    memoRun(() => { const n = allTags(), names = Object.keys(n), rest = k => names.filter(t => TagCat.of(t) === k), miss = KF_TYPES.map(x => "ミスの種類:" + x);
+      const g = [["進捗", PGORD.map(g => "進捗：" + PGL[g].replace(/[×△○◎]/g, ""))], ["科目", DECK_ORDER.concat(Subj.of(c).filter(d => !DECK_ORDER.includes(d))).map(d => "科目：" + d)], ["重要度", [1, 2, 3].map(x => "重要度：" + x)], ["出題", Exam.all()], ["状態", CSORD.map(x => "状態：" + CSL[x])],
+        ["ミスの種類", miss.concat(rest("ミスの種類").filter(t => !miss.includes(t)))], ["その他", TagCat.sort("その他", rest("その他").filter(t => t !== LOCKTAG), n).concat([LOCKTAG])], ["条文", TagCat.sort("条文", rest("条文").filter(t => this.has(c, t)))], ["プレイリスト", plKeys().filter(k => k !== PL_TODAY).map(k => PLP + plLabel(k))]].filter(x => x[1].length);
+      TagCat.draw($("tgList"), g, { shut: this.shut, head: k => k === "出題" && Exam.count(c) ? "　" + Exam.count(c) + "回" : "", on: t => this.has(c, t) ? "on" : "", tap: t => this.tap(c, t) }); }); },
+  add(){ const c = this.card(), v = $("tgIn").value; $("tgIn").value = ""; if (!c) return;
+    v.split(/[,、，]/).map(t => /^\s*プレイリスト[：:]/.test(t) ? PLP + plNorm(t) : normTag(t)).filter(t => t && t !== PLP).forEach(t => { const k = TagCat.of(t); if (["進捗", "重要度", "状態", "復習", "出題回数"].includes(k)) return; if (!this.has(c, t)) (k === "科目" ? this.tap(c, t) : tagSet1(c, t, true)); }); }
+};
+ovlReg("tgDlg", () => TagSheet.close(), "tgClose"); $("tgAdd").onclick = () => TagSheet.add(); $("tgIn").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing){ e.preventDefault(); TagSheet.add(); } else if (e.key === "Escape") TagSheet.close(); };
+function tagPick(t){ S.tagSel = [t]; save(); renderTagFilter(); refilter(); renderSearch(lastNone); toast("タグ「" + TagCat.full(t) + "」が付いたカードに絞り込みました（解除は「検索とタグの絞り込みを外す」）", "ok", 3000); }
+function renderTags(){
+  const c = card(), box = $("tgs"); box.innerHTML = ""; if (!c) return;
+  box.append(mkBtn("tgadd", "タグ", () => TagSheet.open(), { id: "tgOpen" }));
+  const own = tagsOf(c), all = allTagsOf(c).filter(t => t !== "科目：" + deckOf(c)).concat(plTagsOf(c)), L = own.includes(LOCKTAG) ? [LOCKTAG].concat(TagCat.line(all.filter(t => t !== LOCKTAG))) : TagCat.line(all);
+  L.forEach(t => { const k = TagCat.of(t), nm = TagCat.full(t).replace(PLP, "🎵"), auto = !own.includes(t) && k !== "プレイリスト", x = el("span", "tg" + (k === "プレイリスト" ? " pl" : t === LOCKTAG ? " lk" : auto ? " auto" : ""));
+    x.append(mkBtn("tgn", (t === LOCKTAG ? "🔒 " : "") + nm, () => tagPick(t)));
+    if (!auto || k === "出題"){ const r = mkBtn("", "×", () => tagSet1(c, t, false)); r.setAttribute("aria-label", nm + "を外す"); x.classList.add("rm"); x.append(r); }
+    box.append(x); });
 }
-function tagPick(t){ S.tagSel = [t]; save(); renderTagFilter(); refilter(); renderSearch(lastNone); toast("タグ「" + t + "」が付いたカードに絞り込みました（解除は「検索とタグの絞り込みを外す」）", "ok", 3000); }
-function renderTags(keep){
-  const c = card(), box = $("tgs"); box.innerHTML = ""; if (!keep) hide($("tgNew"), true);
-  tagsOf(c).forEach(t => { const x = el("span", "tg"); const nb = mkBtn("tgn", t); nb.title = "押すと、このタグが付いたカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb);
-    if (t === LOCKTAG){ x.classList.add("lk"); nb.textContent = "🔒 " + t; nb.title = "このカードは編集できません（再生・見る・スクロールはできます）。×で外すと編集できます"; }
-    const r = mkBtn("", "×"); r.setAttribute("aria-label", t + "を外す");
-    r.onclick = () => { if (t === LOCKTAG && !confirm("編集ロックを外します。外すと、このカードの文や図を直せるようになります。外してよいですか？")) return; setTags(c, tagsOf(c).filter(v => v !== t)); }; x.append(r); box.append(x); });
-  plTagsOf(c).forEach(t => { const x = el("span", "tg pl"); const nb = mkBtn("tgn", "🎵" + t.slice(PLP.length)); nb.title = "このカードが入っているプレイリスト。押すと、このプレイリストのカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb);
-    const r = mkBtn("", "×"); r.setAttribute("aria-label", t + "から外す"); r.onclick = () => { plDelIds(plKeyOf(t.slice(PLP.length)), [c.id]); renderTags(true); renderTagFilter(); }; x.append(r); box.append(x); });
-  autoTagsOf(c).filter(t => !tagsOf(c).includes(t)).forEach(t => { const x = el("span", "tg auto"); const nb = mkBtn("tgn", t); nb.title = "起案チェックから自動で付いたタグ。押すと、このタグが付いたカードに絞り込みます"; nb.onclick = () => tagPick(t); x.append(nb); box.append(x); });
-  if (!tagsOf(c).includes(LOCKTAG)){ const lk = mkBtn("tgadd", "🔒 編集ロックを付ける"); lk.title = "付けると、このカードは直せなくなります（再生・見る・スクロールはできます）。外すときも確認が出ます";
-    lk.onclick = () => { if (confirm("編集ロックを付けます。付けると、タグを外すまで、このカードの文や図を直せなくなります（再生と見るのはできます）。付けてよいですか？")) setTags(c, tagsOf(c).concat([LOCKTAG])); }; box.append(lk); }
-  const a = mkBtn("tgadd", "＋タグ", () => { const h = $("tgNew").hidden = !$("tgNew").hidden; if (!h){ renderSug(); tapFocus($("tgIn")); } }); box.append(a);
-  if (!$("tgNew").hidden) renderSug();
-}
-function renderSug(){
-  const c = card(), have = allTagsOf(c), n = allTags(), box = $("tgSug"); box.innerHTML = "";
-  Object.keys(n).filter(t => !have.includes(t)).sort((a, b) => n[b] - n[a]).slice(0, 14).forEach(t => { const b = mkBtn("", t, () => addTags(t)); box.append(b); });
-}
-$("tgAdd").onclick = () => { addTags($("tgIn").value); $("tgIn").value = ""; $("tgIn").focus(); };
-$("tgIn").onkeydown = e => { if (e.key === "Enter"){ e.preventDefault(); $("tgAdd").click(); } };
 const GMARK = { o:"○", d:"△", x:"×", g:"◎" };
 const PGMARK = { n:"", x:"×", d:"△", o:"○", g:"◎" };
 function weak(c){ const v = progOf(c); return v === "x" || v === "d"; }
@@ -3087,7 +3146,8 @@ let kaEl = null;
 function kaUrl(){ const n = 8000, h = new DataView(new ArrayBuffer(44 + n * 2)), w = (o, t) => { for (let i = 0; i < t.length; i++) h.setUint8(o + i, t.charCodeAt(i)); };
   w(0, "RIFF"); h.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, 8000, true); h.setUint32(28, 16000, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, "data"); h.setUint32(40, n * 2, true);
   return URL.createObjectURL(new Blob([h.buffer], { type: "audio/wav" })); }
-function kaOn(){ try { if (!kaEl){ kaEl = document.createElement("audio"); kaEl.loop = true; kaEl.src = kaUrl(); kaEl.setAttribute("playsinline", ""); kaEl.volume = 1; } const pr = kaEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch(e){} }
+function kaOn(){ if (NPB) return;      /* g202612271923 (1): アプリでは本体側が無音を流しているので要らない。短い音をここで鳴らすと、Android が他のアプリの音を下げてしまう */
+  try { if (!kaEl){ kaEl = document.createElement("audio"); kaEl.loop = true; kaEl.src = kaUrl(); kaEl.setAttribute("playsinline", ""); kaEl.volume = 1; } const pr = kaEl.play(); if (pr && pr.catch) pr.catch(() => {}); } catch(e){} }
 function kaOff(){ try { if (kaEl) kaEl.pause(); } catch(e){} }
 /* g202612231658 ⑥: 最後まで読んで止まったあとに再生を押したときの動き（⚙ 再生の設定で選ぶ。端末ごと） */
 let endedId = "";
@@ -3659,9 +3719,9 @@ function nativeSync(){
   const c = card(); if (!c) return;
   const p = !!playing;      /* g202612181739 ⓪: 考える時間のあいだも「再生中」のまま(本体の CPU を眠らせない・音声フォーカスを保つ。眠ると待ちの秒数がずれる) */
   let tx = npText(c); if (thinking) tx = "⏸ 考える時間" + (tx ? "\n" + tx : "");
-  const sig = c.id + "|" + tx + "|" + p + "|" + (S.focus || "duck");
+  const sig = c.id + "|" + tx + "|" + p + "|" + (S.focus || "mix");
   if (sig === npSig) return; npSig = sig; npOn = true;
-  NPB.set({ title: c.title || "ロジックチャート", text: tx.slice(0, 1500), playing: p, mode: S.focus || "duck" }).catch(() => {});
+  NPB.set({ title: c.title || "ロジックチャート", text: tx.slice(0, 1500), playing: p, mode: S.focus || "mix" }).catch(() => {});
   clearTimeout(npT); if (!p) npT = setTimeout(npEnd, 10 * 60 * 1000);      /* 10分止まったままなら通知と前景サービスを閉じる */
 }
 function npEnd(){ npOn = false; npSig = ""; clearTimeout(npT); if (NPB) NPB.end().catch(() => {}); }
@@ -3671,7 +3731,7 @@ if (NPB){
     else if (n === "pause"){ if (thinking) endThink(true); else stop(); }
     else if (n === "toggle"){ if (thinking) endThink(true); else if (playing) stop(); else press(); }      /* g202612231658 ①: イヤホンの再生/一時停止は、どちらが届いても「いまの逆」 */
     else if (n === "next") blkStep(1); else if (n === "prev") blkStep(-1); });
-  const fr = $("fFocusRow"); if (fr){ fr.hidden = false; const fs = $("fFocus"); fs.value = S.focus || "duck";
+  const fr = $("fFocusRow"); if (fr){ fr.hidden = false; const fs = $("fFocus"); fs.value = S.focus || "mix";
     fs.onchange = () => { S.focus = fs.value; save(); npSig = ""; try { nativeSync(); } catch(e){} }; }
 }
 function relist(){ const keep = list.length ? card().id : null; buildList(keep); load(playing); }
@@ -4291,7 +4351,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612271109";
+const VER = "版 202612272010";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4698,7 +4758,7 @@ async function init(){
   S.imps = (S.imps || []).filter(v => v !== 4); [1, 2, 3].forEach(v => { if (!S.imps.includes(v) && !S.imps.length) S.imps.push(v); }); if (!S.imps.length) S.imps = [1, 2, 3];
   Object.keys(S.imp).forEach(id => { if (byId[id] && byId[id].imp === S.imp[id]) delete S.imp[id]; });
   Object.keys(S.deckOv).forEach(id => { if (byId[id] && byId[id].deck === S.deckOv[id]) delete S.deckOv[id]; });
-  tidyTx(); migrateMemo();
+  tidyTx(); migrateMemo(); tagMigrate();
   saveLater();
   $("gcid").value = S.gcid || ""; gStatus(); if (S.gcid && !NAUTH) loadGis().catch(() => {}); if (NAUTH) $("setup").style.display = "none";
   const decks = [...new Set(CARDS.map(c => c.deck).concat(CARDS.map(deckOf)))].sort((a, b) => deckNo(a) - deckNo(b));
@@ -4709,7 +4769,7 @@ async function init(){
     i.onchange = () => { S.decks[d] = i.checked; save(); relist(); }; l.append(i, document.createTextNode(d)); fd.append(l); });
   $("fImp").querySelectorAll("input").forEach(x => x.checked = S.imps.includes(+x.value));
   $("fShuf").checked = !!S.shuffle; $("fMode").value = S.mode || "imp";
-  renderCsFilter(); renderPgFilter(); $("scopeSel").value = scopeOf(); $("fWeak").checked = !!S.weak; $("fNoG").checked = noG(); $("qIn").value = S.q || ""; $("tagMode").value = tagRule(); renderTagFilter(); $("fPr").value = prMode(); prPaint(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; $("fFx").checked = AutoFocus.on(); $("fRecall").checked = Recall.on(); Recall.paint(); if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
+  renderCsFilter(); renderPgFilter(); $("scopeSel").value = scopeOf(); $("fWeak").checked = !!S.weak; $("fNoG").checked = noG(); $("qIn").value = S.q || ""; renderTagFilter(); $("fPr").value = prMode(); prPaint(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; $("fFx").checked = AutoFocus.on(); $("fRecall").checked = Recall.on(); Recall.paint(); if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
   Object.keys(S.log).sort().slice(0, -120).forEach(k => delete S.log[k]);            /* 日ごとの記録は直近120日ぶんだけ残す */
   let have = 0; try { const ks = new Set(await dbKeys()); (DATA.bundles || []).forEach(n => { if (ks.has(n)) have++; }); } catch(e){}
   audioHave = have; rdOptPaint(); try { $("selRd").value = reader(card()); $("selRdDef").value = rdDef(); } catch(e){}
@@ -4858,8 +4918,9 @@ function kFindHow(nm, src){
 function kNear(nm, src){ const cr = kCore(nm); if (!cr || !KMAP) return []; const sub = kSubj(src);
   return KMAP.ref.filter(c => !sub || sub.includes(deckOf(c)) || sub.includes(c.deck)).map(c => ({ c, v: kDice(cr, kCore(c.title)) })).filter(x => x.v >= 0.3).sort((a, b) => b.v - a.v).slice(0, 3).map(x => x.c.title); }
 function kBuild(){ const byTitle = {}, loose = {}, core = {}; CARDS.forEach(c => { [c.title, c.title0].forEach((tt, i) => { if (i && (tt === undefined || tt === c.title)) return; const k = kn(tt); (byTitle[k] = byTitle[k] || []).push(c); const l = kLoose(tt); if (l) (loose[l] = loose[l] || []).push(c); const cr = kCore(tt); if (cr) (core[cr] = core[cr] || []).push(c); }); });   /* 版 202612182325: 題名を変えたカードは、変える前の題名(title0)でも見つかるようにする */
-  KMAP = { byTitle, loose, core, per: {}, ref: CARDS };
-  Object.keys(S.kian || {}).forEach(src => { const d = S.kian[src]; (d.rows || []).forEach(r => { const seen = {}; (r.ro || []).forEach(nm => { const c = kFind(nm, src); if (c && !seen[c.id]) { seen[c.id] = 1; const arr = (KMAP.per[c.id] = KMAP.per[c.id] || []); const ek0 = src + "|" + kn(r.q).slice(0, 40), nn = arr.filter(x => x.src === src && x.ek0 === ek0).length; arr.push({ src, ek0, ek: nn ? ek0 + "|" + (nn + 1) : ek0, yr: r.yr || d.yr || "", r }); } }); }); }); }
+  KMAP = { byTitle, loose, core, per: {}, ref: CARDS, hj: new Set() };
+  Object.keys(S.kian || {}).forEach(src => { const d = S.kian[src]; (d.rows || []).forEach((r, ri) => { const seen = {}; (r.hj || []).forEach(h => { if (h.n) KMAP.hj.add(String(h.n).trim()); }); (r.ro || []).forEach((nm, oi) => { const c = kFind(nm, src); if (c && !seen[c.id]) { seen[c.id] = 1; const arr = (KMAP.per[c.id] = KMAP.per[c.id] || []); const ek0 = src + "|" + kn(r.q).slice(0, 40), nn = arr.filter(x => x.src === src && x.ek0 === ek0).length; arr.push({ src, ek0, ek: nn ? ek0 + "|" + (nn + 1) : ek0, yr: r.yr || d.yr || "", at: ri * 10 + oi, r }); } }); }); });
+  Object.values(S.kov || {}).forEach(m => Object.values(m || {}).forEach(o => (o && o.hj || []).forEach(h => { if (h.n) KMAP.hj.add(String(h.n).trim()); }))); }
 /* g202612261153 ④: 起案の『気づき』CSV（列=種類・カード名・気づき・日付・小問。種類は「気づき」）。気づきの文は、そのままカードの補足の欄へ日付つきで足す（要件事実カードも）。
    同じカードに同じ文は2度入れない。入れた印は S.ar の kn: に残って同期されるので、補足で消した文も入れ直さない。
    列の名前は、前の版のページが『起案チェック』と取り違えないもの（設問・論証名の列を置かない） */
@@ -5250,10 +5311,10 @@ function renderKian(){
   const c = card(); if (!c) return;
   if (renderKian._id !== c.id){ renderKian._id = c.id; kxEd = null; kEd = null; }
   const ents = (S.kian && Object.keys(S.kian).length) ? kEff(c) : [];
-  const yrs = [], hj = new Map(), qs = [], goneL = [];
-  ents.forEach(e => { const y = (e.yr || "") ? (e.yr.includes(deckOf(c)) ? e.yr : e.yr + "(" + deckOf(c) + ")") : ""; if (y && !yrs.includes(y)) yrs.push(y);
+  const yrs = Exam.years(c), hj = new Map(), qs = [], goneL = [];
+  ents.forEach(e => {
     (e.r.hj || []).forEach(h => { const k = h.n || h.p; if (k && !hj.has(k)) hj.set(k, h); else if (k && h.p && !hj.get(k).p) hj.get(k).p = h.p; }); if (e.gone) goneL.push(e); else qs.push(e); });
-  if (yrs.length){ const l = el("span", "kh"); l.append(document.createTextNode("出題：")); yrs.forEach(y => { const b = el("span", "kyr"); b.textContent = y; l.append(b); }); top.append(l); }
+  if (yrs.length){ const l = el("span", "kh"); l.append(document.createTextNode("出題：")); yrs.forEach(y => l.append(mkBtn("kyr", y, () => TagSheet.open()))); if (Exam.count(c)) l.append(el("span", "small", Exam.count(c) + "回")); top.append(l); }
   const hjAll = new Map(); [...hj.values()].forEach(h => { const k = hxKeyOf(h.n || ""); const id = k || h.n || h.p; if (id && !hjAll.has(id)) hjAll.set(id, { k, n: h.n || "判例", p: h.p || hxPath(k), man: false }); });
   ((S.cj && S.cj[c.id]) || []).forEach(k => { if (hjAll.has(k)){ hjAll.get(k).man = true; return; } hjAll.set(k, { k, n: hxName(k), p: hxPath(k), man: true }); });
   if (hjAll.size){ const l = el("span", "kh"); l.append(document.createTextNode("関連判例：")); [...hjAll.values()].forEach(h => l.append(hxChip(c, h))); top.append(l); }
@@ -5424,7 +5485,7 @@ function fxSet(on, rc){
 }
 function fxClose(){ if (SES.on && RC.on) sesEnd(); else AutoFocus.release(); }      /* 思い出すの回は終える。集中表示は通常の画面へ戻るだけ(再生は止めない) */
 window.addEventListener("popstate", () => { if (!FX.on) return; FX.hist = false; fxClose(); });   /* スマホの「戻る」でも閉じる */
-$("fxX").onclick = fxClose; $("rcOnB").onclick = () => { if (playing) stop(); fxSet(true, true); };
+$("fxX").onclick = fxClose; $("fxTg").onclick = () => TagSheet.open(); $("rcOnB").onclick = () => { if (playing) stop(); fxSet(true, true); };
 $("fxM").onclick = () => { if (RC.on) fxSet(true, false); else { if (playing) stop(); fxSet(true, true); } };
 const rcLeft = () => [...board.querySelectorAll(".blk[data-u0]")].filter(b => { for (let u = +b.dataset.u0; u <= +b.dataset.u1; u++) if (covered(u)) return true; return false; });
 function rcOpen(b){ if (!b) return; for (let u = +b.dataset.u0; u <= +b.dataset.u1; u++) opened.add(u); if (!rcLeft().length) shownTo = utts.length; update(); b.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" }); }
@@ -5444,7 +5505,7 @@ function rcGrade(g){ if (Date.now() - RC.at < 350) return; RC.sig = ""; grade(g)
 $("rcPrev").onclick = () => { RC.sig = ""; go(-1, false); }; $("rcSkip").onclick = () => { RC.sig = ""; go(1, false); }; $("rcPlay").onclick = () => $("play").onclick();
 $("rcAll").onclick = () => { if (rcLeft().length) allShown = true; else { allShown = false; opened = new Set(); shownTo = -1; cur = -1; } update(); };
 document.addEventListener("keydown", e => {
-  if (!FX.on || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || inField() || !$("rdDlg").hidden) return;
+  if (!FX.on || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || inField() || !$("rdDlg").hidden || TagSheet.id) return;
   if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); fxClose(); return; }
   if (!RC.on) return; const L = rcLeft(), g = { 1: "x", 2: "d", 3: "o", 4: "g" }[e.key];
   if (e.key === " " || e.key === "Enter"){ e.preventDefault(); e.stopPropagation(); if (L.length) rcOpen(L[0]); }
@@ -5457,14 +5518,14 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && $(
 const CB = { key: "", dir: 1, shown: 50, sc: "pl", sel: new Set() };
 function cbScopeEff(){ return "filter"; }   /* 表は常に「絞り込みの条件（初期は自信あり◎を除く）に合うカード」。毎回、全カードから選び直し、検索とタグはその中から探す */
 const CBCOLS = [["title", "題名"], ["deck", "科目"], ["imp", "重要度"], ["tags", "タグ"], ["yr", "出題"], ["pg", "進捗"], ["cs", "状態"], ["rev", "学習の記録"]];
-function cbYrs(c){ const out = []; if (S.kian && Object.keys(S.kian).length) kEff(c).forEach(e => { const y = e.yr || ""; if (y){ const t = y.includes(deckOf(c)) ? y : y + "(" + deckOf(c) + ")"; if (!out.includes(t)) out.push(t); } }); return out; }
+function cbYrs(c){ return Exam.years(c); }
 function cbInfo(n){ const c = CARDS[n], r = S.rev[c.id], cs = csOf(c); let tg, yr;      /* g202612251651 (5): タグと出題の計算は、表に出す行・並べ替えに使うときだけ */
-  return { n, c, title: c.title, deck: deckOf(c), imp: impOf(c), get tags(){ return tg || (tg = allTagsOf(c)); }, get yr(){ return yr || (yr = cbYrs(c)); }, cs, pg: progOf(c), rev: r && r.g ? (GMARK[r.g] || "") + " " + (r.d || "") : "", revKey: r && r.d ? r.d + (r.g || "") : "" }; }
+  return { n, c, title: c.title, deck: deckOf(c), imp: impOf(c), get tags(){ return tg || (tg = TagCat.line(allTagsOf(c).filter(t => !["出題", "出題回数"].includes(TagCat.of(t)))).map(t => TagCat.label(t))); }, get yr(){ return yr || (yr = cbYrs(c)); }, cs, pg: progOf(c), rev: r && r.g ? (GMARK[r.g] || "") + " " + (r.d || "") : "", revKey: r && r.d ? r.d + (r.g || "") : "" }; }
 function cbItems(){
   const base = [...new Set(tagMemo && tagMemo.base || baseList(false))];
   let it = base.map(cbInfo);
   const k = CB.key, d = CB.dir, cmp = (a, b) => a < b ? -1 : a > b ? 1 : 0;
-  const key = x => k === "deck" ? deckNo(x.deck) : k === "imp" ? x.imp : k === "tags" ? x.tags.length : k === "yr" ? x.yr.join(",") : k === "cs" ? CSORD.indexOf(x.cs) : k === "pg" ? PGORD.indexOf(x.pg) : k === "rev" ? x.revKey : x.title;
+  const key = x => k === "deck" ? deckNo(x.deck) : k === "imp" ? x.imp : k === "tags" ? x.tags.length : k === "yr" ? x.yr.map(t => Exam.year(t)).join(",") : k === "cs" ? CSORD.indexOf(x.cs) : k === "pg" ? PGORD.indexOf(x.pg) : k === "rev" ? x.revKey : x.title;
   const plAt0 = {}; plData().ids.forEach((id, i) => plAt0[id] = i + 1); const byPl = (a, b) => (plAt0[a.c.id] || 1e9) - (plAt0[b.c.id] || 1e9);
   if (k === "pl"){ it.sort((a, b) => byPl(a, b) * d); return it; }
   if (!k){ if (scopeOf() === "pl" && plData().ids.length) it.sort(byPl); return it; }
@@ -5481,11 +5542,11 @@ function renderCb0(){
     if (vw === "pl"){ const pv = $("plView"); if (pv.parentNode !== $("cbPlView")) $("cbPlView").append(pv); } }
   if (plShown()) renderPl();
   { const k = plLabel(plCurK()); $("cbAddTop").textContent = "選んだカードを「" + k + "」の先頭に追加"; $("cbAddEnd").textContent = "選んだカードを「" + k + "」の最後に追加"; }
-  $("cbFilt").textContent = "いまの絞り込み: " + filtText(); trashBtn();
+  $("cbFilt").textContent = S.tagSel.length > 1 ? tagCondText() : ""; hide($("cbFilt"), S.tagSel.length < 2); trashBtn();
   const sel = $("cbSort"); if (!sel.options.length){ const o0 = el("option"); o0.value = ""; o0.textContent = "再生の順"; sel.append(o0); } if (sel.options.length === 1){ CBCOLS.concat([["pl", "再生順の番号"]]).forEach(([k, l]) => { const o = el("option"); o.value = k; o.textContent = l; sel.append(o); }); }
   sel.value = CB.key; $("cbDir").textContent = CB.dir > 0 ? "↑ 昇順" : "↓ 降順";
   const qk = CB.quick; CB.quick = false; const it = cbItems(), show = it.slice(0, qk ? 15 : CB.shown), t = $("cbT"); t.innerHTML = "";
-  $("cbCnt").textContent = "いまの条件（絞り込み＋検索）に合うカード " + it.length + " 枚中 " + show.length + " 枚を表示";
+  $("cbCnt").textContent = show.length + "枚まで表示"; hide($("cbCnt"), show.length >= it.length);
   const hr = el("tr"); CBCOLS.forEach(([k, l]) => { const th = el("th"); th.setAttribute("scope", "col"); if (k === "title"){ const ca = el("input"); ca.type = "checkbox"; ca.id = "cbSelAll"; ca.setAttribute("aria-label", "見えている行を全部選ぶ・全部外す"); ca.checked = show.length > 0 && show.every(x => CB.sel.has(x.c.id));
       ca.onchange = () => { show.forEach(x => { if (ca.checked) CB.sel.add(x.c.id); else CB.sel.delete(x.c.id); }); renderCb(); }; th.append(ca, document.createTextNode(" ")); } const b = mkBtn("", l + (CB.key === k ? (CB.dir > 0 ? " ↑" : " ↓") : ""), () => { if (CB.key === k) CB.dir = -CB.dir; else { CB.key = k; CB.dir = 1; } CB.shown = 50; renderCb(); }); th.append(b); hr.append(th); });
   { const th = el("th"); th.setAttribute("scope", "col"); const b = mkBtn("", "再生順" + (CB.key === "pl" ? (CB.dir > 0 ? " ↑" : " ↓") : ""), () => { if (CB.key === "pl") CB.dir = -CB.dir; else { CB.key = "pl"; CB.dir = 1; } CB.shown = 50; renderCb(); }, { id: "cbSortPl" }); th.append(b); hr.append(th); }
@@ -5494,7 +5555,7 @@ function renderCb0(){
   const tb = el("tbody");
   show.forEach(x => { const tr = el("tr", plAt[x.c.id] ? "inpl" : ""); const td = (txt, cls) => { const e = el("td", cls); e.textContent = txt; tr.append(e); return e; };
     const t0 = el("td"); const cx = el("input"); cx.type = "checkbox"; cx.className = "cbSel"; cx.checked = CB.sel.has(x.c.id); cx.setAttribute("aria-label", x.title + "を選ぶ"); cx.onchange = () => { if (cx.checked) CB.sel.add(x.c.id); else CB.sel.delete(x.c.id); cbSelUpd(); }; t0.append(cx, document.createTextNode(" ")); const b = mkBtn("cbT", x.title, () => cbOpen(x.n)); t0.append(b); tr.append(t0);
-    td(x.deck, "nw"); td(x.imp === 4 ? "卒" : String(x.imp), "nw"); td(x.tags.slice(0, 3).join("・") + (x.tags.length > 3 ? "…(+" + (x.tags.length - 3) + ")" : "")); td(x.yr.join("・")); td(PGL[x.pg], "nw"); { const e = td("", "nw"), sp = el("span", "csb csb-" + x.cs); sp.textContent = CSL[x.cs]; e.append(sp); } td(x.rev, "nw");
+    td(x.deck, "nw"); td(x.imp === 4 ? "卒" : String(x.imp), "nw"); td(x.tags.slice(0, 3).join("・") + (x.tags.length > 3 ? "…(+" + (x.tags.length - 3) + ")" : "")); { const e = td(""); x.yr.forEach((y, i) => { if (i) e.append(" "); e.append(el("span", "nw", y)); }); } td(PGL[x.pg], "nw"); { const e = td("", "nw"), sp = el("span", "csb csb-" + x.cs); sp.textContent = CSL[x.cs]; e.append(sp); } td(x.rev, "nw");
     td(plAt[x.c.id] ? plAt[x.c.id] + "番目" : "", "nw");
     tb.append(tr); });
   t.append(tb);
@@ -5517,11 +5578,11 @@ function plAdd(top){
 function bulkCards(){ return CARDS.filter(c => CB.sel.has(c.id)); }
 function bulkDone(msg){ save(); renderTagFilter(); renderTags(true); refilter(); renderCb(); toast(msg, "ok", 3500); }
 function bulkSetTags(c, arr){ if (sameArr(arr, c.tags || [])) delete S.tags[c.id]; else S.tags[c.id] = arr; st("tag", c.id); }
-function bulkTagAdd(cs, raw){ const parts = String(raw).split(/[,、，]+/).flatMap(t => /^\s*プレイリスト[：:]/.test(t) ? [t] : t.split(/\s+/)).map(t => t.trim()).filter(Boolean), sp = splitPlTags(parts), add = sp.tg.map(normTag).filter(Boolean); if (!add.length && !sp.pl.length) return "タグの言葉を入れてください。"; let n = 0, over = 0;
+function bulkTagAdd(cs, raw, picked){ const parts = String(raw).split(/[,、，]+/).flatMap(t => /^\s*プレイリスト[：:]/.test(t) ? [t] : t.split(/\s+/)).map(t => t.trim()).filter(Boolean).concat(picked || []), sp = splitPlTags(parts), add = sp.tg.map(normTag).filter(Boolean); if (!add.length && !sp.pl.length) return "タグの言葉を入れてください。"; let n = 0, over = 0;
   sp.pl.forEach(k => plAddIds(k, cs.map(c => c.id), false)); if (!add.length){ bulkDone(cs.length + " 枚をプレイリスト「" + sp.pl.map(plLabel).join("、") + "」の最後に入れました"); return ""; }
-  cs.forEach(c => { const cur = tagsOf(c).slice(); let ch = false; add.forEach(t => { if (!cur.includes(t)){ if (cur.length >= 12) over++; else { cur.push(t); ch = true; } } }); if (ch){ bulkSetTags(c, cur); n++; } });
+  cs.forEach(c => { let ch = false; add.filter(t => Exam.RE.test(t)).forEach(t => { if (Exam.set(c, t, true)) ch = true; }); const cur = tagsOf(c).slice(), n0 = cur.length; add.forEach(t => { if (Exam.RE.test(t) || t === "科目：" + deckOf(c)) return; if (!cur.includes(t)){ if (cur.length >= 12) over++; else { cur.push(t); ch = true; } } }); if (cur.length > n0) bulkSetTags(c, cur); if (ch) n++; });
   bulkDone(n + " 枚にタグを足しました" + (over ? "（12個までなので、足せなかったカードが " + over + " 件あります）" : "")); return ""; }
-function bulkTagDel(cs, tags){ if (!tags.length) return "外すタグを選んでください。"; let n = 0; tags.filter(isPlTag).forEach(t => plDelIds(plKeyOf(t.slice(PLP.length)), cs.map(c => c.id))); tags = tags.filter(t => !isPlTag(t)); if (!tags.length){ bulkDone("プレイリストから外しました"); return ""; } cs.forEach(c => { const cur = tagsOf(c), nx = cur.filter(t => !tags.includes(t)); if (nx.length !== cur.length){ bulkSetTags(c, nx); n++; } }); bulkDone(n + " 枚からタグを外しました（自動で付くタグ・選択式のタグは外せません）"); return ""; }
+function bulkTagDel(cs, tags){ if (!tags.length) return "外すタグを選んでください。"; let n = 0; tags.filter(isPlTag).forEach(t => plDelIds(plKeyOf(t.slice(PLP.length)), cs.map(c => c.id))); tags = tags.filter(t => !isPlTag(t)); if (!tags.length){ bulkDone("プレイリストから外しました"); return ""; } cs.forEach(c => { let ch = false; tags.filter(t => Exam.RE.test(t)).forEach(t => { if (Exam.set(c, t, false)) ch = true; }); const cur = tagsOf(c), nx = cur.filter(t => !tags.includes(t)); if (nx.length !== cur.length){ bulkSetTags(c, nx); ch = true; } if (ch) n++; }); bulkDone(n + " 枚からタグを外しました"); return ""; }
 function bulkChange(cs, o){ let n = 0;
   cs.forEach(c => { let ch = false;
     if (o.cs && csOf(c) !== o.cs){ csSet(c, o.cs); ch = true; }
@@ -5564,10 +5625,12 @@ function bulkOpen(kind){
   const row = () => { const d = el("div", "bulkrow"); body.append(d); return d; };
   const lab = (d, t) => { const l = el("label"); l.textContent = t; d.append(l); return l; };
   const btn = (d, t, f, cls) => { const b = mkBtn("grad" + (cls ? " " + cls : ""), t, () => { const r = f(); if (r){ msg.textContent = r; } else dlgShow("bulk", false); }); d.append(b); return b; };
-  const head = el("p", "small"); head.textContent = "チェックしたカード " + cs.length + " 枚が対象です。"; body.append(head);
-  if (kind === "add"){ $("bulkT").textContent = "🏷 タグを足す"; const d = row(); const i = el("input"); i.type = "text"; i.id = "bulkTag"; i.placeholder = "足すタグ（複数はカンマか空白で区切る）"; i.setAttribute("aria-label", "足すタグ"); d.append(i); btn(d, cs.length + " 枚に足す", () => bulkTagAdd(cs, i.value)); }
-  else if (kind === "del"){ $("bulkT").textContent = "🏷 タグを外す"; const n = {}; cs.forEach(c => tagsOf(c).concat(plTagsOf(c)).forEach(t => n[t] = (n[t] || 0) + 1)); const names = Object.keys(n).sort((a, b) => n[b] - n[a] || (a < b ? -1 : 1)); const d = row();
-    if (!names.length){ d.textContent = "チェックしたカードには、自分のタグがありません。"; } else { const sel = new Set(); names.slice(0, 200).forEach(t => { const l = el("label", "tgi"), c = el("input"); c.type = "checkbox"; c.onchange = () => { if (c.checked) sel.add(t); else sel.delete(t); }; const sp = el("span", "small"); sp.textContent = " " + n[t] + "枚"; l.append(c, document.createTextNode(" " + t), sp); l.style.display = "block"; d.append(l); }); const d2 = row(); btn(d2, "選んだタグを外す", () => bulkTagDel(cs, [...sel])); } }
+  const head = el("p", "small"); head.textContent = cs.length + "枚"; body.append(head);
+  if (kind === "add"){ $("bulkT").textContent = "🏷 タグを足す"; const d = row(); const i = el("input"); i.type = "text"; i.id = "bulkTag"; i.placeholder = "足すタグ（複数はカンマか空白で区切る）"; i.setAttribute("aria-label", "足すタグ"); d.append(i); const sel = new Set(), box = el("div"), n = allTags();
+    btn(d, cs.length + " 枚に足す", () => bulkTagAdd(cs, i.value, [...sel])); body.append(box);
+    const names = [...new Set(DECK_ORDER.map(x => "科目：" + x).concat(Exam.all(), KF_TYPES.map(x => "ミスの種類:" + x), Object.keys(n).filter(t => ["ミスの種類", "その他"].includes(TagCat.of(t))), plKeys().filter(k => k !== PL_TODAY).map(k => PLP + plLabel(k))))], g = TagCat.group(names, n), o = { shut: new Set(["プレイリスト"]), on: t => sel.has(t) ? "on" : "", tap: t => { if (sel.has(t)) sel.delete(t); else sel.add(t); TagCat.draw(box, g, o); } }; TagCat.draw(box, g, o); }
+  else if (kind === "del"){ $("bulkT").textContent = "🏷 タグを外す"; const n = {}; cs.forEach(c => new Set(tagsOf(c).concat(Exam.years(c), plTagsOf(c))).forEach(t => n[t] = (n[t] || 0) + 1)); const names = Object.keys(n); const d = row();
+    if (!names.length){ d.textContent = "外せるタグがありません。"; } else { const sel = new Set(), g = TagCat.group(names, n), o = { n, shut: new Set(), on: t => sel.has(t) ? "on" : "", tap: t => { if (sel.has(t)) sel.delete(t); else sel.add(t); TagCat.draw(d, g, o); } }; TagCat.draw(d, g, o); const d2 = row(); btn(d2, "選んだタグを外す", () => bulkTagDel(cs, [...sel])); } }
   else if (kind === "chg"){ $("bulkT").textContent = "✎ 状態・重要度・タグを変える"; const d1 = row(); lab(d1, "状態: "); const sc = el("select"); sc.id = "bulkCs"; [["", "変えない"]].concat(CSORD.map(k => [k, CSL[k]])).forEach(([v, t]) => { const o = el("option"); o.value = v; o.textContent = t; sc.append(o); }); d1.append(sc);
     const d2 = row(); lab(d2, "重要度: "); const si = el("select"); si.id = "bulkImp"; [["", "変えない"], ["1", "1 丸暗記"], ["2", "2 要素"], ["3", "3 ざっくり"]].forEach(([v, t]) => { const o = el("option"); o.value = v; o.textContent = t; si.append(o); }); d2.append(si);
     const d3 = row(); lab(d3, "タグの置き換え: "); const f = el("input"); f.type = "text"; f.id = "bulkFrom"; f.placeholder = "いまのタグ"; f.setAttribute("aria-label", "いまのタグ"); const t2 = el("input"); t2.type = "text"; t2.id = "bulkTo"; t2.placeholder = "新しいタグ"; t2.setAttribute("aria-label", "新しいタグ"); d3.append(f, document.createTextNode(" → "), t2);
@@ -5585,7 +5648,7 @@ function bulkOpen(kind){
   body.append(msg); hide($("bulkDlg"), false);
 }
 $("cbBTag").onclick = () => bulkOpen("add"); $("cbBDel").onclick = () => bulkOpen("del"); $("cbBChg").onclick = () => bulkOpen("chg"); $("cbBCard").onclick = () => bulkOpen("card");
-$("cbSelAllF").onclick = () => { cbItems().forEach(x => CB.sel.add(x.c.id)); renderCb(); toast("条件に合う " + CB.sel.size + " 枚を選びました", "ok", 2000); };
+$("cbSelAllF").onclick = () => { cbItems().forEach(x => CB.sel.add(x.c.id)); renderCb(); toast("該当の " + CB.sel.size + " 枚を選びました", "ok", 2000); };
 $("cbBPl").onclick = () => bulkOpen("pl");
 $("cbAddTop").onclick = () => plAdd(true); $("cbAddEnd").onclick = () => plAdd(false); $("cbSelClr").onclick = () => { CB.sel.clear(); renderCb(); };
 /* カードを1枚開く（ブラウザの題名・起案スプシからのリンク・ツリーからのリンク、全部この1つを通す）。編集の途中の状態を片付けてから開くので、どこから開いても、そのあと同じように直せる */
@@ -5754,19 +5817,40 @@ function kpTry(text){ const rows = csvParse(text); if (rows.length < 2) return n
   if (!S.kprog) S.kprog = {}; let n = 0;
   rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; n++; });
   save(); return n; }
+/* g202612271923 (4): 起案(年度・科目)ごとのプレイリスト。過去問タブの年度を押すと、ひもづくカードのプレイリストを作って(あれば足りない分だけ足して)選び、最初のカードを開く。
+   ひもづくカード=起案チェックの関連論証(設問の順・関連の強い順)→ 振り返り・気づき・次にやることが付いたカード → 同じ科目で出題タグが同じカード。出題年度を外したカードは入れない */
+const KianPl = {
+  edit: false,
+  name: (sc, y) => plNorm(tnName(y + "_" + sc) + "の起案"),
+  is: k => /^予[RH]\d{1,2} .+の起案$/.test(k),
+  all(){ const g = {}, put = (y, sc, id, at) => { const k = sc + "|" + y, m = g[k] || (g[k] = new Map()); if (!m.has(id) || m.get(id) > at) m.set(id, at); };
+    if (!KMAP || KMAP.ref !== CARDS) kBuild();
+    memoRun(() => CARDS.forEach(c => { const Y = Exam.years(c), sj = Subj.of(c), src = s0 => String(s0).normalize("NFKC").match(/^([RH]\d{1,2})_prebar_([a-z]{3})/i);
+      (KMAP.per[c.id] || []).forEach(e => { const m = src(e.src); if (m && Y.includes("予" + m[1].toUpperCase())) put(m[1].toUpperCase(), m[2].toLowerCase(), c.id, e.at); });
+      kxList(c).forEach(x => { const m = src(String(x.id).replace(/^kf-[rm]:/, "")) || String(x.id).match(/^tn-([RH]\d{1,2})_([a-z]{3})$/); if (m && !Exam.off(c, "予" + m[1].toUpperCase())) put(m[1].toUpperCase(), m[2].toLowerCase(), c.id, 1e6); });
+      Y.forEach(t => { if (t[0] === "予") KP_SUBJ.forEach(([sc]) => { if (KSUBJ[sc].some(d => sj.includes(d))) put(t.slice(1), sc, c.id, 2e6); }); }); }));
+    const out = {}; Object.keys(g).forEach(k => { out[k] = [...g[k]].sort((a, b) => a[1] - b[1]).map(x => x[0]); }); return out; },
+  open(sc, y){ const ids = this.all()[sc + "|" + y] || [], nm = this.name(sc, y); if (!ids.length){ toast(tnName(y + "_" + sc) + "：ひもづくカードはありません", "", 3000); return; }
+    Today.ready(); const d = plData(nm), add = ids.filter(id => !d.ids.includes(id)), all = d.ids.concat(add);
+    if (add.length){ if (!S.pl) S.pl = {}; S.pl[nm] = { ids: all, off: d.off }; st("pl", nm); }
+    S.plCur = nm; if (!plIdx().length){ S.pl[nm] = { ids: all, off: [] }; st("pl", nm); }
+    S.scope = "pl"; $("scopeSel").value = "pl"; save(); buildList(); load(false); renderTagFilter(); toast("プレイリスト「" + nm + "」" + list.length + "枚", "ok", 2500); },
+  drop(c, t){ if (t[0] !== "予") return; KP_SUBJ.forEach(([sc]) => { const k = this.name(sc, t.slice(1)); if (S.pl && S.pl[k] && S.pl[k].ids.includes(c.id)) plDelIds(k, [c.id]); }); }
+};
 function mkKpRow(name, k, m, n){ const r = el("div", "kpr"), t = el("b"); t.textContent = name; r.append(t);
   [["起案 ", k], ["論証 ", m]].forEach(([l, v]) => { const x = el("span", "kn"), s = el("span"); s.textContent = l + v + "/" + n; x.append(s, Chart.meter(v, n)); r.append(x); }); return r; }
 function renderProg(){
-  const box = $("pgTab"); box.innerHTML = ""; let K = 0, M = 0, N = 0;
+  const box = $("pgTab"), tie = KianPl.all(); box.innerHTML = ""; box.classList.toggle("kped", KianPl.edit); let K = 0, M = 0, N = 0;
   KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; const cs = el("div", "kpc");
-    its.forEach(y => { const kk = kpK(sc, y), mm = kpM(sc, y); k += kk; m += mm; const b = mkBtn("", y + (kk ? "○" : "") + (mm ? "◎" : "")); if (kk) b.classList.add("k"); if (mm) b.classList.add("m");
-      b.onclick = () => { if (!S.kpm) S.kpm = {}; const key = sc + "|" + y, o = S.kpm[key] || {};
+    its.forEach(y => { const kk = kpK(sc, y), mm = kpM(sc, y); k += kk; m += mm; const b = mkBtn("", y + (kk ? "○" : "") + (mm ? "◎" : "")); if (kk) b.classList.add("k"); if (mm) b.classList.add("m"); const tn = (tie[sc + "|" + y] || []).length; const lab = /^水町/.test(y); if (!lab) b.append(el("small", "", tn ? tn + "枚" : "－"));
+      b.onclick = () => { if (!KianPl.edit && !lab){ KianPl.open(sc, y); return; } if (!S.kpm) S.kpm = {}; const key = sc + "|" + y, o = S.kpm[key] || {};
         if (/^水町/.test(y)){ if (!kk) o.k = 1; else if (!mm){ o.k = 1; o.m = 1; } else { o.k = 0; o.m = 0; } } else o.k = kk ? 0 : 1;
         S.kpm[key] = o; save(); renderProg(); }; cs.append(b); });
     box.append(mkKpRow(nm, k, m, its.length), cs); K += k; M += m; N += its.length; });
   const all = mkKpRow("全体", K, M, N); all.classList.add("all"); box.prepend(all);
   const act = el("div", "act"), b = mkBtn("grad", "CSVに書き出す", kpOut); act.append(b);
-  const bm = mkBtn("grad", "論証の数え方：" + (kpMode() === "all" ? "関連論証すべて" : "最も関連の強い1枚"), () => { S.kpMode = kpMode() === "all" ? "one" : "all"; save(); renderProg(); }); act.append(bm); box.append(act);
+  const bm = mkBtn("grad", "論証の数え方：" + (kpMode() === "all" ? "関連論証すべて" : "最も関連の強い1枚"), () => { S.kpMode = kpMode() === "all" ? "one" : "all"; save(); renderProg(); }); act.append(bm);
+  box.append(act); all.after(setOn(mkBtn("grad", "起案済みの印を直す", () => { KianPl.edit = !KianPl.edit; renderProg(); }, { id: "kpEdit" }), KianPl.edit));
 }
 async function kpOut(){ const q = v => /[",\r\n]/.test(String(v)) ? csvQ(v) : String(v), rows = [["科目", "年度", "起案済", "関連論証編集済"]];
   KP_SUBJ.forEach(([sc, nm]) => kpItems(sc).forEach(y => rows.push([nm, y, kpK(sc, y), kpM(sc, y)])));
@@ -5792,13 +5876,11 @@ const impShow = on => { hide($("impDlg"), !on); if (on) $("impClose").focus(); }
 $("impOpen").onclick = () => impShow(true); ovlReg("impDlg", () => impShow(false), "impClose");
 /* 表示順・絞り込み・タグ・まとめて変える の窓 */
 const DLGS = { ord: "ordDlg", pl: "plDlg", flt: "fltDlg", tag: "tagDlg", bulk: "bulkDlg", trash: "trashDlg" };
-function dlgShow(k, on){ const d = $(DLGS[k]); hide(d, !on); if (k === "tag"){ tagOpen = on; renderTagFilter(); if (on && tqFindOn) $("tqIn").focus(); } if (k === "pl" && on) renderPl(); if (k === "pl" && !on){ plMadeNow.clear(); renderTagFilter(); } if (k === "trash" && on) renderTrash(); if (!on && k !== "ord") renderCb(); }
+function dlgShow(k, on){ const d = $(DLGS[k]); hide(d, !on); if (k === "tag"){ tagOpen = on; if (!on) $("tqIn").value = ""; renderTagFilter(); Count.paint(); } if (k === "pl" && on) renderPl(); if (k === "pl" && !on){ plMadeNow.clear(); renderTagFilter(); } if (k === "trash" && on) renderTrash(); if (!on && k !== "ord") renderCb(); }
 Object.keys(DLGS).forEach(k => ovlReg(DLGS[k], () => dlgShow(k, false), k + "Close"));
 $("ordOpen").onclick = () => dlgShow("ord", true); $("plOpen").onclick = () => dlgShow("pl", true);
 $("fltOpen").onclick = () => dlgShow("flt", true);
-$("tagPick").onclick = () => { tkCur = null; dlgShow("tag", true); };
-$("tkBack").onclick = () => { tkCur = null; renderTagFilter(); };
-$("tqFind").onclick = () => { tqFindOn = !tqFindOn; setOn($("tqFind"), tqFindOn); hide($("tqRow"), !tqFindOn); if (!tqFindOn) $("tqIn").value = ""; renderTagFilter(); if (tqFindOn) $("tqIn").focus(); }; 
+$("tagPick").onclick = () => dlgShow("tag", true);
 $("trashOpen").onclick = () => dlgShow("trash", true);
 $("ordBody").append($("ordPart"));
 (function(){ const t = $("fltTop"), body = $("fltBody"); [...t.children].forEach(ch => { if (ch.tagName !== "SUMMARY") body.append(ch); }); hide(t, true); })();
