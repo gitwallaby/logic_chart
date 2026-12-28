@@ -846,7 +846,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
     plain("parDlg", "parT", "親カード", "parClose", '<div id="parBody"><input type="search" id="parQ" autocomplete="off" placeholder="題名で探す" aria-label="親カードを題名で探す"><div class="parlist" id="parList"></div></div>') +
     plain("tgDlg", "tgT", "タグ", "tgClose", '<div id="tgList"></div><div class="qrow"><input type="text" id="tgIn" maxlength="40" placeholder="新しいタグ" aria-label="新しいタグ" autocomplete="off"><button id="tgAdd" type="button">追加</button></div>') +
     mk("fixDlg", "fixT", "修正内容", '<div><textarea id="fixTa" aria-label="修正内容"></textarea><div class="act"><button class="go" id="fixOk" type="button">保存</button><button class="grad" id="fixSkip" type="button">スキップ</button></div></div>', "") +
-    plain("trashDlg", "trashT", "🗑 ゴミ箱（削除したカード）", "trashClose", '<div id="trashBody"></div>') +
+    plain("trashDlg", "trashT", "🗑 ゴミ箱・不採用", "trashClose", '<div id="trashBody"></div>') +
     plain("keysDlg", "keysT", "⌨ キー一覧", "keysClose", '<div id="keysBody"></div>') +
     plain("bkDlg", "bkT", "📝 書き出し", "bkClose", '<div id="bkBody"></div>') +
     plain("rdDlg", "rdT", "読み方の辞書", "rdClose", '<div class="act"><input type="text" id="rdW" aria-label="単語" placeholder="単語（例 民訴）" autocomplete="off"><input type="text" id="rdR" aria-label="読み" placeholder="読み（例 みんそ）" autocomplete="off"><button class="grad" id="rdAdd" type="button">保存</button></div><div class="act"><input type="text" id="rdQ" aria-label="辞書を検索" placeholder="検索" autocomplete="off"></div><div id="rdList"></div>');
@@ -923,7 +923,7 @@ const hideMode = () => RC.on ? "all" : S.hide;   /* 思い出すモードの間�
 let PRE = {}, DATA = null, CARDS = [], list = [], pi = 0, cur = -1, playing = false, utts = [], hasAudio = false, synced = false, tok = 0, objUrl = null;
 
 /* ---------- 設定（この端末に保存） ---------- */
-let S = { shuffle:true, rate:1, grad:{}, last:null, ord:{}, heard:{}, mode:"imp", edits:[], imp:{}, deckOv:{}, hide:"all", hideDef:0, think:0, tx:{}, cv:{}, edAu:"vv", rd:{}, kian:{}, memo:{}, kov:{}, kx:{}, cj:{}, cjx:{}, hx:null, pl:{}, cs:{}, scope:"filter", tags:{}, tagSel:[], q:"", rev:{}, pg:{}, pgBak:null, tagQ:"", cdel:{}, delBak:{}, log:{}, auto:true, ts:{}, gcid:"", gLast:0, newCards:{}, gate:false, dbq:{}, tree:{}, dbPlace:null };
+let S = { shuffle:true, rate:1, grad:{}, last:null, ord:{}, heard:{}, mode:"imp", edits:[], imp:{}, deckOv:{}, hide:"all", hideDef:0, think:0, tx:{}, cv:{}, edAu:"vv", rd:{}, kian:{}, memo:{}, kov:{}, kx:{}, cj:{}, cjx:{}, hx:null, pl:{}, cs:{}, scope:"filter", tags:{}, tagSel:[], q:"", rev:{}, pg:{}, pgBak:null, tagQ:"", cdel:{}, delBak:{}, rej:{}, log:{}, auto:true, ts:{}, gcid:"", gLast:0, newCards:{}, gate:false, dbq:{}, tree:{}, dbPlace:null };
 try { const _raw = JSON.parse(localStorage.getItem("rp_set") || "{}"); Object.assign(S, _raw); if (_raw.plOn && !_raw.scope) S.scope = "pl"; } catch(e){}
 /* ===== g202612172319 アプリ化 g②: アプリ(Android)の中だけで動く橋。ブラウザでは NPB・NAUTH が null で、何も変わらない ===== */
 const NPLUG = (() => { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? (Capacitor.Plugins || {}) : null; } catch(e){ return null; } })();
@@ -1003,7 +1003,16 @@ addEventListener("storage", e => { if (e.key === "rp_wr" && staleNow()){ try { t
 addEventListener("pagehide", saveNow); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); }); addEventListener("beforeunload", saveNow);
 addEventListener("pagehide", () => sumPut()); document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") sumPut(); }); addEventListener("beforeunload", () => sumPut());
 /* 「いつ直したか」の記録：S.ts["種類:カード番号"] = 直した時刻。Googleドライブの同期で、時刻が新しい方を残すのに使う */
-function st(kind, id){ S.ts[kind + ":" + id] = Date.now(); unsPaintSoon(); }
+function st(kind, id){ S.ts[kind + ":" + id] = Date.now(); EditDay.add(kind, id); unsPaintSoon(); }
+/* その日に編集したカードの枚数 S.log[日].e(g202612281331 (6))。中身・題名を直した、カードを作った、のどれか。同じカードは1日1回。取り込みや自動の手直しで変わった分は数えない(quiet の中) */
+const EditDay = {
+  KINDS: { cv: 1, ttl: 1, new: 1 }, off: 0,
+  add(kind, id){ if (!this.KINDS[kind] || this.off || (kind === "new" && (!S.newCards[id] || S.newCards[id].auto || S.newCards[id].pend))) return;
+    const k = dayKey(), m = S.edDay && S.edDay.k === k ? S.edDay : (S.edDay = { k, ids: [] }); if (m.ids.includes(id)) return; m.ids.push(id); const d = logDay(); d.e = (d.e || 0) + 1; },
+  quiet(f){ this.off++; try { return f(); } finally { this.off--; } },
+  /* 直近90日。{ d:日付, heard:聞いた数, judged:判定した数, edited:編集した数 }。何もしていない日は入れない */
+  list(){ const t = new Date(); t.setDate(t.getDate() - 89); const from = dayKey(t); return Object.keys(S.log).filter(d => d >= from).sort().map(d => { const x = S.log[d]; return { d, heard: x.h || 0, judged: (x.g || 0) + (x.o || 0) + (x.d || 0) + (x.x || 0), edited: x.e || 0 }; }).filter(x => x.heard || x.judged || x.edited); }
+};
 /* g202611281525 (4): 「未保存」＝ドライブへ送れていない直しがある状態。判定は同期の仕組みと同じ（直した時刻 S.ts が、最後に同期に成功した時刻 S.gLast より新しい）。学習の記録（進捗・覚えていた？の履歴）は数えない。同期に失敗・通信できないときは gLast が進まないので、緑のまま */
 const UNS_SKIP = { pg: 1, rev: 1 };
 function unsMax(){ let m = 0; for (const k in S.ts){ if (UNS_SKIP[k.slice(0, k.indexOf(":"))]) continue; if (S.ts[k] > m) m = S.ts[k]; } return m; }
@@ -1102,6 +1111,7 @@ async function importFiles(files){
           Object.keys(o.cs || {}).forEach(id => { if (!S.cs[id]) S.cs[id] = o.cs[id]; });
           Object.keys(o.pg || {}).forEach(id => { if (!S.pg[id]) S.pg[id] = o.pg[id]; });
           Object.keys(o.cdel || {}).forEach(id => { if (!S.cdel[id]) S.cdel[id] = o.cdel[id]; });
+          Object.keys(o.rej || {}).forEach(id => { if (!Reject.all()[id]) S.rej[id] = o.rej[id]; });
           Object.keys(o.delbak || {}).forEach(id => { if (!S.delBak[id]) S.delBak[id] = o.delbak[id]; });
           Object.keys(o.cpar || {}).forEach(id => { if (!S.cpar) S.cpar = {}; if (!S.cpar[id]) S.cpar[id] = o.cpar[id]; });
           Object.keys(o.rd || {}).forEach(id => { if (!S.rd) S.rd = {}; if (!S.rd[id]) S.rd[id] = o.rd[id]; });
@@ -1959,7 +1969,7 @@ function parFixCard(c){
   v.stamp = String(Date.now()); st("cv", c.id); try { draftSync(c.id); } catch(e){}
   return true;
 }
-function parFixAll(){ let n = 0; try { (typeof CARDS !== "undefined" && CARDS || []).forEach(c => { if (parFixCard(c)) n++; }); } catch(e){ console.warn("parFixAll", e); } if (n) save(); return n; }
+function parFixAll(){ let n = 0; try { EditDay.quiet(() => (typeof CARDS !== "undefined" && CARDS || []).forEach(c => { if (parFixCard(c)) n++; })); } catch(e){ console.warn("parFixAll", e); } if (n) save(); return n; }
 /* g202612181739 ④: 既存の縦並列(はしご=同じ親の直下の縦のかたまり)に枠を一括でつける・戻す。
    つけた枠は自動の枠(cv.fp[id].au=1)=bro が名前・色などを直すと『bro の枠』になって、戻す操作では消えない。戻す=自動の枠だけ外して、以後は自動でつけない(S.ladAuto=false)。
    直していないカードは、直しの欄(S.cv)に写してから枠をつける(文は変えない)。 */
@@ -1978,7 +1988,7 @@ function ladFrameCard(c){
   if (!idx.length) return 0;
   const cv = cvOwnFor(c), rows = flatRows(cv.sections);
   idx.forEach(i => { const r = rows[i], id = newAuId(); r.fr = (r.fr || []).concat(id); cv.fp = cv.fp || {}; cv.fp[id] = { au: 1 }; });
-  cv.stamp = String(Date.now()); st("cv", c.id); try { draftSync(c.id); } catch(e){}
+  cv.stamp = String(Date.now()); EditDay.quiet(() => { st("cv", c.id); try { draftSync(c.id); } catch(e){} });
   return idx.length;
 }
 function ladFrameAll(){
@@ -1993,7 +2003,7 @@ function ladFrameUndo(){
     const rows = flatRows(cv.sections); let m = 0;
     Object.keys(cv.fp).filter(fid => cv.fp[fid] && cv.fp[fid].au).forEach(fid => { const mine = rows.filter(r => (r.fr || []).includes(fid)); if (!mine.length || !mine.every(r => r.k === "ladder")) return;
       mine.forEach(r => { r.fr = r.fr.filter(x => x !== fid); if (!r.fr.length) delete r.fr; if (r.fl){ delete r.fl[fid]; if (!Object.keys(r.fl).length) delete r.fl; } }); delete cv.fp[fid]; m++; });
-    if (m){ if (!Object.keys(cv.fp).length) delete cv.fp; cv.stamp = String(Date.now()); st("cv", id); try { draftSync(id); } catch(e){} n += m; k++; } });
+    if (m){ if (!Object.keys(cv.fp).length) delete cv.fp; cv.stamp = String(Date.now()); EditDay.quiet(() => { st("cv", id); try { draftSync(id); } catch(e){} }); n += m; k++; } });
   save(); if (k && card()) render();
   return { rows: n, cards: k };
 }
@@ -2388,10 +2398,10 @@ function setEditing(v){ if (v && isLocked()){ lockMsg(); return; } if (v && dbMo
   hide($("editBox"), !v); if (v && txMode){ setTx(false); } if (v && playing) stop(); render(); }
 $("edit").onclick = () => setEditing(!editing);
 $("editOut").onclick = async () => {
-  if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.cj).length && !Object.keys(S.cjx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
+  if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.cj).length && !Object.keys(S.cjx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.rej || {}).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
   const d = new Date(), z = n => String(n).padStart(2, "0");
   const name = "編集_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + ".json";
-  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, rd: S.rd || {}, rdict: S.rdict || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
+  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, rej: S.rej || {}, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, rd: S.rd || {}, rdict: S.rdict || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
   /* claude.ai の中では保存の確認が出る。PCで再生ページ.htmlを直接開いたときは、そのままダウンロードする */
   let dl = null;
   try { if (window.claude && window.claude.use) dl = await window.claude.use("downloads"); } catch(e){}
@@ -3774,7 +3784,21 @@ function draftCard(nc){
   return out;
 }
 function ttlApply(c){ const o = S.ttl && S.ttl[c.id]; if (o && o.t){ if (c.title0 === undefined) c.title0 = c.title; c.title = o.t; } else if (c.title0 !== undefined){ c.title = c.title0; delete c.title0; } return c; }
-function liveCards(){ return DATA.cards.concat(draftList()).filter(c => !(S.cdel[c.id] && S.cdel[c.id].on)).map(ttlApply); }
+/* 不採用(g202612281331 (3)): S.rej[id] = { on, why, title, ts }。on のカードは CARDS に入れない=再生・一覧・枚数・進捗・プレイリストのどこにも出ない(データはそのまま)。
+   付けるのは起案スプシの『ロジックチャート』タブ(SheetIn が受ける)。外すのはスプシからも、このページの『ゴミ箱・不採用』の窓からもできる。同期は新しい方が勝つ */
+const Reject = {
+  on: id => !!(S.rej && S.rej[id] && S.rej[id].on),
+  all: () => S.rej || (S.rej = {}),
+  set(id, on, why, title){ const a = this.all(), o = a[id] || {}; on = on ? 1 : 0; why = String(why || "").trim(); if ((o.on || 0) === on && (o.why || "") === why) return false; a[id] = { on, why, title: title || o.title || "", ts: Date.now() }; st("rej", id); return true; },
+  /* 今ある不採用のカード(ゴミ箱のものは除く)。題名は、直した題名 → 元の題名 */
+  list(){ const ids = Object.keys(S.rej || {}).filter(id => this.on(id) && !(S.cdel[id] && S.cdel[id].on)); if (!ids.length || !DATA) return []; const raw = {}; DATA.cards.forEach(c => { raw[c.id] = c.title; });
+    return ids.map(id => { const t0 = raw[id] || (S.newCards[id] || {}).title; return Object.assign({ id }, S.rej[id], { title: (S.ttl && S.ttl[id] && S.ttl[id].t) || t0 || S.rej[id].title, title0: t0 }); }).sort((a, b) => (b.ts || 0) - (a.ts || 0)); },
+  /* 同じ論点名の不採用カードがあるか(取り込みで、同じ題名の新しいカードをもう一度作らないため) */
+  has(nm){ const k = kn(nm), l = kLoose(nm); return this.list().some(c => [c.title, c.title0].some(t => t && (kn(t) === k || (l && kLoose(t) === l)))); },
+  back(ids){ ids.forEach(id => this.set(id, 0, (S.rej[id] || {}).why)); save(); trashReload(); }
+};
+/* all=true のときは、不採用のカードも入れる */
+function liveCards(all){ return DATA.cards.concat(draftList()).filter(c => !(S.cdel[c.id] && S.cdel[c.id].on) && (all === true || !Reject.on(c.id))).map(ttlApply); }
 function draftList(){ const have = new Set((DATA ? DATA.cards : []).map(c => c.id)); return Object.values(S.newCards).filter(n => n && (n.title || n.pend) && !have.has(n.id)).map(draftCard); }
 function subjectList(){ return [...new Set(DECK_ORDER.concat(CARDS.map(c => c.deck)))]; }
 function reloadCards(keepId){
@@ -3963,12 +3987,12 @@ $("txtAll").onclick = () => exportCards(false); $("txtChg").onclick = () => expo
 const G_FOLDER = "logic_chart_sync", G_FOLDER_OLD = "論証フローチャート同期", G_FILE = "編集データ.json", G_SCOPE = "https://www.googleapis.com/auth/drive.file", G_SCOPE_R = "https://www.googleapis.com/auth/drive.readonly";
 /* 名前を英語にそろえる前の名前。見つからないときは前の名前で探し、見つかったら新しい名前に直す（ドライブ側を先に直していなくても動く） */
 const OLD_NAME = { "decision_tree_inbox.json": "DB送信.json", "decision_tree_placement.json": "DB配置.json" };
-const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})], ["rdict", o => o.rdict, () => S.rdict || (S.rdict = {})], ["ar", o => o.ar, () => S.ar || (S.ar = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
+const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rej", o => o.rej, () => S.rej || (S.rej = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})], ["rdict", o => o.rdict, () => S.rdict || (S.rdict = {})], ["ar", o => o.ar, () => S.ar || (S.ar = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
 let gTok = "", gExp = 0, gBusy = false, gTokR = "", gExpR = 0, gReadOff = false, gRead = false;
 /* g202612231426 ①: PCのページの許可＝今までの drive.file に、読むだけの drive.readonly を足す（断られたら S.readOff=1 で、足さずに同期する） */
 const gScope = () => S.readOff ? G_SCOPE : G_SCOPE + " " + G_SCOPE_R;
 function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S.newCards[k] && S.newCards[k].pend); if (!pend.length) return o; const r = Object.assign({}, o); pend.forEach(k => delete r[k]); return r; }   /* 保存していない新しいカードは同期しない */
-function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rd: S.rd || {}, rdict: S.rdict || {}, ar: S.ar || {}, study: { rev: S.rev, log: S.log } }; }
+function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rej: S.rej || {}, rd: S.rd || {}, rdict: S.rdict || {}, ar: S.ar || {}, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
 /* g202612092124 ③: 混ぜる単位は『カード1枚×種類』ごと（図の直し cv は、カードの文・図・枠ぜんぶで1つ）。新しい時刻の方が丸ごと勝つので、同じカードを前回の同期のあとにこの端末とドライブの両方で直していたときは、負けた側の直しが消えていた。
@@ -3980,14 +4004,14 @@ function cvConflictKeep(id, lost, o){
     const key = JSON.stringify(lost.sections), same = (nc, cv) => nc && (nc.tags || []).indexOf("競合") >= 0 && cv && JSON.stringify(cv.sections) === key;
     if (Object.keys(S.newCards).some(k => same(S.newCards[k], S.cv[k]))) return false;
     if (o && o.newcards && Object.keys(o.newcards).some(k => same(o.newcards[k], (o.figs || {})[k]))) return false;
-    const base = CARDS.find(c => c.id === id) || (S.newCards[id] && draftCard(S.newCards[id])) || (o && o.newcards && o.newcards[id] && draftCard(o.newcards[id])); if (!base) return false;
+    const base = CARDS.find(c => c.id === id) || liveCards(true).find(c => c.id === id) || (S.newCards[id] && draftCard(S.newCards[id])) || (o && o.newcards && o.newcards[id] && draftCard(o.newcards[id])); if (!base) return false;
     const nid = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     const nc = { id: nid, title: "競合：" + base.title, deck: deckOf(base), imp: impOf(base) || 2, front: "", back: "", tags: ["競合"], ts: Date.now() };
     if (base.kind) nc.kind = base.kind; if (base.flow) nc.flow = base.flow;
     const cvc = JSON.parse(JSON.stringify(lost)); S.newCards[nid] = nc; S.cv[nid] = cvc;
     const fb = cardFB({ id: nid, kind: nc.kind, sections: cvc.sections }); nc.front = fb.front; nc.back = fb.back;
     try { cvc.sig = sigOf(draftCard(nc).sections); } catch(e){}
-    cvc.stamp = String(Date.now()); st("new", nid); st("cv", nid); return true;
+    cvc.stamp = String(Date.now()); EditDay.quiet(() => { st("new", nid); st("cv", nid); }); return true;
   } catch(e){ return false; }
 }
 function mergeSnap(o, opt){
@@ -4009,7 +4033,7 @@ function mergeSnap(o, opt){
     });
   });
   const lg = (o.study || {}).log || {};
-  Object.keys(lg).forEach(d => { const a = S.log[d] || (S.log[d] = { h:0, o:0, d:0, x:0, g:0 }); ["h", "o", "d", "x", "g"].forEach(f => { if ((lg[d][f] || 0) > (a[f] || 0)){ a[f] = lg[d][f]; n++; } }); });
+  Object.keys(lg).forEach(d => { const a = S.log[d] || (S.log[d] = { h:0, o:0, d:0, x:0, g:0 }); ["h", "o", "d", "x", "g", "e"].forEach(f => { if ((lg[d][f] || 0) > (a[f] || 0)){ a[f] = lg[d][f]; n++; } }); });
   return n;
 }
 /* g202612042246: ボタン1回で、同期のあとに『編集データ_控え_YYYYMMDDhhmm.json』を作る（前回の控えから24時間以上たっているときだけ。3個まで残し、古いものはこのページが作ったものだけ消す）。失敗しても本体の保存は成功のまま */
@@ -4082,12 +4106,13 @@ const SheetIn = {
     Object.keys(e.blocks || {}).forEach(k => { const x = L.find(y => y.k === k); if (!x) throw new Error("ブロックが見つかりません（" + k + "）"); this.block(x.b, e.blocks[k]); });
     Object.keys(e.labels || {}).forEach(i => { if (v.sections[i]) v.sections[i].label = String(e.labels[i]).trim(); });
     let q = 1; L.forEach(x => { if (front.has(x.k)) q += spk(x.b); }); v.qa = cut && !e.front ? Math.max(1, v.qa + (q - 1 - was)) : q; return v; },
-  put(o){ const c = CARDS.find(x => x.id === o.id); if (!o || o.app !== "logic_chart-sheet" || !o.base || !o.base.sections) throw new Error("スプシからの直しではありません"); if (!c) throw new Error("カードがありません：" + (o.title || o.id));
-    const e = o.edit || {}, nw = this.apply(o.base, e), nk = this.key(nw), ck = this.key(this.now(c)); let res = "same";
-    if (ck !== nk){ const ok = [o.base].concat((o.was || []).map(x => this.apply(o.base, x))).some(x => this.key(x) === ck), sig = S.cv[c.id] ? S.cv[c.id].sig : sigOf(c.sections), cv = Object.assign({ sig }, nw, { stamp: String(Date.now()) });
+  put(o){ const c = liveCards(true).find(x => x.id === o.id); if (!o || o.app !== "logic_chart-sheet" || !o.base || !o.base.sections) throw new Error("スプシからの直しではありません"); if (!c) throw new Error("カードがありません：" + (o.title || o.id));
+    const e = o.edit || {}, was = o.was || [], nw = this.apply(o.base, e), nk = this.key(nw), ck = this.key(this.now(c)); let res = "same";
+    if (ck !== nk && [e].concat(was).some(x => x.blocks || x.labels || x.front)){      /* 題名・不採用だけの直しでは、中身に触らない */ const ok = [o.base].concat((o.was || []).map(x => this.apply(o.base, x))).some(x => this.key(x) === ck), sig = S.cv[c.id] ? S.cv[c.id].sig : sigOf(c.sections), cv = Object.assign({ sig }, nw, { stamp: String(Date.now()) });
       if (ok){ S.cv[c.id] = cv; st("cv", c.id); if (S.rd && c.id in S.rd){ delete S.rd[c.id]; st("rd", c.id); } draftSync(c.id); res = "put"; } else res = cvConflictKeep(c.id, cv, null) ? "both" : "same"; }
     const wt = (o.was || []).map(x => x.title).filter(Boolean), tt = e.title || (wt.length ? o.base.title : "");      /* 題名だけ元に戻したときも */
     if (tt && res !== "both" && tt !== c.title){ if ([o.base.title].concat(wt).includes(c.title)){ if (tt === (c.title0 || c.title)) delete S.ttl[c.id]; else S.ttl[c.id] = { t: tt, ts: Date.now() }; st("ttl", c.id); if (res === "same") res = "put"; } }
+    const rj = e.rej || (was.some(x => x.rej) ? o.base.rej || { on: 0 } : null); if (rj && Reject.set(c.id, rj.on, rj.why, c.title) && res === "same") res = "put";
     return res; },
   /* ドライブに置かれた、まだ読んでいないものを読む。同じカードの分は、いちばん新しい1つだけ使う(前の直しも中に入っている) */
   async read(files, get, pre){ const r = { put: 0, both: 0, err: [] }, L = files.filter(f => this.RE.test(f.name) && !S.ar["sheet:" + f.id]).sort((a, b) => a.name < b.name ? -1 : 1), by = new Map();
@@ -4217,6 +4242,7 @@ function studySummary(){
   return { app: "logic_chart-summary", v: 1, updated: j.slice(0, 19) + "+09:00", "日付": today,
     "科目別": Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)).map(d => Object.assign({ "科目": d }, by[d])), "全体": all,
     "今日": { "聞いた": t.h || 0, "自信あり": t.g || 0, "覚えかけ": t.o || 0, "うろ覚え": t.d || 0, "苦手": t.x || 0 },
+    "日ごとの履歴": EditDay.list(),
     "過去問の進み": { "起案": K, "論証": M, "全体": N, "科目別": kian, "年度別": yrs } };   /* 年度別(g202612252108 (2)): 1=済み・0=まだ。『過去問の進み.json』の年度別と同じ形 */
 }
 async function gSync(){
@@ -4398,7 +4424,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612272143";
+const VER = "版 202612281428";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5036,7 +5062,7 @@ function kfTry(text, fname){
   const src = String(fname || "起案").replace(/\.[A-Za-z0-9]+$/, "").replace(/\s*\(\d+\)$/, "").replace(/_振り返り.*$/, "") || "起案";
   if (!KMAP || KMAP.ref !== CARDS) kBuild();
   const made = [], over = [], near = [];
-  all.filter(o => o.k === "規範").forEach(o => { const nm = o.nm; if (!nm || /^[(（［\[]/.test(nm) || nm.length > 80 || kFind(nm, src)) return;
+  all.filter(o => o.k === "規範").forEach(o => { const nm = o.nm; if (!nm || /^[(（［\[]/.test(nm) || nm.length > 80 || kFind(nm, src) || Reject.has(nm)) return;
     const k = kn(nm); if (Object.values(S.newCards || {}).some(n => n && !n.pend && kn(n.title || "") === k)) return;
     if (made.length >= KF_MAX){ if (!over.includes(nm)) over.push(nm); return; }
     const cand = kNear(nm, src);
@@ -5090,7 +5116,7 @@ function kImport(text, fname){
   const miss = [], near = []; let hit = 0; out.forEach(o => o.ro.forEach(nm => { const f = kFindHow(nm, src); if (f){ hit++; if (f.how === "near") near.push({ nm, t: f.c.title, v: f.score }); } else miss.push(nm); }));
   /* (B) g202611281630: カードが見つからない論証名は、題名だけの新しいカードを作る（同じ題名の新しいカードがあれば作らない。『(新規)』は外す。かっこで始まる注記は作らない） */
   const made = []; [...new Set(miss)].forEach(nm0 => { const nm = String(nm0).replace(/^[(（]\s*新規\s*[)）]\s*/, "").trim(); if (!nm || /^[(（［\[]/.test(nm) || nm.length > 80) return;
-    if (kFind(nm, src)) return; const k = kn(nm); if (Object.values(S.newCards || {}).some(n => n && !n.pend && kn(n.title || "") === k)) return;
+    if (kFind(nm, src) || Reject.has(nm)) return; const k = kn(nm); if (Object.values(S.newCards || {}).some(n => n && !n.pend && kn(n.title || "") === k)) return;
     const id = "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); S.newCards[id] = { id, title: nm, deck: (kSubj(src) || [""])[0], imp: 2, front: "", back: "", tags: ["未掲載から追加"], ts: Date.now(), auto: 1 }; st("new", id); made.push(nm); });
   if (made.length){ CARDS = liveCards(); kBuild(); }
   /* (A) g202611281630: 取り込みが自動で付ける『確認中』は、手で付けた状態に必ず負けるよう、時刻を 1（いちばん古い）にして印 a:1 を付ける（同期は時刻の新しい方が勝つため） */
@@ -5643,20 +5669,26 @@ function trashRestore(ids){ const at = Date.now();
     S.cdel[id] = { on: 0, ts: at, title: (S.cdel[id] || {}).title }; st("cdel", id); delete S.delBak[id]; });
   save(); trashReload(); }
 function trashGone(ids){ const at = Date.now(); ids.forEach(id => { S.cdel[id] = { on: 1, ts: at, title: (S.cdel[id] || {}).title, gone: 1 }; st("cdel", id); delete S.delBak[id]; }); save(); renderCb(); }
-function renderTrash(){
-  const v = $("trashBody"), L = trashList(); v.innerHTML = "";
-  if (!L.length){ const p = el("p", "small"); p.textContent = "ゴミ箱は空です。"; v.append(p); hide($("trashOpen"), true); return; }
-  const sel = new Set(), bar = el("div", "cbctl"), msg = el("p", "small"); msg.id = "trashMsg";
-  const mk = (t, f, cls) => { const b = mkBtn("grad" + (cls ? " " + cls : ""), t, f); bar.append(b); return b; };
-  mk("選んだカードを戻す", () => { if (!sel.size){ msg.textContent = "先にカードにチェックを付けてください。"; return; } trashRestore([...sel]); renderTrash(); });
-  mk("選んだカードを完全に消す", () => { if (!sel.size){ msg.textContent = "先にカードにチェックを付けてください。"; return; } if (!confirm(sel.size + " 枚を完全に消します。元に戻せません（削除前の控えも消えます）。よろしいですか？")) return; trashGone([...sel]); renderTrash(); }, "dng");
-  mk("ゴミ箱を空にする", () => { if (!confirm("ゴミ箱の " + L.length + " 枚を、すべて完全に消します。元に戻せません（削除前の控えも消えます）。よろしいですか？")) return; trashGone(L.map(x => x.id)); renderTrash(); }, "dng");
-  v.append(bar);
-  const nt = el("p", "small"); nt.textContent = "ゴミ箱に " + L.length + " 枚。『完全に消す』は、見えないまま二度と戻せなくなる、という意味です（カードの元のデータそのものは消えません）。"; v.append(nt);
-  L.forEach(x => { const l = el("label", "tgi"), c = el("input"); c.type = "checkbox"; c.onchange = () => { if (c.checked) sel.add(x.id); else sel.delete(x.id); }; const sp = el("span", "small"); sp.textContent = "　" + (x.ts ? new Date(x.ts).toLocaleString("ja-JP") + " に削除" : ""); l.style.display = "block"; l.append(c, document.createTextNode(" " + (x.title || x.id)), sp); v.append(l); });
-  v.append(msg); hide($("trashOpen"), false);
+/* ゴミ箱・不採用の窓。CardPick=チェックを付けて選ぶカードの一覧(題名・右の小さい字・ボタン)を1かたまり作る部品 */
+class CardPick {
+  constructor(title, rows){ this.sel = new Set(); this.msg = el("p", "small"); this.box = el("div"); this.bar = el("div", "cbctl"); this.box.append(el("b", "", title), this.bar); rows.forEach(r => this.row(r)); this.box.append(this.msg); }
+  row(r){ const l = el("label", "tgi"), c = el("input"); c.type = "checkbox"; c.onchange = () => { if (c.checked) this.sel.add(r.id); else this.sel.delete(r.id); }; l.style.display = "block"; l.append(c, document.createTextNode(" " + r.title), el("span", "small", "　" + r.sub)); this.box.append(l); }
+  btn(t, f, o){ this.bar.append(mkBtn("grad" + (o && o.cls ? " " + o.cls : ""), t, () => { if (!(o && o.all) && !this.sel.size){ this.msg.textContent = "先にカードにチェックを付けてください。"; return; } f([...this.sel]); })); return this; }
 }
-function trashBtn(){ const n = trashList().length; hide($("trashOpen"), !n); $("trashOpen").textContent = "🗑 ゴミ箱(" + n + ")"; }
+function renderTrash(){
+  const v = $("trashBody"), L = trashList(), R = Reject.list(), at = x => x.ts ? new Date(x.ts).toLocaleString("ja-JP") : ""; v.innerHTML = "";
+  if (!L.length && !R.length) v.append(el("p", "small", "空です。"));
+  if (R.length){ const p = new CardPick("不採用 " + R.length + "枚", R.map(x => ({ id: x.id, title: x.title || x.id, sub: x.why || "" }))); p.btn("選んだカードの不採用を外す", ids => { Reject.back(ids); renderTrash(); }); p.box.id = "rejBox"; v.append(p.box); }
+  if (L.length){
+    const p = new CardPick("ゴミ箱 " + L.length + "枚", L.map(x => ({ id: x.id, title: x.title || x.id, sub: at(x) ? at(x) + " に削除" : "" })));
+    p.btn("選んだカードを戻す", ids => { trashRestore(ids); renderTrash(); });
+    p.btn("選んだカードを完全に消す", ids => { if (!confirm(ids.length + " 枚を完全に消します。元に戻せません（削除前の控えも消えます）。よろしいですか？")) return; trashGone(ids); renderTrash(); }, { cls: "dng" });
+    p.btn("ゴミ箱を空にする", () => { if (!confirm("ゴミ箱の " + L.length + " 枚を、すべて完全に消します。元に戻せません（削除前の控えも消えます）。よろしいですか？")) return; trashGone(L.map(x => x.id)); renderTrash(); }, { cls: "dng", all: 1 });
+    p.msg.id = "trashMsg"; v.append(p.box);
+  }
+  trashBtn();
+}
+function trashBtn(){ const n = trashList().length, r = Reject.list().length; hide($("trashOpen"), !n && !r); $("trashOpen").textContent = [n ? "🗑 ゴミ箱(" + n + ")" : "", r ? (n ? "" : "🗑 ") + "不採用(" + r + ")" : ""].filter(Boolean).join("・"); }
 function bulkOpen(kind){
   const cs = bulkCards(); if (!cs.length){ toast("先に、表でカードにチェックを付けてください", "ng", 3000); return; }
   const body = $("bulkBody"); body.innerHTML = ""; const msg = el("p", "small"); msg.id = "bulkMsg";
@@ -5860,6 +5892,8 @@ function kpYr(x){ x = String(x || "").normalize("NFKC").trim().toUpperCase().rep
 /* g202612161701 (1) 『関連論証編集済み』の数え方: 'one'(初期値)=設問(要素)ごとに『関連論証1』(最も関連の強い1枚)だけを数える／'all'=関連論証1〜3すべて。『過去問の進み』の下のボタンで切り替える(端末ごと) */
 function kpMode(){ return S.kpMode === "all" ? "all" : "one"; }
 function kpK(sc, y){ const key = sc + "|" + y, o = S.kpm && S.kpm[key]; if (o && o.k != null) return o.k ? 1 : 0; return S.kprog && S.kprog[key] ? 1 : 0; }
+/* 起案通数(g202612281331 (2)): その年度・科目で書いた起案の数(回の数)。起案スプシの CSV の列『起案通数』。列が無い古い CSV・手で付けた印のときは、起案済みなら1 */
+function kpN(sc, y){ return kpK(sc, y) ? Math.max(1, (S.kprogN && S.kprogN[sc + "|" + y]) || 0) : 0; }
 function kpM(sc, y){ const key = sc + "|" + y;
   if (/^水町/.test(y)){ const o = S.kpm && S.kpm[key]; return o && o.m ? 1 : 0; }
   if (!KMAP) try { kBuild(); } catch(e){ return 0; }
@@ -5868,10 +5902,10 @@ function kpM(sc, y){ const key = sc + "|" + y;
     (S.kian[src].rows || []).forEach(r => (kpMode() === "all" ? (r.ro || []) : (r.ro || []).slice(0, 1)).forEach(nm => { const c = kFind(nm, src); if (c){ ids.add(c.id); any = true; } })); });
   if (!any) return 0; let ok = 1; ids.forEach(id => { const c = CARDS.find(x => x.id === id); if (!c || csOf(c) !== "d") ok = 0; }); return ok; }
 function kpTry(text){ const rows = csvParse(text); if (rows.length < 2) return null; const h = rows[0].map(x => String(x).normalize("NFKC").trim());
-  const ci = { s: h.findIndex(x => /^科目/.test(x)), y: h.findIndex(x => /^年度/.test(x)), k: h.findIndex(x => /起案済/.test(x)) };
+  const ci = { s: h.findIndex(x => /^科目/.test(x)), y: h.findIndex(x => /^年度/.test(x)), k: h.findIndex(x => /起案済/.test(x)), n: h.indexOf("起案通数") };
   if (ci.s < 0 || ci.y < 0 || ci.k < 0 || h.some(x => /設問|拾った事実|拾い漏れ|関連論証[1-3]/.test(x))) return null;
-  if (!S.kprog) S.kprog = {}; let n = 0;
-  rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; n++; });
+  if (!S.kprog) S.kprog = {}; if (!S.kprogN) S.kprogN = {}; let n = 0;
+  rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; if (ci.n >= 0) S.kprogN[sc + "|" + y] = Number(r[ci.n]) || 0; n++; });
   save(); return n; }
 /* g202612271923 (4): 起案(年度・科目)ごとのプレイリスト。過去問タブの年度を押すと、ひもづくカードのプレイリストを作って(あれば足りない分だけ足して)選び、最初のカードを開く。
    ひもづくカード=起案チェックの関連論証(設問の順・関連の強い順)→ 振り返り・気づき・次にやることが付いたカード → 同じ科目で出題タグが同じカード。出題年度を外したカードは入れない */
@@ -5909,8 +5943,8 @@ function renderProg(){
   const bm = mkBtn("grad", "論証の数え方：" + (kpMode() === "all" ? "関連論証すべて" : "最も関連の強い1枚"), () => { S.kpMode = kpMode() === "all" ? "one" : "all"; save(); renderProg(); }); act.append(bm);
   box.append(act); all.after(setOn(mkBtn("grad", "起案済みの印を直す", () => { KianPl.edit = !KianPl.edit; renderProg(); }, { id: "kpEdit" }), KianPl.edit));
 }
-async function kpOut(){ const q = v => /[",\r\n]/.test(String(v)) ? csvQ(v) : String(v), rows = [["科目", "年度", "起案済", "関連論証編集済"]];
-  KP_SUBJ.forEach(([sc, nm]) => kpItems(sc).forEach(y => rows.push([nm, y, kpK(sc, y), kpM(sc, y)])));
+async function kpOut(){ const q = v => /[",\r\n]/.test(String(v)) ? csvQ(v) : String(v), rows = [["科目", "年度", "起案済", "関連論証編集済", "起案通数"]];
+  KP_SUBJ.forEach(([sc, nm]) => kpItems(sc).forEach(y => rows.push([nm, y, kpK(sc, y), kpM(sc, y), kpN(sc, y)])));
   const ver = new Date(Date.now() + 9 * 3600e3).toISOString().replace(/[-:T]/g, "").slice(0, 12);
   await dlText("kian_progress_" + ver + ".csv", "﻿" + rows.map(r => r.map(q).join(",")).join("\r\n") + "\r\n", "text/csv"); toast("過去問の進みを書き出しました（kian_progress_" + ver + ".csv）", "ok"); }
 function setTab(t){ const cards = t === "cards", prog = t === "prog", home = t === "home"; $("app").classList.toggle("cb", cards); $("app").classList.toggle("pgm", prog); $("app").classList.toggle("hm", home); document.body.classList.toggle("pgmb", prog); document.body.classList.toggle("notplay", cards || prog || home); hide($("hbar"), !home);
