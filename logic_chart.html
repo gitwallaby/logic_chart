@@ -35,7 +35,7 @@
 }
 /* g202611281525 (4): ドライブへ送れていない直しがある間は、サイト全体の背景を濃い黄土色にする（暗い配色と同じ文字色で読める濃さ）。保存が済むと元の色に戻る */
 html.unsaved:root{--page:#2a2210; --ink:#efe8d6; --sub:#bfb08c; --bar:#362c16; --barline:#5a4a26; --btn:#42361c; --btnline:#6b5930; --accent:#7db0ff; --on-accent:#0f1d33; --sel-bg:#263c5e; --sel-line:#4a72ad; --wm1:14%; --wm2:26%; color-scheme:dark}
-.unstag{position:fixed;top:calc(6px + var(--sat));right:8px;z-index:95;background:#d9bf6a;color:#1e1b10;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
+.unstag{position:fixed;top:calc(20px + var(--sat));right:max(108px,calc(50% - 23rem + 108px));z-index:95;background:#d9bf6a;color:#1e1b10;font-size:12.5px;font-weight:700;border:0;border-radius:999px;padding:5px 12px;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer}
 .unstag[hidden]{display:none}.unstag.busy{background:#9fc4d8;color:#10202a}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -47,7 +47,7 @@ main{max-width:46rem;margin:0 auto;padding:14px 12px 0}
 header h1{font-size:var(--fs-l);line-height:1.35;margin:0 0 2px;font-weight:700}
 .meta{font-size:var(--fs-s);color:var(--sub);display:flex;gap:12px;flex-wrap:wrap}
 #ctlStudy{justify-content:flex-start;margin-top:7px}#ctlStudy button{height:36px;padding:0 14px;border-radius:var(--r);border:1px solid var(--btnline);background:var(--btn);color:var(--ink);font:inherit;font-size:var(--fs-s);cursor:pointer}#ctlStudy button.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}#ctlStudy:not(:has(>button:not([hidden]))){display:none}
-#studySet{margin:8px 0}#studySet>summary{cursor:pointer;font-weight:600}.cmbtn+.cmbtn{font-size:var(--fs-l)}
+.cmbtn+.cmbtn{font-size:var(--fs-l)}
 .sw{width:22px;height:14px;border-radius:3px;background:var(--board);display:inline-grid;place-items:center;font-size:var(--fs-s);font-weight:700}
 .board{background:var(--board);color:var(--w);border-radius:10px;padding:14px 10px 18px;overflow-x:auto;position:relative}
 .frm{position:absolute;box-sizing:border-box;border:2px solid #7fd0c8;border-radius:12px;pointer-events:none;z-index:1}
@@ -141,7 +141,7 @@ header h1{font-size:var(--fs-l);line-height:1.35;margin:0 0 2px;font-weight:700}
 .frb.out{right:auto;top:auto}.wire>.fun{pointer-events:none;position:absolute;left:50%;top:-1px;transform:translateX(-50%);color:var(--trace);font-size:13px;line-height:1;white-space:pre;font-weight:700}.wire.funnel{height:24px}.board.txm .blk.nb{border:1px dashed rgba(180,190,200,.35)}.frm .frl.ctr{left:50%;transform:translateX(-50%)}.blk.hasbd{position:relative}.bdg,.frb{position:absolute;right:10px;top:-11px;z-index:3;font-size:12.5px;font-weight:800;letter-spacing:.03em;padding:0 9px;line-height:21px;border-radius:11px;color:#10151a;pointer-events:none;box-shadow:0 0 0 2px var(--board,#1c2128);white-space:nowrap}.frb{right:14px}.blk.hasnt{margin-top:16px}.blk.hasnt>.edtag{top:auto;bottom:-11px}.blk.hasnt{position:relative}.ntg{position:absolute;left:50%;transform:translateX(-50%);top:-11px;background:var(--board);color:#7fd0c8;font-size:11.5px;font-weight:700;padding:0 7px;line-height:20px;border-radius:6px;white-space:nowrap;max-width:calc(100% - 28px);overflow:hidden;text-overflow:ellipsis;z-index:6;pointer-events:none}.row.par>.blk.hasnt>.ntg,.row.branch>.blk.hasnt>.ntg{left:28%}.bdg.c1,.frb.c1{padding:0;width:22px;text-align:center;border-radius:50%}
 .blk.hasmk,.blk.hasbd{position:relative;margin-left:var(--gut,34px)}.row.one>.blk.hasmk,.row.one>.blk.hasbd{width:calc(100% - var(--gut,34px))}.blk>.mkg{left:auto;right:calc(100% + 4px)}.blk>.bdg{right:calc(100% + 4px);top:50%;transform:translateY(-50%)}.mkg.mkn{left:auto;right:calc(100% + 4px);white-space:nowrap;color:#e8c64a;font-size:17px;font-weight:700}.mkg{position:absolute;left:-31px;top:50%;transform:translateY(-50%);font-size:24px;line-height:1;font-weight:700;pointer-events:none}.mkp{color:#7fd0c8}.mkm{color:#f08a6b}.mkt{color:#ffd54a}.wire.wih{visibility:hidden}.blk.pairlit,.blk.pairon{outline:2px solid #ffd54a;outline-offset:2px;box-shadow:0 0 12px 3px rgba(255,213,74,.65);transition:box-shadow .15s}
 .blk[data-pr]{position:relative}
-.board.editing .blk[data-pr] .pt:first-child::after,.board.txm .blk[data-pr] .pt:first-child::after{content:" 🔗";font-size:11px;color:#ffd54a}
+.board.editing .blk[data-pr] .pt:first-of-type::after,.board.txm .blk[data-pr] .pt:first-of-type::after{content:" 🔗";font-size:11px;color:#ffd54a}
 .row.ladder>.blk.lf::after{top:18px}
 .row.ladder>.blk.lf:last-child::after{display:none}
 .row .jl{font-size:11px;color:var(--gray);line-height:1.2}
@@ -540,12 +540,14 @@ button.stat{cursor:pointer}
 #rec{padding:var(--sp-2) var(--sp-3);margin:var(--sp-2) 0}#rec #recMsg{margin:0;font-size:var(--fs-s)}#rec #recMsg:empty{display:none}
 .plsum.panel{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--sp-2);padding:var(--sp-1) var(--sp-3);margin:var(--sp-2) 0;font-size:var(--fs-s)}
 .plsum .scopelab{flex-basis:100%;font-size:var(--fs-s);margin:0}.plsum button{order:3;margin:0 0 0 auto}.plsum #plTxt{order:2;flex:1 1 12em;color:var(--sub)}
-html.unsaved main{padding-top:40px}   /* 右上の「未保存」の札が、上のタブに重ならないようにする */
+body:has(.ovl:not([hidden])) .unstag{display:none}
 .gsync{gap:var(--sp-1) var(--sp-2);margin:var(--sp-2) 0}
-.gsync>#plSet,.gsync>#studySet{margin:0;padding:2px var(--sp-2);border-radius:999px;font-size:var(--fs-s)}
-.gsync>#plSet>summary,.gsync>#studySet>summary{font-size:var(--fs-s);font-weight:600}
-.gsync>#plSet[open],.gsync>#studySet[open]{flex-basis:100%;order:9;border-radius:var(--r);padding:var(--sp-2) var(--sp-3)}
-.gsync #gMsg{order:8;flex-basis:100%}.gsync #gMsg:empty{display:none}
+/* g202612301934 ②: 画面の右上の雲(同期)と歯車(設定)。大きさ・形は accomplish の上のボタンと同じ */
+.apb{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin:0 0 var(--sp-2)}.apn{display:flex;flex-direction:column;line-height:1.3;min-width:0}.apn .small{margin:0;white-space:nowrap}.apr{display:flex;gap:var(--sp-1)}
+.gear{background:transparent;border:1px solid var(--btnline);color:var(--ink);border-radius:var(--r);width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}.gear:disabled{opacity:.5}.gear .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.fx .apb,body.tedit .apb{display:none}#gMsg:empty{display:none}#setBody label.small{display:block;margin:var(--sp-1) 0}
+/* g202612301934 ①: ブロックの先頭の見出し */
+.hdl{display:block;color:var(--w);font-size:.88em;font-weight:700;line-height:1.5;margin:0 0 5px;padding:0 0 3px;border-bottom:1px solid rgba(236,235,230,.22)}.hdl b{color:#ffb98a;font-size:1em}
 body.tedit #ncBtn{display:none!important}
 .tg.auto{color:var(--ink)}
 .tabs{margin:0}.tabs #tabKeys{flex:0 0 auto;font-size:var(--fs-s)}.tabs button{font-size:var(--fs-m);white-space:nowrap;padding:var(--sp-2) var(--sp-1)}
@@ -570,7 +572,6 @@ body.tedit #ncBtn{display:none!important}
 .hbar,.rcbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bar);border-top:1px solid var(--barline);padding:var(--sp-2) var(--sp-2) calc(var(--sp-2) + max(env(safe-area-inset-bottom,0px),var(--sab)))}
 .hrow{display:flex;gap:var(--sp-2)}.hrow .btn{min-height:60px;padding:0 var(--sp-2)}.hrow .two{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.2;padding:0 2px}.two span{font-size:var(--fs-s);font-weight:400}.hrow:has(#hmRc:not([hidden])) .btn:not(.two){font-size:var(--fs-s)}
 .seg{display:flex;gap:0;margin:0 0 var(--sp-2);border:1px solid var(--btnline);border-radius:var(--r);overflow:hidden}.seg button{flex:1;min-height:36px;border:0;background:var(--btn);color:var(--ink);font:inherit;font-size:var(--fs-s);cursor:pointer}.seg button+button{border-left:1px solid var(--btnline)}.seg button[aria-pressed=true]{background:var(--sel-bg);font-weight:700}
-.hmsync{display:flex;align-items:center;gap:var(--sp-2);margin:var(--sp-2) 0}
 #hmTab{padding-bottom:var(--sp-3)}
 .wm{display:grid;grid-template-columns:5.4em repeat(5,minmax(0,1fr));gap:4px;font-size:var(--fs-m)}
 .wm button{font:inherit;min-height:38px;padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--ink);cursor:pointer}.wm button:disabled{cursor:default;color:var(--sub);opacity:.6}
@@ -600,7 +601,7 @@ body.rc .ctl{display:none}
 .rcB{display:flex;gap:var(--sp-1);margin-top:var(--sp-1)}.rcB button{flex:1 1 0;min-width:0;height:40px;border:1px solid var(--btnline);border-radius:var(--r);background:var(--btn);color:var(--ink);font:inherit;font-size:var(--fs-s);white-space:nowrap;cursor:pointer}.rcB button:disabled{opacity:.4}
 .blk.rcq{border-style:dashed}.blk.rcn{outline:2px solid var(--accent-b);outline-offset:3px}
 #tabHome::before,#tabPlay::before,#tabCards::before,#tabProg::before{content:none}.tabs button{flex:1 1 auto;min-width:0;padding-left:2px;padding-right:2px}
-#app .gsync:not(:has(details[open])),#app .tgs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gsync>*,.tgs>*{flex:0 0 auto}#app .gsync #gMsg{flex-basis:auto}.gsync:has(details[open]) #gMsg{flex-basis:100%}
+#app .gsync,#app .tgs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.gsync>*,.tgs>*{flex:0 0 auto}
 #app .plsum.panel{flex-wrap:nowrap}.plsum .scopelab{flex:0 0 auto;white-space:nowrap}.plsum .scopelab select{max-width:9.5em}.plsum #plTxt{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (pointer:coarse),(max-width:700px){.blkbar:has(#blkTitle:empty):has(#blkBody:empty):has(#editMsg:empty):not(:has(>.tbar:last-of-type>:not([hidden]):not(#blkMs):not(#kbPad))){display:none}}
 @media (max-width:600px){.plsum #plTxt{display:none}.plsum .scopelab{flex:1 1 auto}}
@@ -629,8 +630,9 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
 </head>
 <body>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
-<button id="unsTag" class="unstag" hidden title="押すと Googleドライブと同期します">● 未保存（ドライブに送っていません）</button>
+<button id="unsTag" class="unstag" hidden >● 未保存</button>
 <main>
+  <div class="apb" id="apBar"><span class="apn"><b>logic_chart</b><span class="small" id="verTag"></span></span><span class="apr"><button class="gear" id="gBtn" type="button" aria-label="ドライブ同期" title="ドライブ同期"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 8.7 4.5 4.5 0 0 0 7 18z"/></svg></button><button class="gear" id="setBtn" type="button" aria-label="設定" title="設定"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 100 6 3 3 0 000-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></button></span></div>
   <div class="panel empty" id="empty" hidden>
     <b>まだカードが入っていません</b>
     <button class="big" id="imp1">ファイルを選んで取り込む</button>
@@ -647,11 +649,11 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
         <p class="small" id="recMsg"></p>
       </div>
       <div class="panel" id="wmap"></div>
-      <div class="hmsync"><button class="grad" id="gBtnH" type="button">☁ 同期</button><span class="small" id="gMsgH"></span></div>
     </section>
     <div class="plsum panel" id="plSum"><label class="scopelab">再生する範囲 <select class="mini" id="scopeSel" aria-label="再生する範囲"></select><select class="mini" id="scopeKian" aria-label="過去問のプレイリスト" hidden></select></label> <span id="plTxt"></span> <button class="grad" id="plBrowse">選び直す</button></div>
-    <div class="gsync"><button class="grad" id="gBtn">☁ Googleドライブと同期</button><button class="grad" id="treeTop">🌳 ツリー</button><button class="grad" id="ncBtn" type="button">＋新しいカード</button>
-    <details class="panel" id="plSet"><summary>⚙ 再生の設定</summary>
+    <div class="gsync"><button class="grad" id="treeTop">🌳 ツリー</button><button class="grad" id="ncBtn" type="button">＋新しいカード</button>
+    </div>
+    <details class="panel" id="plSet" hidden><summary>再生の設定</summary>
       <h3>自己評価</h3>
       <div class="chk">
         <label><input type="checkbox" id="fAuto">○△×を押したら次のカードへ進む</label>
@@ -661,6 +663,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
         <label><input type="checkbox" id="fWake">再生中は画面を消さない</label>
         <label><input type="checkbox" id="fFx">再生したら集中にする</label>
         <label><input type="checkbox" id="fRecall">思い出す</label>
+        <label><input type="checkbox" id="fHlSay">見出しも読む</label>
         <label id="fFocusRow" hidden>他の音との重なり <select class="mini" id="fFocus" aria-label="他の音との重なり"><option value="mix">他の音と一緒に流す</option><option value="exclusive">他の音を止める</option></select></label>
       </div>
       <label class="small">読み終わったあとの再生ボタン <select class="mini" id="selEndPlay" aria-label="読み終わったあとの再生ボタン"><option value="">いまのまま</option><option value="top">このカードを最初から</option><option value="last">最後のブロックだけもう一度</option><option value="next">次のカードへ</option><option value="first">並びの最初のカードへ</option></select></label>
@@ -669,7 +672,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
       <div class="act"><button class="grad" id="ladAll" type="button">縦並列に枠を一括でつける</button><button class="grad" id="ladUndo" type="button">一括でつけた枠を戻す</button></div>
       <p class="small" id="ladMsg"></p>
     </details>
-    <details class="panel" id="studySet"><summary>📚 学習の設定</summary>
+    <details class="panel" id="studySet" hidden><summary>学習の設定</summary>
       <div class="study">
       <label class="small">隠し方
         <select class="mini" id="selHide" aria-label="隠し方">
@@ -684,7 +687,6 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
         </select></label>
       </div>
     </details>
-    <span class="small" id="verTag"></span><span class="small" id="gMsg"></span></div>
     <section class="panel" id="pgTab"></section>
     <section class="panel cbtab" id="cbTab">
     <div class="srch">
@@ -838,6 +840,7 @@ body.fx .pt.chg{box-shadow:none}.cv .n{border-color:transparent}
   </div>`;
   const html =
     mk("hdDlg", "hdT", "", '<div id="hdBody" style="white-space:pre-wrap;line-height:1.8;font-size:15px"></div>', '<span><button class="grad" id="hdCopy" hidden>パスをコピー</button> ' + cl("hdClose") + '</span>') +
+    plain("setDlg", "setT", "設定", "setClose", '<p class="small" id="gMsg"></p><div id="setBody"></div>') +
     plain("impDlg", "impDlgT", "📥 インポート", "impClose", '<div id="impBody"></div>') +
     plain("ordDlg", "ordDlgT", "↕ 表示順（並べ替え）", "ordClose", '<div id="ordBody"></div>') +
     plain("tagDlg", "tagDlgT", "🏷 タグを選択", "tagClose", tagBody) +
@@ -1019,7 +1022,7 @@ function unsMax(){ let m = 0; for (const k in S.ts){ if (UNS_SKIP[k.slice(0, k.i
 function isUnsaved(){ return unsMax() > (S.gLast || 0) || !!S.ejDirty; }   /* g202612101151 (0): 編集データ(JSON)を取り込んだあと、ドライブへ送るまでは未保存 */
 let unsT = 0;
 function unsPaint(){ unsT = 0; const u = isUnsaved(), b = (typeof gBusy !== "undefined" && gBusy); document.documentElement.classList.toggle("unsaved", u); const t = document.getElementById("unsTag");
-  if (t){ hide(t, !u && !b); t.textContent = b ? "⟳ 同期中…（Googleの小窓が出たら『許可』を押してください）" : "● 未保存（ドライブに送っていません）"; t.classList.toggle("busy", b); } }
+  if (t){ hide(t, !u && !b); t.textContent = b ? "⟳ 同期中…" : "● 未保存"; t.classList.toggle("busy", b); } }
 function unsPaintSoon(){ if (!unsT) unsT = setTimeout(unsPaint, 0); }
 setInterval(unsPaint, 3000);
 unsPaintSoon();
@@ -1115,6 +1118,7 @@ async function importFiles(files){
           Object.keys(o.delbak || {}).forEach(id => { if (!S.delBak[id]) S.delBak[id] = o.delbak[id]; });
           Object.keys(o.cpar || {}).forEach(id => { if (!S.cpar) S.cpar = {}; if (!S.cpar[id]) S.cpar[id] = o.cpar[id]; });
           Object.keys(o.rd || {}).forEach(id => { if (!S.rd) S.rd = {}; if (!S.rd[id]) S.rd[id] = o.rd[id]; });
+          Object.keys(o.hl || {}).forEach(id => { if (!S.hl) S.hl = {}; if (!S.hl[id]) S.hl[id] = o.hl[id]; });
           Object.keys(o.kian || {}).forEach(id => { if (!S.kian[id]) S.kian[id] = o.kian[id]; });
           Object.keys(o.tags || {}).forEach(id => { if (!S.tags[id]) S.tags[id] = o.tags[id]; });
           /* 別の置き場所に引っ越したとき用：まだPCに入れていない直し（図・重要度・科目）も戻す */
@@ -1138,7 +1142,7 @@ async function importFiles(files){
 }
 $("fi").onchange = e => { if (e.target.files.length){ toast("取り込みを始めました（" + e.target.files.length + " 個のファイル）。しばらくお待ちください…", "", 0); importFiles([...e.target.files]); } e.target.value = ""; };
 $("imp1").onclick = $("imp2").onclick = () => $("fi").click();
-$("gBtn0").onclick = $("gBtnH").onclick = () => gSync();       /* g202612181415 (1): カードが0枚の画面（アプリを入れた直後）にも☁の入口 */
+$("gBtn0").onclick = () => gSync();       /* g202612181415 (1): カードが0枚の画面（アプリを入れた直後）にも☁の入口 */
 function mergeStudy(st){
   Object.keys(st.rev || {}).forEach(id => { const a = S.rev[id], b = st.rev[id]; if (b && (!a || (b.d || "") > (a.d || ""))) S.rev[id] = b; });
   Object.keys(st.log || {}).forEach(k => { if (!S.log[k]) S.log[k] = st.log[k]; });
@@ -1213,6 +1217,59 @@ function makeBlock(b){
   { const bg = bdBadge(b.bd, "bdg"); if (bg){ d.classList.add("hasbd"); d.append(bg); const gw = 24 + 10 * BD[b.bd][0].length; if (gw > 34) d.style.setProperty("--gut", gw + "px"); } }   /* g202612050948 ①: 原則・例外バッジは、左の印(⊕⊖▲)と同じく、ブロックの外側の左に置く（右上には何も残さない）。バッジの字数ぶん左の余白を広げる */
   return d;
 }
+/* ---- 部品(g202612301934 ①): 見出し Hl ＝ ブロックの先頭に出す「理由①：一言の要約」 ----
+   本文・図・読み上げの文とは別の欄 S.hl[カードid] = { b:[{ k:ブロックの文の印, h:文の先頭, w:語, x:要約, u:1=手で直した }] } に入る(同期の種類 hl)。
+   ブロックとの対応は、文の印が同じもの→無ければ文の先頭が似ているもの、の順。x が空の行は「見出しなし」にした印。番号(①②…)は保存せず、出すときに語ごとに数える。
+   語が「理由」で、ブロックの左の印が ⊕／⊖ なら 積極理由／消極理由 と出す。縁なしブロックには出さない。
+   使う側は draw(図を描いたあと)・cover(隠し方が変わったとき)・pre(読み上げの前置き)・set(直す)・keep(文を直したとき)・merge(追加ファイル)だけ */
+const Hl = {
+  W: { q: "問題意識", r: "理由", p: "積極理由", m: "消極理由", n: "規範", c: "結論" },
+  map: new WeakMap(), say: {},
+  textOf(b){ return ntKey((b.p || [b]).map(p => plainOf(p.h || "")).join("")); },
+  key(b){ const t = this.textOf(b); return { k: ntHash(t), h: t.slice(0, 32) }; },
+  blocks(secs){ const a = []; secs.forEach(s => s.rows.forEach(r => r.b.forEach(b => a.push(b)))); return a; },
+  /* ブロック → 見出しの行 */
+  match(ents, blocks){
+    const M = new Map(), K = blocks.map(b => this.key(b)), rest = [];
+    (ents || []).forEach(e => { const i = K.findIndex((q, n) => q.k === e.k && !M.has(blocks[n])); if (i >= 0) M.set(blocks[i], e); else rest.push(e); });
+    rest.forEach(e => { let best = -1, bv = 0.6; K.forEach((q, n) => { if (M.has(blocks[n]) || !e.h || !q.h) return; const v = kDice(e.h, q.h); if (v > bv){ bv = v; best = n; } }); if (best >= 0) M.set(blocks[best], e); });
+    return M;
+  },
+  word(e, b){ const g = MKS[b.mk]; return e.w === "r" && g && g[1] === "mkp" ? "p" : e.w === "r" && g && g[1] === "mkm" ? "m" : e.w; },
+  /* カード1枚ぶんの、出す見出し: [{ b, w, n, x, all:その語の数 }] */
+  list(id, secs){
+    const o = (S.hl || {})[id]; if (!o || !o.b || !o.b.length) return [];
+    const bl = this.blocks(secs), M = this.match(o.b, bl), N = {}, out = [];
+    bl.forEach(b => { const e = M.get(b); if (!e) return; this.map.set(b, e); if (!e.x || b.nb) return; const w = this.word(e, b); if (!this.W[w]) return; N[w] = (N[w] || 0) + 1; out.push({ b, w, n: N[w], x: e.x }); });
+    out.forEach(q => { q.all = N[q.w]; }); return out;
+  },
+  draw(c){
+    this.say = {}; const by = new Map(this.list(c.id, c.sections).map(q => [q.b, q])); if (!by.size) return;
+    board.querySelectorAll(".blk").forEach(d => { const q = by.get(d._b); if (!q) return; const s = el("span", "hdl"); s.append(el("b", "", this.W[q.w] + NUM_ST.c[1](q.n) + "："), document.createTextNode(q.x)); d.prepend(s);
+      if (d.dataset.u0 != null) this.say[+d.dataset.u0] = this.W[q.w] + (q.all > 1 ? q.n : "") + "、" + q.x; });
+  },
+  cover(){ board.querySelectorAll(".hdl").forEach(h => h.classList.toggle("cv", !!h.parentElement.querySelector(".pt.cv,.pt.cm"))); },   /* 文が隠れている間は、見出しも隠す */
+  pre(k){ return S.hlSay && this.say[k] ? this.say[k] + "。" : ""; },
+  of(b){ return this.map.get(b) || null; },
+  /* 手で直す・足す・消す(x が空) */
+  set(u, w, x){
+    const R = refs[u], id = card().id; if (!R) return; x = String(x || "").trim().slice(0, 60); if (!S.hl) S.hl = {};
+    const o = S.hl[id] = JSON.parse(JSON.stringify(S.hl[id] || { b: [] })), bl = this.blocks(ecard().sections); let e = this.match(o.b, bl).get(R.b);
+    if (!e){ if (!x) return; e = {}; o.b.push(e); }
+    Object.assign(e, this.key(R.b), { w, x, u: 1 }); st("hl", id); save(); blkLevel = "0"; render(); blkDraw(); $("editMsg").textContent = x ? "✔ 見出しを変えました。" : "✔ 見出しを消しました。";
+  },
+  /* ブロックの文を直したとき、対応の印を新しい文に合わせる */
+  keep(id){
+    const o = (S.hl || {})[id], cv = S.cv[id]; if (!o || !cv) return; let ch = false;
+    this.blocks(cv.sections).forEach(b => { const e = this.map.get(b); if (!e || !o.b.includes(e)) return; const q = this.key(b); if (q.h && q.k !== e.k){ Object.assign(e, q); ch = true; } });
+    if (ch) st("hl", id);
+  },
+  /* 追加ファイルの見出し: もう見出しがある(直した・消した)ブロックは飛ばし、無い分だけ足す。戻り値=足した数 */
+  merge(id, R){
+    const o = S.hl[id], rb = (R && R.b) || [], has = e => o.b.some(q => q.k === e.k || (q.h && e.h && kDice(q.h, e.h) > 0.8 && !rb.some(z => z.k === q.k))), add = rb.filter(e => !has(e)); if (!add.length) return 0;
+    S.hl[id] = Object.assign({}, o, { b: o.b.concat(add) }); return add.length;
+  }
+};
 function makeStep(st){
   const d = el("div", "step" + (st.here ? " here" : ""));
   const who = el("span", "who"); who.textContent = st.who; d.append(who);
@@ -1282,7 +1339,7 @@ function ensureCv(){ const c = card();
   return S.cv[c.id]; }
 /* 枠の記号・バッジ・対応づけ・名前の中央・色・番号(fp)：直したカードは S.cv の fp、直していないカードは PC が data.json に入れたカードの fp(c.fp) を読む */
 function fpOf(id){ const v = S.cv[id]; if (v) return v.fp; const c = (typeof CARDS !== "undefined" && CARDS || []).find(x => x.id === id); return c && c.fp && Object.keys(c.fp).length ? c.fp : undefined; }
-function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); parAutoFill(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); if (S.rd && id in S.rd){ delete S.rd[id]; st("rd", id); } draftSync(id); save();
+function touch(){ const id = card().id; try { parAutoClean(S.cv[id]); parAutoFill(S.cv[id]); } catch(e){} S.cv[id].stamp = String(Date.now()); st("cv", id); try { Hl.keep(id); } catch(e){} if (S.rd && id in S.rd){ delete S.rd[id]; st("rd", id); } draftSync(id); save();
   const h = hist(id); h.u.push(h.cur); if (h.u.length > HMAX) h.u.shift(); h.r.length = 0; h.cur = cvSnap(id); }
 /* 取り消し・やり直し：このカードの「直し(S.cv)」の、保存のたびの状態を、最大 HMAX 回分ためておく（画面を閉じると消える） */
 const HIST = {}, HMAX = 50;
@@ -2401,7 +2458,7 @@ $("editOut").onclick = async () => {
   if (!S.edits.length && !Object.keys(S.imp).length && !Object.keys(S.deckOv).length && !Object.keys(S.rev).length && !Object.keys(S.cv).length && !Object.keys(S.tags).length && !Object.keys(S.memo).length && !Object.keys(S.kov).length && !Object.keys(S.kx).length && !Object.keys(S.cj).length && !Object.keys(S.cjx).length && !Object.keys(S.pl).length && !Object.keys(S.cs).length && !Object.keys(S.pg).length && !Object.keys(S.cdel).length && !Object.keys(S.rej || {}).length && !Object.keys(S.kian).length && !Object.keys(S.newCards).length && !Object.keys(S.dbq).length && !Object.keys(S.tree).length){ $("outMsg").textContent = $("recMsg").textContent = "書き出す直しも記録もありません。"; return; }
   const d = new Date(), z = n => String(n).padStart(2, "0");
   const name = "編集_" + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + "_" + z(d.getHours()) + z(d.getMinutes()) + ".json";
-  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, rej: S.rej || {}, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, rd: S.rd || {}, rdict: S.rdict || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
+  const text = JSON.stringify({ made: d.toISOString(), edits: S.edits.map(({ sent, ...e }) => e), levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, pgbak: S.pgBak, cdel: S.cdel, rej: S.rej || {}, delbak: S.delBak, kian: S.kian, cpar: S.cpar || {}, rd: S.rd || {}, rdict: S.rdict || {}, hl: S.hl || {}, ts: S.ts, study: { rev: S.rev, log: S.log } }, null, 1);
   /* claude.ai の中では保存の確認が出る。PCで再生ページ.htmlを直接開いたときは、そのままダウンロードする */
   let dl = null;
   try { if (window.claude && window.claude.use) dl = await window.claude.use("downloads"); } catch(e){}
@@ -2521,6 +2578,7 @@ function render(){
       if (c.kind !== "yk" && prev && !prev.classList.contains("wire") && !prev.classList.contains("row") && sc && sc.classList.contains("sec")) sc.before(dv);
       else (prev && prev.classList.contains("wire") ? prev : tgt).before(dv); } }
   if (!S.cv[c.id]) applyEdits(); else countLine();
+  try { Hl.draw(c); } catch(e){}
   renderGrade();
   renderKian(); lrRender();
   renderCs(); renderPar(); renderPg(); try { renderRec(); } catch(e){}
@@ -2555,6 +2613,7 @@ function update(){
   board.querySelectorAll(".pt[data-u]").forEach(e => { const cv = covered(+e.dataset.u), was = e.classList.contains("cv") || e.classList.contains("cm");
     e.classList.toggle("cv", cv && HM === "all"); e.classList.toggle("cm", cv && HM === "m1");
     if (cv) e.classList.remove("rv"); else if (was) e.classList.add("rv"); });   /* 穴が開くときは、ふわっと出す */
+  Hl.cover();
   board.classList.toggle("veil", HM === "all" && !editing && !dbMode && !allShown && shownTo < utts.length - 1 && !editBlk());
   board.querySelectorAll("section.sec").forEach(sc => { const hd = sc.querySelector(".sec-hd"); if (!hd) return; const ps = sc.querySelectorAll(".pt[data-u]");
     hd.classList.toggle("cvh", HM === "all" && ps.length > 0 && [...ps].every(p => p.classList.contains("cv"))); });
@@ -3295,7 +3354,7 @@ function speak(i){
   /* g202612092124 ④: 文ごとの切り替えのすき間をなくすため、考える時間の手前(なければ最後)までの文を、先にまとめて読み上げの待ち行列へ入れる。最後の文が終わったら、これまでどおり考える時間→次へ */
   const last = (i < qaIdx && qaIdx > 0 && qaIdx < utts.length) ? qaIdx - 1 : utts.length - 1;
   for (let k = i; k <= last; k++){
-    const pre = (PRE[k] && reader(card()) === "tts") ? PRE[k].join("、") + "、" : "";
+    const pre = ((PRE[k] && reader(card()) === "tts") ? PRE[k].join("、") + "、" : "") + (reader(card()) === "tts" ? Hl.pre(k) : "");
     ttsSay(sayFix(dictApply(pre + utts[k].text)), S.rate,
       k > i ? () => { if (my === tok && playing){ cur = k; update(); show(k); } } : null,
       k === last ? () => { if (my === tok && playing){ if (k + 1 === qaIdx && think()) return; speak(k + 1); } } : null);
@@ -3376,17 +3435,20 @@ function ctxCats(u){
     bigC.length === 0 ? ["大（これより大きい帰結はありません）", () => {}, "", "hr:big", true] : bigC.length === 1 ? ["大（レベル " + bigC[0] + "）", lvAct(bigC[0]), "", "hr:big"] : ["大  ›", () => {}, "", "hr:big", false, "hrbig"],
     ["並列（レベル " + Lref + "）", lvAct(Lref), "", "hr:par"],
     Lref >= 9 ? ["小（これより深くはできません）", () => {}, "", "hr:small", true] : ["小（レベル " + (Lref + 1) + "）", lvAct(Lref + 1), "", "hr:small"] ];
+  const HE = Hl.of(R.b), HW = HE ? HE.w : { reason: "r", norm: "n", issue: "q", concl: "c" }[R.b.t] || "r";
   const cats = [
     { k: "blk", t: "ブロック", items: blkItems },
     { k: "str", t: "構造", items: [
       ["枠でまとめる", act(() => blkGo("frame")), ""],
-      ["対応づけ", act(() => blkGo("pair")), ""], [(R.b.nt ? "✔ " : "") + "名札  ›", () => {}, "", "str:nt", false, "nt"] ].concat(yk0 ? [["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]
+      ["対応づけ", act(() => blkGo("pair")), ""], [(R.b.nt ? "✔ " : "") + "名札  ›", () => {}, "", "str:nt", false, "nt"], [(HE && HE.x ? "✔ " : "") + "見出し  ›", () => {}, "", "str:hl", false, "hl"] ].concat(yk0 ? [["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]
         : [["この行から帰結  ›", () => {}, "", "str:hr", false, "hrgrp"], ["この行の前に横線だけ", act2("hr1"), "", "str:hr1"]]) },   /* g202612050948 ②: 帰結を足すボタンは『構造』に置く（ブロックの『連結』からは外した） */
     { k: "mk", t: "バッジ", items: [] },
     /* g202611302119 (g): 『音声』『カード全体』は削除（代替: 音声＝文字を選んだときの『音声の有無：切替』、カード全体＝画面下のバーの『編集モードを終わる』『未同期の直しを全部取消し』）。『関係線』も削除（代替: 線そのものをクリック／タップしたときのメニュー）。関係線のメニュー自体は線のクリックから出るので残す */
     { k: "rel", hid: true, up: "str", t: "関係線", items: [], form: relForm }
   ];
   cats.push({ k: "nt", hid: true, up: "str", t: "構造 ＞ 名札", items: [], fields: [{ lab: "名札（ブロックの上の中央に出る名前。空で保存すると消える）", id: "ntIn", val: R.b.nt || "", ph: "名札", quick: [], max: 30, save: v => ntSet(u, v) }] });
+  cats.push({ k: "hl", hid: true, up: "str", t: "構造 ＞ 見出し", items: HE && HE.x ? [["見出しを消す", act(() => Hl.set(u, HE.w, "")), "dng", "hl:del"]] : [], form: { ok: v => act(() => Hl.set(u, v.w, v.x))(), groups: [
+      { k: "w", lab: "種類", def: HW, opts: Object.keys(Hl.W).map(k => [k, Hl.W[k]]) }, { k: "x", text: true, max: 60, lab: "要約", ph: "要約", def: HE ? HE.x : "" } ] } });
   cats.push({ k: "hrgrp", hid: true, up: "str", t: "構造 ＞ この行から帰結", items: hrItems });
   cats.push({ k: "tcol", hid: true, up: "blk", t: "ブロック ＞ 文字の色（全部）", items: [["青にする", act(() => tcBlock(u, "c")), "", "tc:c"], ["黄色にする", act(() => tcBlock(u, "y")), "", "tc:y"], ["白にする", act(() => tcBlock(u, "w")), "", "tc:w"]] });
   { const sc = cats.find(c => c.k === "str"); sc.items.push(["このブロックを帰結にする", act(() => blkToKik(u)), "", "str:b2k"]);
@@ -3450,7 +3512,7 @@ function ctxDraw(catK){
     if (cat.form){ const F = cat.form, V = ctxFV[cat.k] = ctxFV[cat.k] || {};
       const decide = () => { const vv = Object.assign({}, V); ctxClose(); F.ok(vv); };
       F.groups.forEach(g => { if (V[g.k] == null) V[g.k] = g.def; if (g.showIf && !g.showIf(V)) return; const l = document.createElement("div"); l.className = "ch"; l.textContent = g.lab; ctxEl.append(l);
-        if (g.text){ const w = document.createElement("div"); w.className = "lnrow"; const i = document.createElement("input"); i.type = "text"; i.id = "ctx_" + cat.k + "_" + g.k; i.maxLength = 12; i.value = V[g.k] || ""; i.placeholder = g.ph || ""; i.setAttribute("aria-label", g.ph || g.lab);
+        if (g.text){ const w = document.createElement("div"); w.className = "lnrow"; const i = document.createElement("input"); i.type = "text"; i.id = "ctx_" + cat.k + "_" + g.k; i.maxLength = g.max || 12; i.value = V[g.k] || ""; i.placeholder = g.ph || ""; i.setAttribute("aria-label", g.ph || g.lab);
           i.oninput = () => { V[g.k] = i.value; }; i.onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); decide(); } }; i.onpointerdown = e => e.stopPropagation(); w.append(i); ctxEl.append(w); return; }
         const w = document.createElement("div"); w.className = "frm-o"; g.opts.forEach(([v, t, dis, ttl, cur]) => { const b = mkBtn("", t); b.dataset.a = "fv:" + cat.k + ":" + g.k + ":" + v; if (g.cls) b.classList.add(g.cls); if (V[g.k] === v) b.classList.add("sel"); if (cur) b.classList.add("cur"); if (dis){ b.disabled = true; if (ttl) b.title = ttl; }
           b.onclick = e => { e.stopPropagation(); V[g.k] = v; ctxDraw(cat.k); }; w.append(b); }); ctxEl.append(w); });
@@ -3680,6 +3742,7 @@ document.addEventListener("click", e => { if (!$("cmMenu").hidden && !e.target.c
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("cmMenu").hidden) cmOpen(false); });
 $("cmDel").onclick = () => { const c = card(); if (!c || (S.newCards[c.id] && S.newCards[c.id].pend)) return; if (!confirm("「" + c.title + "」を削除します（ゴミ箱に入ります。『🗑 ゴミ箱』から戻せます）。よろしいですか？")) return; cmOpen(false); bulkCardDel([c]); };
 $("fWake").onchange = e => { S.wake = e.target.checked; save(); if (S.wake && playing) wakeOn(); else if (!S.wake) wakeOff(); };
+$("fHlSay").onchange = e => { S.hlSay = e.target.checked; save(); };
 $("fFx").onchange = e => { S.fxAuto = e.target.checked; save(); };
 $("fRecall").onchange = e => { S.recall = e.target.checked; save(); Recall.paint(); };
 /* g202612082332 (2): 文字の大きさ（ページ全体。端末ごと） */
@@ -3987,12 +4050,12 @@ $("txtAll").onclick = () => exportCards(false); $("txtChg").onclick = () => expo
 const G_FOLDER = "logic_chart_sync", G_FOLDER_OLD = "論証フローチャート同期", G_FILE = "編集データ.json", G_SCOPE = "https://www.googleapis.com/auth/drive.file", G_SCOPE_R = "https://www.googleapis.com/auth/drive.readonly";
 /* 名前を英語にそろえる前の名前。見つからないときは前の名前で探し、見つかったら新しい名前に直す（ドライブ側を先に直していなくても動く） */
 const OLD_NAME = { "decision_tree_inbox.json": "DB送信.json", "decision_tree_placement.json": "DB配置.json" };
-const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rej", o => o.rej, () => S.rej || (S.rej = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})], ["rdict", o => o.rdict, () => S.rdict || (S.rdict = {})], ["ar", o => o.ar, () => S.ar || (S.ar = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
+const G_KINDS = [["cv", o => o.figs, () => S.cv], ["tag", o => o.tags, () => S.tags], ["imp", o => o.levels, () => S.imp], ["deck", o => o.decks, () => S.deckOv], ["rev", o => (o.study || {}).rev, () => S.rev], ["new", o => o.newcards, () => S.newCards], ["dbq", o => o.dbq, () => S.dbq], ["tree", o => o.tree, () => S.tree], ["memo", o => o.memo, () => S.memo], ["kov", o => o.kov, () => S.kov], ["kx", o => o.kx, () => S.kx], ["cj", o => o.cj, () => S.cj], ["cjx", o => o.cjx, () => S.cjx], ["pl", o => o.pl, () => S.pl], ["cs", o => o.cs, () => S.cs], ["pg", o => o.pg, () => S.pg], ["cdel", o => o.cdel, () => S.cdel], ["kian", o => o.kian, () => S.kian], ["jb", o => o.jb, () => S.jb || (S.jb = {})], ["cpar", o => o.cpar, () => S.cpar || (S.cpar = {})], ["ttl", o => o.ttl, () => S.ttl || (S.ttl = {})], ["rej", o => o.rej, () => S.rej || (S.rej = {})], ["rd", o => o.rd, () => S.rd || (S.rd = {})], ["rdict", o => o.rdict, () => S.rdict || (S.rdict = {})], ["ar", o => o.ar, () => S.ar || (S.ar = {})], ["hl", o => o.hl, () => S.hl || (S.hl = {})]];      /* g202612181739 ⑥: カードごとの読み手の選び(S.rd=vv|tts)も編集データに入れて、全端末で同じ読み手になる */
 let gTok = "", gExp = 0, gBusy = false, gTokR = "", gExpR = 0, gReadOff = false, gRead = false;
 /* g202612231426 ①: PCのページの許可＝今までの drive.file に、読むだけの drive.readonly を足す（断られたら S.readOff=1 で、足さずに同期する） */
 const gScope = () => S.readOff ? G_SCOPE : G_SCOPE + " " + G_SCOPE_R;
 function snapNoPend(o){ const pend = Object.keys(S.newCards || {}).filter(k => S.newCards[k] && S.newCards[k].pend); if (!pend.length) return o; const r = Object.assign({}, o); pend.forEach(k => delete r[k]); return r; }   /* 保存していない新しいカードは同期しない */
-function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rej: S.rej || {}, rd: S.rd || {}, rdict: S.rdict || {}, ar: S.ar || {}, study: { rev: S.rev, log: S.log } }; }
+function snapshot(){ return { app: "ronsho-sync", v: 1, made: new Date().toISOString(), ts: S.ts, levels: S.imp, decks: S.deckOv, figs: snapNoPend(S.cv), tags: S.tags, newcards: snapNoPend(S.newCards), dbq: S.dbq, tree: S.tree, memo: S.memo, kov: S.kov, kx: S.kx, cj: S.cj, cjx: S.cjx, pl: S.pl, cs: S.cs, pg: S.pg, cdel: S.cdel, kian: S.kian, jb: S.jb || {}, cpar: S.cpar || {}, ttl: S.ttl || {}, rej: S.rej || {}, rd: S.rd || {}, rdict: S.rdict || {}, ar: S.ar || {}, hl: S.hl || {}, study: { rev: S.rev, log: S.log } }; }
 function tsOf(kind, id, store, ts){ const k = kind + ":" + id; return ts && ts[k] ? ts[k] : ((kind === "cv" && store && store[id] && +store[id].stamp) || (kind === "new" && store && store[id] && +store[id].ts) || (kind === "kian" && store && store[id] && +store[id].at) || (kind === "dbq" && store && store[id] && +store[id].ts) || (kind === "tree" && store && store[id] && +store[id].ts) || 0); }
 /* 混ぜる：カード1枚ごとに、直した時刻が新しい方を採る（新しい方が「直しを消した」なら、消した方が勝つ）。戻り値＝この端末が書き換わった数 */
 /* g202612092124 ③: 混ぜる単位は『カード1枚×種類』ごと（図の直し cv は、カードの文・図・枠ぜんぶで1つ）。新しい時刻の方が丸ごと勝つので、同じカードを前回の同期のあとにこの端末とドライブの両方で直していたときは、負けた側の直しが消えていた。
@@ -4026,6 +4089,7 @@ function mergeSnap(o, opt){
         let lch, rch; if (cvBase){ const bk = cvBase.st.cv[id] ? cvKey(cvBase.st.cv[id]) : null; lch = cvKey(L[id]) !== bk; rch = cvKey(R[id]) !== bk; } else { const g = S.gLast || 0; lch = lt > g; rch = rt > g; }
         if (lch && rch && (adopt || !(opt && opt.auto)) && cvConflictKeep(id, adopt ? L[id] : R[id], o)) n++;   /* 自動で読む追加ファイルは、ファイル側が古くて負けたときは競合カードを作らない */
       }
+      if (kind === "hl" && opt && opt.auto && hasL && hasR){ if (Hl.merge(id, R[id])){ S.ts[k] = Date.now(); n++; } return; }
       if (!adopt) return;
       if (hasR){ if (JSON.stringify(L[id]) !== JSON.stringify(R[id])){ L[id] = R[id]; n++; } }
       else if (hasL){ delete L[id]; n++; }
@@ -4126,18 +4190,19 @@ async function gAutoRead(fo){
   let backed = false; const pre = async () => { if (backed) return; backed = true; try { await gBackupPre(fo); } catch(e){} };      /* 中身を変える前に、1回だけ控えを作る */
   try {      /* 追加ファイル */
     const L = (await gIn(AR_FOLDERS.add, "id,name")).map(f => ({ f, m: String(f.name).match(AR_ADD_RE) })).filter(x => x.m).sort((a, b) => a.m[1] < b.m[1] ? 1 : -1);
-    const top = L[0], done = (S.ar.add && S.ar.add.v) || "";
-    if (top && top.m[1] > done){
-      const o = JSON.parse(decText(await gRaw(top.f.id)));
+    const done = (S.ar.add && S.ar.add.v) || "", doneH = (S.ar.hl && S.ar.hl.v) || "";
+    for (const top of L.filter(x => x.m[1] > done || x === L[0] && x.m[1] > doneH).reverse()){      /* まだ読んでいない分を、古い順に全部読む(前は、いちばん新しい1本だけ) */
+      let o = JSON.parse(decText(await gRaw(top.f.id)));
+      if (o && o.app === "ronsho-sync" && top.m[1] <= done){ const t = {}; Object.keys(o.ts || {}).forEach(k => { if (k.startsWith("hl:")) t[k] = o.ts[k]; }); o = { app: o.app, v: o.v, ts: t, hl: o.hl }; }      /* 見出しを知らない前の版のページが先に読んでいたときは、見出しの分だけ読む */
       if (!o || o.app !== "ronsho-sync") res.err.push(top.f.name + "（編集データではありません）");
-      else {
+      else if (top.m[1] > done || o.hl){
         await pre();
         const before = liveCards().length, n = mergeSnap(o, { auto: 1 });
         if (n) S.ejDirty = 1;
         migrateDbq(); tidyTx(); migrateMemo(); try { CARDS = liveCards(); } catch(e){}
-        res.add = 1; res.n += n; $("ejMsg").textContent = "自動で取り込みました：" + top.f.name + "　" + n + " 件（カード " + before + " → " + liveCards().length + " 枚）";
+        res.add++; res.n += n; $("ejMsg").textContent = "自動で取り込みました：" + top.f.name + "　" + n + " 件（カード " + before + " → " + liveCards().length + " 枚）";
       }
-      S.ar.add = { v: top.m[1] }; st("ar", "add"); save();
+      if (top.m[1] > done){ S.ar.add = { v: top.m[1] }; st("ar", "add"); } S.ar.hl = { v: top.m[1] }; st("ar", "hl"); save();
     }
   } catch(e){ res.err.push("追加ファイル（" + (e && e.message || e) + "）"); }
   try {      /* スプシの『ロジックチャート』タブで直した分 */
@@ -4166,7 +4231,7 @@ async function gAutoRead(fo){
   return res;
 }
 let gQuiet = false;
-function gMsg(t){ $("gMsg").textContent = t; $("gMsgH").textContent = t; if (!gQuiet) toast(t, /できません|失敗|エラー|見つかりません/.test(t) ? "ng" : "", 7000); }
+function gMsg(t){ $("gMsg").textContent = t; if (!gQuiet) toast(t, /できません|失敗|エラー|見つかりません/.test(t) ? "ng" : "", 7000); }
 function gStatus(){ gQuiet = true; try { gStatus0(); } finally { gQuiet = false; } }
 function gStatus0(){
   const mx = Math.max(0, ...Object.values(S.ts)), z = n => String(n).padStart(2, "0"), d = new Date(S.gLast);
@@ -4247,7 +4312,7 @@ function studySummary(){
 }
 async function gSync(){
   if (gBusy) return;
-  if (!gOn()){ $("setup").open = true; $("gcid").focus(); gStatus(); return; }
+  if (!gOn()){ setShow(true); $("setup").open = true; $("gcid").focus(); toast(""); gStatus(); return; }
   gBusy = true; $("gBtn").disabled = $("gBtn0").disabled = true; unsPaint(); let again = false;
   const noData = !DATA;       /* g202612181415 (1): カードの本体(data.json)がまだ入っていない端末では、ドライブの編集データを読み込むだけ（書き込み・新しいフォルダ作りはしない） */
   try {
@@ -4278,7 +4343,7 @@ async function gSync(){
     let ar = null;
     if (!NAUTH && gRead){ gMsg("新しいファイルを確認中…"); ar = await gAutoRead(fo); if (ar.add || ar.csv || ar.sheet) n = n + ar.n || 1; }
     let tn = 0; if (!NAUTH && gRead){ try { CARDS = liveCards(); kBuild(); tn = tnSync(); if (tn) n = n || 1; } catch(e){} }
-    const arTxt = !ar ? "" : (ar.add || ar.csv || ar.sheet ? "　自動で読み込み：" + [ar.add ? "追加ファイル 1本" : "", ar.csv ? "CSV " + ar.csv + "本" : "", ar.sheet ? "スプシの直し " + ar.sheet + "枚" + (ar.both ? "（うち競合 " + ar.both + "枚）" : "") : ""].filter(Boolean).join("・") : "") + (ar.err.length ? "　読めなかったファイル：" + ar.err.join("／") : "");
+    const arTxt = !ar ? "" : (ar.add || ar.csv || ar.sheet ? "　自動で読み込み：" + [ar.add ? "追加ファイル " + ar.add + "本" : "", ar.csv ? "CSV " + ar.csv + "本" : "", ar.sheet ? "スプシの直し " + ar.sheet + "枚" + (ar.both ? "（うち競合 " + ar.both + "枚）" : "") : ""].filter(Boolean).join("・") : "") + (ar.err.length ? "　読めなかったファイル：" + ar.err.join("／") : "");
     try { if (revAutoPl()) n = n || 1; } catch(e){}   /* g202612091651 ⑥: 混ぜたあと（最新の状態で）推奨のカードを足し、同じ同期で送る */
     gMsg("ドライブへ書き込み中…");
     const mxSnap = unsMax();            /* 書き込む内容を作った時点での「直した時刻」の最大。送っている間に新しく直した分は、送れていないので未保存のまま */
@@ -4424,7 +4489,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612281428";
+const VER = "版 202612302007";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -4837,7 +4902,7 @@ async function init(){
   const sd = $("selDeck"); sd.innerHTML = "";
   [...new Set(DECK_ORDER.concat(decks))].forEach(d => { const o = el("option"); o.value = d; o.textContent = d; sd.append(o); });
   $("fShuf").checked = !!S.shuffle; $("fMode").value = S.mode || "imp";
-  $("qIn").value = S.q || ""; renderTagFilter(); $("fPr").value = prMode(); prPaint(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; $("fFx").checked = AutoFocus.on(); $("fRecall").checked = Recall.on(); Recall.paint(); if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
+  $("qIn").value = S.q || ""; renderTagFilter(); $("fPr").value = prMode(); prPaint(); $("fAuto").checked = S.auto !== false; $("fGate").checked = !S.gate; $("fChime").checked = S.chime !== false; $("selBr").value = S.brMode || ""; $("fWake").checked = S.wake !== false; $("fHlSay").checked = !!S.hlSay; $("fFx").checked = AutoFocus.on(); $("fRecall").checked = Recall.on(); Recall.paint(); if (S.zoom && S.zoom !== 1) document.body.style.zoom = String(S.zoom); $("selEdAu").value = S.edAu || "vv"; $("selRdDef").value = rdDef(); $("selHide").value = S.hide || ""; $("selThink").value = String(S.think || 0);
   Object.keys(S.log).sort().slice(0, -120).forEach(k => delete S.log[k]);            /* 日ごとの記録は直近120日ぶんだけ残す */
   let have = 0; try { const ks = new Set(await dbKeys()); (DATA.bundles || []).forEach(n => { if (ks.has(n)) have++; }); } catch(e){}
   audioHave = have; rdOptPaint(); try { $("selRd").value = reader(card()); $("selRdDef").value = rdDef(); } catch(e){}
@@ -5962,6 +6027,10 @@ $("cbMore").onclick = () => { CB.shown += 50; renderCb(); };
 document.querySelectorAll("#cbViewSw button[data-v]").forEach(b => b.onclick = () => { CB.view = b.dataset.v; CB.vSig = cbSig(); renderCb(); });
 /* インポートの小窓：これまでの「📥 インポート」の中身を、そのまま小窓に移す（トグルでなく、重ねて出す） */
 (function(){ const t = $("impTop"), body = $("impBody"); [...t.children].forEach(ch => { if (ch.tagName !== "SUMMARY") body.append(ch); }); hide(t, true); })();
+/* g202612301934 ②: 歯車の窓。再生の設定・学習の設定・同期の設定を1つにまとめた */
+(function(){ const body = $("setBody"); [["plSet", ""], ["studySet", "学習"]].forEach(([id, t]) => { if (t) body.append(el("h3", "", t)); [...$(id).children].forEach(ch => { if (ch.tagName !== "SUMMARY") body.append(ch); }); $(id).remove(); }); body.append($("setup")); })();
+const setShow = on => { hide($("setDlg"), !on); if (on) $("setClose").focus(); };
+$("setBtn").onclick = () => setShow(true); ovlReg("setDlg", () => setShow(false), "setClose");
 const impShow = on => { hide($("impDlg"), !on); if (on) $("impClose").focus(); };
 $("impOpen").onclick = () => impShow(true); ovlReg("impDlg", () => impShow(false), "impClose");
 /* 表示順・絞り込み・タグ・まとめて変える の窓 */
