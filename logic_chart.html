@@ -420,9 +420,9 @@ body{padding-bottom:150px}
 .gr button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 /* g202612082332 (2): 再生終了後の記憶度・状態のボタンを大きく（走りながら押す） */
 .ctl .gr{flex-wrap:wrap}.ctl .gr button{height:50px;min-width:0;flex:1 1 17%;font-size:var(--fs-m)}
-.ctl .gr.need button,.ctl .csgr.need button{height:58px;font-size:var(--fs-m)}
+.ctl .gr.need button{height:58px;font-size:var(--fs-m)}
 .ctl .csgr button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.ctl .gr.need,.ctl .csgr.need{outline:2px solid #f2c94c;outline-offset:2px;border-radius:var(--r)}
+.ctl .gr.need{outline:2px solid #f2c94c;outline-offset:2px;border-radius:var(--r)}
 .ctl .gr span{flex:1 1 100%}
 .plcnt{font-size:var(--fs-s);color:var(--sub);margin:-2px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plcnt:empty{display:none}
@@ -1054,7 +1054,7 @@ function migratePg(byId){
   Object.keys(S.imp).forEach(id => { if (S.imp[id] === 4){ delete S.imp[id]; st("imp", id); } });
   S.pgBak = bak; S.pgMig = 1;
 }
-function csTap(c, k){ csNow = true; if (csOf(c) === k){ try { csGrDraw(); } catch(e){} return; } csSet(c, k); renderCs(); if (k === "m") fixAsk(c); try { csGrDraw(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); }
+function csTap(c, k){ if (csOf(c) === k){ try { csGrDraw(); } catch(e){} return; } csSet(c, k); renderCs(); if (k === "m") fixAsk(c); try { csGrDraw(); } catch(e){} if ($("app").classList.contains("cb")) renderCb(); }
 function renderCs(){
   const bar = $("csBar"), c = card(); if (!bar || !c) return; bar.innerHTML = ""; const cur = csOf(c);
   CSORD.forEach(k => { const b = mkBtn("cs cs-" + k + (cur === k ? " on" : ""), CSL[k]); b.setAttribute("role", "radio"); b.setAttribute("aria-checked", cur === k ? "true" : "false"); b.dataset.cs = k;
@@ -1076,13 +1076,12 @@ function parList(){ const c = card(), q = normQ($("parQ").value).replace(/[\s\u3
   if (!arr.length){ const p = el("div", "small", "見つかりません"); box.append(p); } }
 $("parQ").oninput = () => parList(); ovlReg("parDlg", () => hide($("parDlg"), true), "parClose");
 /* g202612091246 ⑭: 『修正必須』を押したら、修正内容を入れる窓。入れた文は補足の項目『修正内容』に足す（同期あり）。『スキップ』は入れずに閉じる（状態は修正必須のまま） */
-let fixCard = null, fixAfter = null;
-function fixAsk(c, after){ fixCard = c; fixAfter = after || null; $("fixTa").value = ""; hide($("fixDlg"), false); tapFocus($("fixTa")); }
-function fixDone(save1){ const c = fixCard, t = $("fixTa").value.trim(), af = fixAfter; fixCard = fixAfter = null; hide($("fixDlg"), true);
+let fixCard = null;
+function fixAsk(c){ fixCard = c; $("fixTa").value = ""; hide($("fixDlg"), false); tapFocus($("fixTa")); }
+function fixDone(save1){ const c = fixCard, t = $("fixTa").value.trim(); fixCard = null; hide($("fixDlg"), true);
   if (save1 && c && t){ const arr = kxList(c).slice(), ex = arr.find(x => x.n === "修正内容"), z = n => String(n).padStart(2, "0"), d = new Date(), stamp = (d.getMonth() + 1) + "/" + d.getDate() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
     if (ex) ex.t = String(ex.t || "") + "\n・" + stamp + " " + t; else arr.push({ id: "k" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: "修正内容", t: "・" + stamp + " " + t });
-    if (!S.kx) S.kx = {}; S.kx[c.id] = arr; st("kx", c.id); save(); try { renderKian(); } catch(e){} toast("修正内容を補足に保存しました", "ok", 2000); }
-  if (af) af(); }
+    if (!S.kx) S.kx = {}; S.kx[c.id] = arr; st("kx", c.id); save(); try { renderKian(); } catch(e){} toast("修正内容を補足に保存しました", "ok", 2000); } }
 $("fixOk").onclick = () => fixDone(true); $("fixSkip").onclick = () => fixDone(false);
 $("fixTa").onkeydown = e => { e.stopPropagation(); if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); fixDone(true); } };
 function scopeOf(){ return S.scope === "all" || S.scope === "pl" ? S.scope : "filter"; }
@@ -3066,8 +3065,7 @@ function grade(g){
   if (g === "n"){            /* 未習：進捗だけ戻す（記録の回数・聞いた数・今日の◎○△×には数えない） */
     pgSet(c, "n"); renderPg(); r.s = 0; delete r.od; st("rev", c.id); countHeard(c.id); S.heard[c.id] = 1; save();
     gradedNow = true; $("gr").classList.remove("need"); chimeReset();
-    if (needCs(c)){ $("csGr").classList.add("need"); csGrDraw(); renderGrade(); return; }
-    if (pendNext || S.auto || RC.on || SES.on) go(1, takePend()); else renderGrade();
+    if (pendNext || S.auto || RC.on || SES.on) go(1, takePend()); else { renderGrade(); csGrDraw(); }
     return;
   }
   r.g = g; r.d = today; r.n = (r.n || 0) + 1; (r.hs || (r.hs = [])).push([today, g]); if (r.hs.length > 30) r.hs.splice(0, r.hs.length - 30); delete r.pa; st("rev", c.id);   /* g202612091651 ⑥: 復習の履歴 r.hs=[[日, 記憶度]…]（30件まで） */ pgSet(c, g); renderPg();
@@ -3076,8 +3074,7 @@ function grade(g){
   logDay()[g] = (logDay()[g] || 0) + 1; countHeard(c.id); S.heard[c.id] = 1; save();
   if (g === "x" && sesAgain(c.id)){ list.splice(Math.min(list.length, pi + 7), 0, list[pi]); fillPick(); }     /* ×は6枚あとにもう一度出す */
   gradedNow = true; $("gr").classList.remove("need"); chimeReset();
-  if (needCs(c)){ $("csGr").classList.add("need"); csGrDraw(); renderGrade(); return; }
-  if (pendNext || S.auto || RC.on || SES.on) go(1, takePend()); else renderGrade();
+  if (pendNext || S.auto || RC.on || SES.on) go(1, takePend()); else { renderGrade(); csGrDraw(); }
 }
 $("gr").querySelectorAll("button").forEach(b => b.onclick = () => grade(b.dataset.g));
 /* g202612252108: グラフの部品 Chart。どれも数字を受け取って要素を返すだけ(保存・計算の決まり・画面の場所は知らない)。
@@ -3136,23 +3133,19 @@ function renderRec(){
 { const eo = $("editOut").onclick; $("editOut").onclick = async () => { await eo(); const m = $("outMsg").textContent; if (m) toast(m, /ありません/.test(m) ? "" : "ok", 7000); }; }
 
 /* ---------- 音声 ---------- */
-let thinkDone = false, gradedNow = false, csNow = false, pendNext = null, pre = null, resumePos = null;
-/* g202612082332 (1): 『○△×を押さないと進めない』のとき、状態が『完成』でないカードは、状態も選ばないと次へ進めない */
-function needCs(c){ return !!(S.gate && !RC.on && !SES.on && c && csOf(c) !== "d" && !csNow); }
-function gateWait(){ const c = card(); return !!(S.gate && !RC.on && c && (!gradedNow || needCs(c))); }
-function csGrDraw(){ const box = $("csGr"), c = card(); if (!box || !c) return; const on = S.gate && csOf(c) !== "d" && ($("gr").classList.contains("need") || gradedNow || box.classList.contains("need"));
+let thinkDone = false, gradedNow = false, pendNext = null, pre = null, resumePos = null;
+/* g202612312108 ①: 次へ進むのに必要なのは記憶度だけ。状態は選んでも選ばなくてもよい(記憶度の下のボタンは、ついでに直すための近道) */
+function gateWait(){ const c = card(); return !!(S.gate && !RC.on && c && !gradedNow); }
+function csGrDraw(){ const box = $("csGr"), c = card(); if (!box || !c) return; const on = S.gate && csOf(c) !== "d" && ($("gr").classList.contains("need") || gradedNow);
   hide(box, !on); if (!on) return; box.querySelectorAll("button").forEach(b => b.remove()); const cur = csOf(c);
-  $("csGrInfo").textContent = needCs(c) ? "状態も選ぶ" : "状態";
-  CSORD.forEach(k => { const b = mkBtn("cs cs-" + k + (csNow && cur === k ? " on" : ""), CSL[k]); b.dataset.cs = k;
-    b.onclick = () => { const was = csOf(c); csSet(c, k); csNow = true; renderCs(); box.classList.remove("need"); csGrDraw(); chimeReset();
-      const nx = () => { if (gradedNow && (pendNext || S.auto)) go(1, takePend()); }; if (k === "m" && was !== "m") fixAsk(c, nx); else nx(); }; box.append(b); }); }
+  CSORD.forEach(k => { const b = mkBtn("cs cs-" + k + (cur === k ? " on" : ""), CSL[k]); b.dataset.cs = k; b.onclick = () => csTap(c, k); box.append(b); }); }
 try { resumePos = JSON.parse(localStorage.getItem("rp_pos") || "null"); } catch(e){}
 async function load(autoplay, keep, pre){
   const my = ++tok; const c = card(), y0 = window.scrollY; if (!keep){ secEd = -1; endedId = ""; }
   if (SES.on){ SES.ids = list.map(i => CARDS[i].id); SES.pos = pi; } S.last = c.id; saveLater(); $("selRd").value = reader(c); hist(c.id);
   ttsCancel();
   endThink(false); shownTo = -1; opened = new Set(); if (!keep){ allShown = false; }      /* 同じカードの読み直し(keep)では「全部見る」を保つ */
-  if (!pre) au.pause(); thinkDone = false; if (!keep){ treeSel = 0; gradedNow = false; csNow = false; pendNext = null; $("gr").classList.remove("need", "show"); $("csGr").classList.remove("need"); } try { csGrDraw(); } catch(e){} cur = -1; render(); window.scrollTo(0, keep ? y0 : 0);
+  if (!pre) au.pause(); thinkDone = false; if (!keep){ treeSel = 0; gradedNow = false; pendNext = null; $("gr").classList.remove("need", "show"); } try { csGrDraw(); } catch(e){} cur = -1; render(); window.scrollTo(0, keep ? y0 : 0);
   $("tm").textContent = "0:00 / " + fmt(c.dur);
   $("now").textContent = c.title;
   hasAudio = false; curBlob = null; triedData = false; let why = "";
@@ -3321,7 +3314,7 @@ function chimeReset(){ chimeAt = Date.now(); }
 /* g202612092124 ②: 音声が鳴っている間は待機音を鳴らさない・鳴りかけの音も止める */
 function audioActive(){ try { return !!playing && !thinking && (hasAudio ? !au.paused && !au.ended : ttsSpeaking()); } catch(e){ return false; } }
 function chimeStop(){ chimeNodes.forEach(o => { try { o.stop(0); } catch(e){} try { o.disconnect(); } catch(e){} }); chimeNodes = []; chimeReset(); }
-function chimeWaiting(){ return !audioActive() && ((thinking && S.think < 0) || $("gr").classList.contains("need") || $("csGr").classList.contains("need")); }
+function chimeWaiting(){ return !audioActive() && ((thinking && S.think < 0) || $("gr").classList.contains("need")); }
 function chimePlay(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume();
   const t0 = actx.currentTime; [[659.3, 0], [880, .22]].forEach(([f, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f;
     g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(.18, t0 + d + .03); g.gain.exponentialRampToValueAtTime(.001, t0 + d + .5); o.connect(g); g.connect(actx.destination); o.start(t0 + d); o.stop(t0 + d + .55); chimeNodes.push(o); o.onended = () => { chimeNodes = chimeNodes.filter(x => x !== o); }; }); } catch(e){} }
@@ -3333,7 +3326,7 @@ function go(d, autoplay){
   if (d > 0 && gateWait() && list.length){
     pendNext = { play: autoplay === undefined ? playing : autoplay }; stop(); $("gr").classList.add("show");
     if (!gradedNow){ $("grInfo").textContent = "↓ できばえ（○△×）を押すと、次のカードへ進みます"; $("gr").classList.add("need"); }
-    if (needCs(card())) $("csGr").classList.add("need"); csGrDraw(); chimeReset();
+    csGrDraw(); chimeReset();
     try { if (navigator.vibrate) navigator.vibrate(60); } catch(e){}
     return; }
   if (SES.on){ if (d > 0 && pi + d >= list.length){ sesEnd(); return; } if (d < 0 && pi === 0) return; }
@@ -4489,7 +4482,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612302007";
+const VER = "版 202612312127";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
