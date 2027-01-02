@@ -4493,7 +4493,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202701021735";
+const VER = "版 202701021840";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5208,7 +5208,10 @@ function kResultList(out, r){
 }
 function kCopy(t){ const done = () => toast("コピーしました", "ok", 2500);
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => kCopyOld(t, done)); else kCopyOld(t, done); }
-function kCopyOld(t, done){ const a = el("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a); a.select(); try { document.execCommand("copy"); done(); } catch(e){ toast("コピーできませんでした", "ng"); } a.remove(); }
+function kCopySel(t){ const a = el("textarea"); a.value = t; a.style.position = "fixed"; a.style.opacity = "0"; document.body.append(a); a.select(); let ok = false; try { ok = document.execCommand("copy"); } catch(e){} a.remove(); return ok; }
+function kCopyOld(t, done){ if (kCopySel(t)) done(); else toast("コピーできませんでした", "ng"); }
+/* 押してすぐ別のタブへ移るとき用。移る前にコピーを終える */
+function kCopyNow(t){ if (kCopySel(t)) toast("コピーしました", "ok", 2500); else kCopy(t); }
 /* 関連判例の名前＝ボタン。押すと『判例パス』をクリップボードにコピー。パスが無い判例は名前だけ（押せない）。リンクは使わない */
 function kCase(nm, p, key){
   const hold = key && S.hx && S.hx.hold && S.hx.hold[key];     /* g202612092124 ⑤: 判旨があるときは押すと小窓で出す（無ければこれまでどおり） */
@@ -5280,15 +5283,23 @@ function kEditor(c, e){
 }
 /* 自分で足した補足の項目: S.kx[カードid] = [{ id, n:名前, t:文章 }]。CSVとは関係なく残り、CSVを取り込み直しても消えない。同期あり(kind kx。カード1枚ごとに、新しい方の全体を採用) */
 let kxEd = null;
-/* 判例の一覧（g202612051047）: S.hx = { at, src, base(PDFの置き場のパス前半), sheet(判例スプシのURL。#gid つき), rows:{ 区分コード:番号 : [事件名, フォルダ, ファイル名, 判例スプシの行] } }。端末ごと（同期しない。CSVを取り込む）。PCのパス・スプシのURLはCSVにだけあり、このページのコードには入れない。
+/* 判例の一覧（g202612051047）: S.hx = { at, src, base(PDFの置き場のパス前半), sheet(判例スプシのURL。#gid つき), rows:{ 区分コード:番号 : [事件名, フォルダ, ファイル名, 判例スプシの行, 特徴の語, ノートブックの住所] } }。端末ごと（同期しない。CSVを取り込む）。PCのパス・スプシのURLはCSVにだけあり、このページのコードには入れない。
    カードごとの関連判例 S.cj[カードid] = [区分コード:番号, …]（自分で足した分。同期あり。kind cj）。起案チェック由来の関連判例（S.kian）とあわせて、カードの上に出す。 */
-function hxKeyOf(s){ const m = String(s || "").normalize("NFKC").match(/^\s*(\d{2}[a-z]?:[\w.]+)/i); return m ? m[1] : ""; }
+/* 判例の番号は、起案チェック由来では『03:03.070』『04:04.2.0 07』（英字なし・途中に空白）、一覧のCSVでは『03b:03.070』『04b:04.2.007』。一覧にある形にそろえる */
+function hxKeyOf(s){ const m = String(s || "").normalize("NFKC").match(/^\s*(\d{2}[a-z]?:)(\d{2}\.\d\.[01a] \d{2}(?!\d)|[\w.]+)/i); return m ? hxCanon(m[1] + m[2].replace(" ", "")) : ""; }
+function hxBare(k){ return k.replace(/^(\d{2})[a-z]:/i, "$1:"); }
+let _hxA = null;
+function hxCanon(k){
+  const R = S.hx && S.hx.rows; if (!R || R[k]) return k;
+  if (!_hxA || _hxA.R !== R){ const m = {}; Object.keys(R).forEach(x => { const b = hxBare(x); m[b] = b in m ? "" : x; }); _hxA = { R, m }; }   /* 英字ちがいで2つある番号（刑法の総論・各論）は、そろえない */
+  return _hxA.m[hxBare(k)] || k;
+}
 function hxRow(k){ return (S.hx && S.hx.rows && S.hx.rows[k]) || null; }
 function hxName(k){ const h = hxRow(k); return h ? k + " " + h[0] : k; }
 function hxPath(k){ const h = hxRow(k); if (!h || !h[2]) return ""; return (S.hx.base || "") + (h[1] ? h[1] + "\\" : "") + h[2]; }
 function hxSheetUrl(k){ const h = hxRow(k); return h && h[3] && S.hx.sheet ? S.hx.sheet + "&range=A" + h[3] : ""; }
 function hxImport(text, fname){
-  const rows = csvParse(text), o = S.hx ? { at: Date.now(), src: S.hx.src, base: S.hx.base, sheet: S.hx.sheet, rows: S.hx.rows, hold: S.hx.hold } : { at: Date.now(), src: fname, base: "", sheet: "", rows: {}, hold: {} }; let n = 0, hd = null, kind = "一覧", miss = 0;
+  const rows = csvParse(text), o = S.hx ? { at: Date.now(), src: S.hx.src, base: S.hx.base, sheet: S.hx.sheet, rows: S.hx.rows, hold: S.hx.hold } : { at: Date.now(), src: fname, base: "", sheet: "", rows: {}, hold: {} }; let n = 0, hd = null, kind = "一覧", miss = 0; const prev = (S.hx && S.hx.rows) || {};
   const fresh = rows.some(r => String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim() === "key" && r.some(x => String(x || "").trim() === "name"));   /* g202612092124 ⑤: 特徴CSVにも『事件名』の列があるので、『name』という列があるときだけ一覧の取り込みとみなす（以前は特徴CSVも一覧の取り込みと取り違えて失敗した） */
   if (fresh){ o.rows = {}; o.src = fname; }
   rows.forEach(r => { const a = String(r[0] == null ? "" : r[0]).replace(/^\ufeff/, "").trim(); if (!a) return;
@@ -5300,8 +5311,8 @@ function hxImport(text, fname){
     if (hd && ix("name") < 0){ /* 判例の特徴CSV: key + 論点・規範・特徴・要旨・争点・語 の列。あれば候補の点に使う */
       const ft = hd.map((h, i) => /論点|規範|特徴|要旨|争点|語|feat/.test(h) ? String(r[i] || "") : "").filter(Boolean).join(" ");
       kind = "特徴"; if (o.rows[a] && ft){ o.rows[a][4] = ft; n++; } else if (ft) miss++; return; }
-    const old = o.rows[a];
-    o.rows[a] = [String(r[1] || ""), String(r[2] || ""), String(r[3] || ""), String(r[4] || ""), old && old[4] || ""]; n++; });
+    const old = o.rows[a] || prev[a], nb = ix("ノートブックの住所");   /* 特徴の語は、一覧を入れ直しても残す。住所の列が無い古いCSVでは、前の住所のまま */
+    o.rows[a] = [String(r[1] || ""), String(r[2] || ""), String(r[3] || ""), String(r[4] || ""), old && old[4] || "", nb >= 0 ? String(r[nb] || "").trim() : old && old[5] || ""]; n++; });
   if (!n && kind === "特徴" && miss) throw new Error(Object.keys(o.rows || {}).length ? "特徴CSVの判例キーが判例の一覧に見つかりません" : "先に判例の一覧のCSV（hanrei_index…）を取り込んでください。順番＝判例の一覧→特徴→判旨");
   if (!n) throw new Error("判例の行がありません");
   S.hx = o; hxCandReset(); save(); hxImport.kind = kind; return n;
@@ -5343,17 +5354,31 @@ function hxCand(c){
   out.sort((a, b) => b.sc - a.sc); return out.slice(0, HC_MAX);
 }
 function hjKeysOf(c){ const o = []; const ents = (S.kian && Object.keys(S.kian).length) ? kEff(c) : []; ents.forEach(e => (e.r.hj || []).forEach(h => { const k = hxKeyOf(h.n || ""); if (k) o.push(k); })); return o; }
+/* 判例のノートブック（NotebookLM。分野ごとに1冊）: 住所は判例の一覧のCSVにだけあり、このページのコードには入れない。押すとノートブックを開き、その判例を聞く文をコピーする */
+const CaseNote = {
+  url(k){ const h = hxRow(k), u = h && h[5] || ""; return /^https:\/\//.test(u) ? u : ""; },
+  ask(k){ return hxRow(k)[0] + "について、このノートの判例だけで、判例の判断と通説をまとめる（出典付き。通説の記載がなければ「通説の記載なし」）"; },
+  link(k){ const u = k && this.url(k); if (!u) return ""; const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗NotebookLM"; a.onclick = () => { try { kCopyNow(this.ask(k)); } catch(e){} }; return a; }
+};
+/* 関連判例に足す。前に候補から外していたら、その印も消す */
+function cjAdd(c, k){
+  S.cj[c.id] = ((S.cj && S.cj[c.id]) || []).concat(k); st("cj", c.id);
+  const x = (S.cjx && S.cjx[c.id]) || []; if (x.includes(k)){ const r = x.filter(y => y !== k); if (r.length) S.cjx[c.id] = r; else delete S.cjx[c.id]; st("cjx", c.id); }
+  save(); renderKian();
+}
 function hcChip(c, x){
   const w = el("span", "hxc hxk"); w.append(kCase(hxName(x.k), hxPath(x.k), x.k));
   const m = el("span", "hxm"); m.textContent = x.w.slice(0, 3).join("・"); w.append(m);
   const u = hxSheetUrl(x.k); if (u){ const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗表"; w.append(a); }
-  const pl = mkBtn("hxd", "＋", () => { const arr = ((S.cj && S.cj[c.id]) || []).slice(); arr.push(x.k); S.cj[c.id] = arr; st("cj", c.id); save(); renderKian(); });
+  w.append(CaseNote.link(x.k));
+  const pl = mkBtn("hxd", "＋", () => cjAdd(c, x.k));
   const ng = mkBtn("hxd", "×", () => { const arr = ((S.cjx && S.cjx[c.id]) || []).slice(); arr.push(x.k); S.cjx[c.id] = arr; st("cjx", c.id); save(); renderKian(); });
   w.append(pl, ng); return w;
 }
 function hxChip(c, h){
   const w = el("span", "hxc"); w.append(kCase(h.n, h.p, h.k));
   const u = h.k ? hxSheetUrl(h.k) : ""; if (u){ const a = el("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "↗表"; a.title = "判例スプシのこの判例の行を開きます"; w.append(a); }
+  w.append(CaseNote.link(h.k));
   if (h.man){ const x = mkBtn("hxd", "×"); x.title = "この関連判例を外します"; x.onclick = () => { const arr = ((S.cj && S.cj[c.id]) || []).filter(k => k !== h.k); if (arr.length) S.cj[c.id] = arr; else delete S.cj[c.id]; st("cj", c.id); save(); renderKian(); }; w.append(x); }
   return w;
 }
@@ -5364,7 +5389,7 @@ function cjForm(c){
     if (!S.hx){ res.textContent = "判例の一覧が取り込まれていません"; return; }
     const have = new Set((S.cj && S.cj[c.id]) || []); let n = 0;
     for (const k in S.hx.rows){ if (have.has(k)) continue; const t = normQ(k + S.hx.rows[k][0]).replace(/\s+/g, ""); if (!t.includes(q)) continue;
-      const b = mkBtn("", hxName(k), () => { const arr = ((S.cj && S.cj[c.id]) || []).slice(); arr.push(k); S.cj[c.id] = arr; st("cj", c.id); save(); renderKian(); });
+      const b = mkBtn("", hxName(k), () => cjAdd(c, k));
       res.append(b); if (++n >= 15) break; }
     if (!n) res.textContent = "見つかりません"; };
   inp.oninput = draw;
@@ -6130,7 +6155,7 @@ function xpSnap(idx, opt){
     let sup = null;
     if (opt.sup){
       sup = el("div", "xp-sup");
-      const hj = []; try { $("kTop").querySelectorAll(".kh").forEach(k => { if (/^関連判例：/.test(k.textContent)) [...k.children].forEach(x => { const t = x.textContent.replace(/[↗×✕]/g, "").trim(); if (t) hj.push(t); }); }); } catch(e){}
+      const hj = []; try { $("kTop").querySelectorAll(".kh").forEach(k => { if (/^関連判例：/.test(k.textContent)) k.querySelectorAll(".khn,.khx").forEach(x => { const t = x.textContent.trim(); if (t) hj.push(t); }); }); } catch(e){}
       if (hj.length){ const b = el("b"); b.textContent = "関連判例"; const d = el("div"); d.textContent = hj.join("、"); sup.append(b, d); }
       kxList(c).forEach(it => { const b = el("b"); b.textContent = it.n; const d = el("div"); d.textContent = muPlain(it.t); sup.append(b, d); });
       if (sup.childNodes.length) host.append(sup); else sup = null;
