@@ -4133,7 +4133,7 @@ async function gBackupPre(fo){      /* 追加ファイルを混ぜる前の状�
   for (const f of L.slice(3)){ try { await gApi("https://www.googleapis.com/drive/v3/files/" + f.id, { method: "DELETE" }); } catch(e){} }
 }
 /* g202612272114 (3): 起案スプシの『ロジックチャート』タブで直したカードを受け取る部品。スプシは編集データ.json を書き換えず、logic_chart_sync に『スプシ反映_(日時)_….json』を1回ごとに置く。
-   中身 = { app:"logic_chart-sheet", v:1, id:カードid, title, base:{sections, qa, fp}(スプシに出したときのカード), was:[前に送った直し…], edit:{ title?, front?:[表のブロックの番号], labels?:{区切りの番号:文}, blocks?:{"s0r1b0":{ text, runs:[[文字数, 色, 太字]…], role }} } }
+   中身 = { app:"logic_chart-sheet", v:1, id:カードid, title, base:{sections, qa, fp}(スプシに出したときのカード。base.make があれば、スプシで作った新しいカード), was:[前に送った直し…], edit:{ title?, front?:[表のブロックの番号], labels?:{区切りの番号:文}, blocks?:{"s0r1b0":{ text, runs:[[文字数, 色, 太字]…], role }} } }
    直しは base の写しに当てる(文字を1つずつ比べ、残った文字のマーカー・音声なしなどの印はそのまま)。サイト側が base(か、前に送った直しを当てたもの)のままなら入れ替え、違っていれば両方残す(『競合：題名』) */
 const SheetIn = {
   RE: /^スプシ反映_\(\d{12,17}\).*\.json$/,
@@ -4163,19 +4163,28 @@ const SheetIn = {
     Object.keys(e.blocks || {}).forEach(k => { const x = L.find(y => y.k === k); if (!x) throw new Error("ブロックが見つかりません（" + k + "）"); this.block(x.b, e.blocks[k]); });
     Object.keys(e.labels || {}).forEach(i => { if (v.sections[i]) v.sections[i].label = String(e.labels[i]).trim(); });
     let q = 1; L.forEach(x => { if (front.has(x.k)) q += spk(x.b); }); v.qa = cut && !e.front ? Math.max(1, v.qa + (q - 1 - was)) : q; return v; },
-  put(o){ const c = liveCards(true).find(x => x.id === o.id); if (!o || o.app !== "logic_chart-sheet" || !o.base || !o.base.sections) throw new Error("スプシからの直しではありません"); if (!c) throw new Error("カードがありません：" + (o.title || o.id));
+  /* 起案スプシで作った新しいカード(o.base.make = { deck, imp, tags })を、新しいカードとして足す(g202701021702 ②) */
+  make(o){ const m = o.base.make, v = this.apply(o.base, o.edit || {}), id = o.id, t = String(o.base.title || "").trim(); if (!t) throw new Error("新しいカードの題名がありません");
+    const cv = { sections: v.sections, qa: v.qa }; if (v.fp) cv.fp = v.fp;
+    const nc = { id, title: t, deck: m.deck, imp: +m.imp || 2, front: "", back: "", tags: m.tags || [], ts: Date.now() }; if (m.kind) nc.kind = m.kind;
+    S.newCards[id] = nc; S.cv[id] = cv; const fb = cardFB({ id, kind: nc.kind, sections: cv.sections }); nc.front = fb.front; nc.back = fb.back;
+    try { cv.sig = sigOf(draftCard(nc).sections); } catch(x){} cv.stamp = String(Date.now()); st("new", id); st("cv", id); return "put"; },
+  put(o){ if (!o || o.app !== "logic_chart-sheet" || !o.base || !o.base.sections) throw new Error("スプシからの直しではありません"); const c = liveCards(true).find(x => x.id === o.id), mk = o.base.make;
+    if (!c){ if (mk && !(S.cdel[o.id] && S.cdel[o.id].on)) return this.make(o); throw new Error("カードがありません：" + (o.title || o.id)); }
     const e = o.edit || {}, was = o.was || [], nw = this.apply(o.base, e), nk = this.key(nw), ck = this.key(this.now(c)); let res = "same";
-    if (ck !== nk && [e].concat(was).some(x => x.blocks || x.labels || x.front)){      /* 題名・不採用だけの直しでは、中身に触らない */ const ok = [o.base].concat((o.was || []).map(x => this.apply(o.base, x))).some(x => this.key(x) === ck), sig = S.cv[c.id] ? S.cv[c.id].sig : sigOf(c.sections), cv = Object.assign({ sig }, nw, { stamp: String(Date.now()) });
+    if (ck !== nk && (mk || [e].concat(was).some(x => x.blocks || x.labels || x.front))){      /* 題名・不採用だけの直しでは、中身に触らない */ const ok = [o.base].concat((o.was || []).map(x => x.base ? this.apply(x.base, x.edit || {}) : this.apply(o.base, x))).some(x => this.key(x) === ck), sig = S.cv[c.id] ? S.cv[c.id].sig : sigOf(c.sections), cv = Object.assign({ sig }, nw, { stamp: String(Date.now()) });
       if (ok){ S.cv[c.id] = cv; st("cv", c.id); if (S.rd && c.id in S.rd){ delete S.rd[c.id]; st("rd", c.id); } draftSync(c.id); res = "put"; } else res = cvConflictKeep(c.id, cv, null) ? "both" : "same"; }
-    const wt = (o.was || []).map(x => x.title).filter(Boolean), tt = e.title || (wt.length ? o.base.title : "");      /* 題名だけ元に戻したときも */
+    const wt = (o.was || []).map(x => x.base ? x.base.title : x.title).filter(Boolean), tt = e.title || (wt.length ? o.base.title : "");      /* 題名だけ元に戻したときも */
     if (tt && res !== "both" && tt !== c.title){ if ([o.base.title].concat(wt).includes(c.title)){ if (tt === (c.title0 || c.title)) delete S.ttl[c.id]; else S.ttl[c.id] = { t: tt, ts: Date.now() }; st("ttl", c.id); if (res === "same") res = "put"; } }
     const rj = e.rej || (was.some(x => x.rej) ? o.base.rej || { on: 0 } : null); if (rj && Reject.set(c.id, rj.on, rj.why, c.title) && res === "same") res = "put";
     return res; },
+  /* 処理済みのカード=『サイトへ反映』の印で送られてきたカードと、不採用のカード(g202701021702 ①。スクリプトの LcDone と同じ決まり) */
+  done(){ const a = new Set(Object.keys(S.rej || {}).filter(Reject.on)); Object.keys(S.ar || {}).forEach(k => { if (k.startsWith("sheet:") && S.ar[k] && S.ar[k].c) a.add(S.ar[k].c); }); return a; },
   /* ドライブに置かれた、まだ読んでいないものを読む。同じカードの分は、いちばん新しい1つだけ使う(前の直しも中に入っている) */
   async read(files, get, pre){ const r = { put: 0, both: 0, err: [] }, L = files.filter(f => this.RE.test(f.name) && !S.ar["sheet:" + f.id]).sort((a, b) => a.name < b.name ? -1 : 1), by = new Map();
     for (const f of L){ try { const o = JSON.parse(await get(f.id)); by.set(o.id, { o, fs: ((by.get(o.id) || {}).fs || []).concat(f) }); } catch(e){ r.err.push(f.name + "（" + (e && e.message || e) + "）"); } }
     if (!by.size) return r; await pre(); CARDS = liveCards();
-    by.forEach(({ o, fs }) => { try { const x = this.put(o); if (r[x] !== undefined) r[x]++; fs.forEach(f => { S.ar["sheet:" + f.id] = { v: 1 }; st("ar", "sheet:" + f.id); }); } catch(e){ r.err.push("スプシの直し（" + (e && e.message || e) + "）"); } });
+    by.forEach(({ o, fs }) => { try { const x = this.put(o); if (r[x] !== undefined) r[x]++; fs.forEach(f => { S.ar["sheet:" + f.id] = { v: 1, c: o.id, at: o.at }; st("ar", "sheet:" + f.id); }); } catch(e){ r.err.push("スプシの直し（" + (e && e.message || e) + "）"); } });
     CARDS = liveCards(); save(); return r; }
 };
 async function gAutoRead(fo){
@@ -4291,14 +4300,16 @@ async function gReadOthers(ownId){
 const SUM_FILE = "学習の要約.json";
 function studySummary(){
   const zero = () => ({ "枚数": 0, "未習": 0, "苦手": 0, "うろ覚え": 0, "覚えかけ": 0, "自信あり": 0, "復習の期限": 0 });
-  const PK = { n: "未習", x: "苦手", d: "うろ覚え", o: "覚えかけ", g: "自信あり" }, by = {}, all = zero(), today = dayKey();
+  const PK = { n: "未習", x: "苦手", d: "うろ覚え", o: "覚えかけ", g: "自信あり" }, by = {}, all = zero(), today = dayKey(), lv = {}, tie = KianPl.whole(), done = SheetIn.done();
   CARDS.forEach(c => { if (S.newCards[c.id] && S.newCards[c.id].pend) return; const d = deckOf(c), o = by[d] || (by[d] = zero()), k = PK[progOf(c)] || "未習", due = revDue(c), late = !!due && due <= today;
-    [o, all].forEach(x => { x["枚数"]++; x[k]++; if (late) x["復習の期限"]++; }); });
+    [o, all].forEach(x => { x["枚数"]++; x[k]++; if (late) x["復習の期限"]++; });
+    const lk = impOf(c) + "|" + d, l = lv[lk] || (lv[lk] = zero()); l["枚数"]++; l[k]++; });
+  const names = Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)), byImp = [].concat(...[1, 2, 3].map(i => names.map(d => { const l = Object.assign({ "重要度": i, "科目": d }, lv[i + "|" + d] || zero()); delete l["復習の期限"]; return l; })));
   const t = S.log[today] || {}, kian = [], yrs = []; let K = 0, M = 0, N = 0;
-  KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; its.forEach(y => { const a = kpK(sc, y), b = kpM(sc, y); k += a; m += b; yrs.push({ "科目": nm, "年度": y, "起案": a, "論証": b }); }); K += k; M += m; N += its.length; kian.push({ "科目": nm, "起案": k, "論証": m, "全体": its.length }); });
+  KP_SUBJ.forEach(([sc, nm]) => { const its = kpItems(sc); let k = 0, m = 0; its.forEach(y => { const a = kpK(sc, y), b = kpM(sc, y); k += a; m += b; const ids = tie[sc + "|" + y] || []; yrs.push({ "科目": nm, "年度": y, "起案": a, "論証": b, "全カード": ids.length, "処理済カード": ids.filter(id => done.has(id)).length, "起案日時": kpAt(sc, y) }); }); K += k; M += m; N += its.length; kian.push({ "科目": nm, "起案": k, "論証": m, "全体": its.length }); });
   const j = new Date(Date.now() + 9 * 3600e3).toISOString();
   return { app: "logic_chart-summary", v: 1, updated: j.slice(0, 19) + "+09:00", "日付": today,
-    "科目別": Object.keys(by).sort((a, b) => deckNo(a) - deckNo(b)).map(d => Object.assign({ "科目": d }, by[d])), "全体": all,
+    "科目別": names.map(d => Object.assign({ "科目": d }, by[d])), "全体": all, "重要度別": byImp,
     "今日": { "聞いた": t.h || 0, "自信あり": t.g || 0, "覚えかけ": t.o || 0, "うろ覚え": t.d || 0, "苦手": t.x || 0 },
     "日ごとの履歴": EditDay.list(),
     "過去問の進み": { "起案": K, "論証": M, "全体": N, "科目別": kian, "年度別": yrs } };   /* 年度別(g202612252108 (2)): 1=済み・0=まだ。『過去問の進み.json』の年度別と同じ形 */
@@ -4482,7 +4493,7 @@ const shortOf = t => t.replace(/\s+/g, "").replace(/^[①-⑩（(0-9０-９)）.
 const fullOf = t => String(t || "").replace(/\s+/g, "");
 function tNorm(t){ let ch = false; (t.nodes || []).forEach(n => { if (n.kind === "group") return; const w = n.text ? fullOf(n.text) : (/^新しい(要件|判断)$/.test(n.title || "") ? "" : (n.title || "")); if (n.title !== w){ n.title = w; ch = true; } }); return ch; }
 function tNormAll(){ Object.keys(S.tree).forEach(cid => { const t = S.tree[cid]; if (t && tNorm(t)){ t.ts = Date.now(); st("tree", cid); } }); }
-const VER = "版 202612312127";
+const VER = "版 202701021735";
 $("verTag").textContent = VER;
 let toastT = null;
 function toast(t, kind, ms){ const b = $("toast"); if (!t){ hide(b, true); return; } b.textContent = t; b.className = "toast" + (kind ? " " + kind : ""); hide(b, false); clearTimeout(toastT); if (ms !== 0) toastT = setTimeout(() => { hide(b, true); }, ms || 5000); }
@@ -5952,6 +5963,8 @@ function kpMode(){ return S.kpMode === "all" ? "all" : "one"; }
 function kpK(sc, y){ const key = sc + "|" + y, o = S.kpm && S.kpm[key]; if (o && o.k != null) return o.k ? 1 : 0; return S.kprog && S.kprog[key] ? 1 : 0; }
 /* 起案通数(g202612281331 (2)): その年度・科目で書いた起案の数(回の数)。起案スプシの CSV の列『起案通数』。列が無い古い CSV・手で付けた印のときは、起案済みなら1 */
 function kpN(sc, y){ return kpK(sc, y) ? Math.max(1, (S.kprogN && S.kprogN[sc + "|" + y]) || 0) : 0; }
+/* 起案日時(g202701021702 ①): その年度・科目の、いちばん新しい回の起案を終えた時刻(2027-01-02T10:40)。起案スプシの CSV の列『起案日時』。分からないときは空 */
+function kpAt(sc, y){ return kpK(sc, y) && S.kprogAt && S.kprogAt[sc + "|" + y] || ""; }
 function kpM(sc, y){ const key = sc + "|" + y;
   if (/^水町/.test(y)){ const o = S.kpm && S.kpm[key]; return o && o.m ? 1 : 0; }
   if (!KMAP) try { kBuild(); } catch(e){ return 0; }
@@ -5960,10 +5973,10 @@ function kpM(sc, y){ const key = sc + "|" + y;
     (S.kian[src].rows || []).forEach(r => (kpMode() === "all" ? (r.ro || []) : (r.ro || []).slice(0, 1)).forEach(nm => { const c = kFind(nm, src); if (c){ ids.add(c.id); any = true; } })); });
   if (!any) return 0; let ok = 1; ids.forEach(id => { const c = CARDS.find(x => x.id === id); if (!c || csOf(c) !== "d") ok = 0; }); return ok; }
 function kpTry(text){ const rows = csvParse(text); if (rows.length < 2) return null; const h = rows[0].map(x => String(x).normalize("NFKC").trim());
-  const ci = { s: h.findIndex(x => /^科目/.test(x)), y: h.findIndex(x => /^年度/.test(x)), k: h.findIndex(x => /起案済/.test(x)), n: h.indexOf("起案通数") };
+  const ci = { s: h.findIndex(x => /^科目/.test(x)), y: h.findIndex(x => /^年度/.test(x)), k: h.findIndex(x => /起案済/.test(x)), n: h.indexOf("起案通数"), t: h.indexOf("起案日時") };
   if (ci.s < 0 || ci.y < 0 || ci.k < 0 || h.some(x => /設問|拾った事実|拾い漏れ|関連論証[1-3]/.test(x))) return null;
-  if (!S.kprog) S.kprog = {}; if (!S.kprogN) S.kprogN = {}; let n = 0;
-  rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; if (ci.n >= 0) S.kprogN[sc + "|" + y] = Number(r[ci.n]) || 0; n++; });
+  if (!S.kprog) S.kprog = {}; if (!S.kprogN) S.kprogN = {}; if (!S.kprogAt) S.kprogAt = {}; let n = 0;
+  rows.slice(1).forEach(r => { const sc = kpCode(r[ci.s]), y = kpYr(r[ci.y]); if (!sc || !y) return; S.kprog[sc + "|" + y] = /^(1|true|○|済)/i.test(String(r[ci.k] || "").trim()) ? 1 : 0; if (ci.n >= 0) S.kprogN[sc + "|" + y] = Number(r[ci.n]) || 0; if (ci.t >= 0) S.kprogAt[sc + "|" + y] = String(r[ci.t] || "").trim(); n++; });
   save(); return n; }
 /* g202612271923 (4): 起案(年度・科目)ごとのプレイリスト。過去問タブの年度を押すと、ひもづくカードのプレイリストを作って(あれば足りない分だけ足して)選び、最初のカードを開く。
    ひもづくカード=起案チェックの関連論証(設問の順・関連の強い順)→ 振り返り・気づき・次にやることが付いたカード → 同じ科目で出題タグが同じカード。出題年度を外したカードは入れない */
@@ -5972,6 +5985,8 @@ const KianPl = {
   name: (sc, y) => plNorm(tnName(y + "_" + sc) + "の起案"),
   is: k => /^予[RH]\d{1,2} .+の起案$/.test(k),
   part(k){ const m = String(k).match(/^(予[RH]\d{1,2}) (.+)の起案$/); return m ? [m[1], m[2]] : ["", ""]; },      /* 年度と科目 */
+  /* 不採用のカードも入れた、年度・科目のカード(g202701021702 ①)。枚数を数えるときだけ使う */
+  whole(){ if (!Reject.list().length) return this.all(); const a = CARDS, k = KMAP; try { CARDS = liveCards(true); KMAP = null; return this.all(); } finally { CARDS = a; KMAP = k; } },
   all(){ const g = {}, put = (y, sc, id, at) => { const k = sc + "|" + y, m = g[k] || (g[k] = new Map()); if (!m.has(id) || m.get(id) > at) m.set(id, at); };
     if (!KMAP || KMAP.ref !== CARDS) kBuild();
     memoRun(() => CARDS.forEach(c => { const Y = Exam.years(c), sj = Subj.of(c), src = s0 => String(s0).normalize("NFKC").match(/^([RH]\d{1,2})_prebar_([a-z]{3})/i);
